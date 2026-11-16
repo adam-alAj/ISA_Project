@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from dataclasses import asdict, replace
 import json
 import random
+from dataclasses import asdict, replace
 from pathlib import Path
 
 import numpy as np
@@ -16,7 +16,6 @@ from src.map_processing.constants import CellState as S
 from src.robot.config import RobotConfig
 from src.robot.state import RobotStatus, StopReason
 from src.robot.vacuum_robot import MoveReason, Robot
-
 
 ROOT = Path(__file__).resolve().parents[2]
 

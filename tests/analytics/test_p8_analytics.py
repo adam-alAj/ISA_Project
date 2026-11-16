@@ -1,14 +1,17 @@
 import csv
-import json
 
 import pytest
 
-from src.analytics.comparison import IncomparableRuns, comparison_rows
-from src.analytics.metrics import summarize_timings, extract_metrics
 from src.analytics.benchmark import benchmark_repetitions
+from src.analytics.comparison import IncomparableRuns, comparison_rows
+from src.analytics.metrics import extract_metrics, summarize_timings
 from src.analytics.records import load_run_record, save_run_record, stable_run_id
 from src.analytics.summary import RunSummary
-from src.reporting.report_generator import export_metrics_csv, factual_interpretation, guard_interpretation
+from src.reporting.report_generator import (
+    export_metrics_csv,
+    factual_interpretation,
+    guard_interpretation,
+)
 
 
 def _record(mode="point_to_point", algorithm="bfs"):
@@ -111,7 +114,7 @@ def test_benchmark_discards_warmup_and_requires_five_samples():
     assert benchmark["warmup_discarded"] is True
     assert benchmark["repetitions"] == 5
     assert benchmark["median_s"] == .4
-    assert set(("cpu", "python", "os")) <= benchmark["machine"].keys()
+    assert {"cpu", "python", "os"} <= benchmark["machine"].keys()
     with pytest.raises(ValueError, match="five"):
         benchmark_repetitions(run, repetitions=4)
 

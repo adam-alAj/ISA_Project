@@ -1,7 +1,14 @@
 from __future__ import annotations
 
 from PySide6.QtGui import QColor
-from PySide6.QtWidgets import QApplication, QAbstractButton, QAbstractSpinBox, QComboBox, QLabel, QWidget
+from PySide6.QtWidgets import (
+    QAbstractButton,
+    QAbstractSpinBox,
+    QApplication,
+    QComboBox,
+    QLabel,
+    QWidget,
+)
 
 from src.app.app_controller import AppController
 from src.app.main_window import MainWindow
@@ -34,7 +41,7 @@ def _is_large(widget: QWidget) -> bool:
     f = widget.font()
     px = f.pixelSize()
     if px <= 0 and f.pointSizeF() > 0:
-        px = int(round(f.pointSizeF() * 96.0 / 72.0))
+        px = round(f.pointSizeF() * 96.0 / 72.0)
     if px <= 0:
         return False
     return px >= 24 or (f.weight() >= 700 and px >= 18)

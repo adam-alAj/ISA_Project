@@ -1,8 +1,8 @@
 """Validated robot model parameters; all values are simulation assumptions."""
 
-from dataclasses import dataclass
 import json
 import math
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 

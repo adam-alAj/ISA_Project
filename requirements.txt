@@ -11,6 +11,7 @@ jsonschema
 python-docx
 networkx
 pytest
+pytest-cov
 pytest-qt
 ruff
 

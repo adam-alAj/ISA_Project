@@ -4,7 +4,6 @@ from pathlib import Path
 
 import numpy as np
 
-
 SUPPORTED_IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg"}
 
 

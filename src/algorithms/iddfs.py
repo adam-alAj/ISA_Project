@@ -1,11 +1,11 @@
 """Iterative Deepening DFS with per-iteration best-depth dominance pruning."""
 
-from typing import Hashable, TypeVar
+from collections.abc import Hashable
+from typing import TypeVar
 
 from ._common import SearchContext, endpoint_failure, path_cost, start_is_goal
 from .problem import SearchProblem
 from .result import SearchOptions, SearchResult, TerminationReason
-
 
 NodeT = TypeVar("NodeT", bound=Hashable)
 
@@ -36,6 +36,8 @@ def iddfs(problem: SearchProblem[NodeT], options: SearchOptions | None = None) -
         cutoff_possible = False
         context.set_frontier(1)
         while stack:
+            if context.cancelled():
+                return context.make_result(TerminationReason.CANCELLED)
             if context.time_budget_hit():
                 return context.make_result(TerminationReason.TIME_BUDGET_EXCEEDED)
             node, g, path = stack.pop()
@@ -76,8 +78,7 @@ def iddfs(problem: SearchProblem[NodeT], options: SearchOptions | None = None) -
                 if can_visit:
                     best_depth[successor] = candidate_depth
                     push_candidates.append((successor, candidate_g, path + (successor,)))
-            for candidate in reversed(push_candidates):
-                stack.append(candidate)
+            stack.extend(reversed(push_candidates))
             context.set_frontier(len(stack))
 
         if not cutoff_possible:

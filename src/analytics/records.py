@@ -6,10 +6,10 @@ import hashlib
 import json
 import os
 import platform
-import sys
-from datetime import datetime, timezone
+from collections.abc import Iterable
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any
 
 from src.simulation.events import SCHEMA_VERSION
 
@@ -77,7 +77,7 @@ def save_run_record(record: dict, directory: str | Path, events: Iterable = (), 
     directory.mkdir(parents=True, exist_ok=True)
     record = dict(record)
     run_id = record["run_id"]
-    stamp = str(record.get("created_utc", datetime.now(timezone.utc).isoformat()))
+    stamp = str(record.get("created_utc", datetime.now(UTC).isoformat()))
     suffix = stamp.replace(":", "").replace("-", "").replace("+", "_").replace(".", "")
     base_suffix = suffix
     path = directory / f"run_{run_id}_{suffix}.json"

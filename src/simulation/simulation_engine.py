@@ -1,6 +1,7 @@
 """Shared simulation facade for separated mission modes."""
 from src.simulation.modes import CoverageMission, PointToPointMission
 
+
 class SimulationEngine:
     def __init__(self, robot, event_sink_path=None):
         self.robot = robot
@@ -11,10 +12,11 @@ class SimulationEngine:
             raise TypeError("run_point_to_point requires PointToPointMission")
         if mission.start != self.robot.state.position:
             raise ValueError("mission start must equal the robot's current position")
+        from time import perf_counter
+
         from src.algorithms.problem import SearchProblem
         from src.simulation.events import EventLog, search_result_metrics
         from src.simulation.executor import RouteExecutor
-        from time import perf_counter
         events = EventLog(sink_path=self.event_sink_path); events.emit("RunStarted", self.robot.state.elapsed_time_s, mode="point_to_point")
         base = SearchProblem.from_grid_map(self.robot.grid_map, mission.start, mission.goal)
         nav = self.robot.footprint.navigable
@@ -28,8 +30,13 @@ class SimulationEngine:
             raise RuntimeError("planner mutated robot state")
         events.emit("SearchFinished", self.robot.state.elapsed_time_s, found=result.found,
                     wall_time_s=wall, **search_result_metrics(result))
-        if result.found:
-            RouteExecutor(self.robot, events).execute(result.path)
+        cancel_event = options.cancel_event if options is not None else None
+        if cancel_event is not None and cancel_event.is_set():
+            from src.robot.state import StopReason
+            self.robot.stop(StopReason.USER_STOP)
+            events.emit("RunStopped", self.robot.state.elapsed_time_s, reason=StopReason.USER_STOP.value)
+        elif result.found:
+            RouteExecutor(self.robot, events).execute(result.path, cancel_event=cancel_event)
             if self.robot.termination_reason is None and self.robot.state.position == mission.goal:
                 from src.robot.state import StopReason
                 self.robot.stop(StopReason.MISSION_COMPLETE)

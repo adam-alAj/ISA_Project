@@ -1,11 +1,11 @@
-from pathlib import Path
+import itertools
 import os
 import time
+from pathlib import Path
 
 import numpy as np
-import pytest
-from PySide6.QtGui import QImage
 from PySide6.QtCore import QTimer
+from PySide6.QtGui import QImage
 
 from src.algorithms.registry import REGISTRY
 from src.app.app_controller import AppController
@@ -58,6 +58,20 @@ def test_map_canvas_matches_fixed_golden_image(qtbot):
     assert actual.constBits().tobytes()[:size] == golden.constBits().tobytes()[:size]
 
 
+def test_frontier_overlay_is_cached_and_removed_cells_are_cleared(qtbot):
+    canvas = MapCanvas()
+    canvas.set_map(np.zeros((4, 5), dtype=np.uint8))
+    qtbot.addWidget(canvas)
+
+    canvas.set_overlay(frontier={(1, 2)})
+    assert canvas.frontier == {(1, 2)}
+    assert canvas._frontier_image.pixelColor(20, 9).alpha() > 0
+
+    canvas.set_overlay(frontier=set())
+    assert canvas.frontier == set()
+    assert canvas._frontier_image.pixelColor(20, 9).alpha() == 0
+
+
 def test_displayed_point_to_point_metrics_match_engine(qtbot, tmp_path):
     controller=AppController(data_root=tmp_path/"data"); controller.import_grid(np.zeros((7,7),dtype=np.uint8),.1)
     assert controller.set_start((3,3)); assert controller.set_goal((3,5))
@@ -78,7 +92,7 @@ def test_experiment_config_round_trip_and_recent_run_list(tmp_path):
     data_root=tmp_path/"data"; controller=AppController(data_root=data_root)
     controller.load_map(ROOT/"data"/"maps"/"department_v1"); controller.algorithm="astar"; controller.mode="point_to_point"
     assert controller.recent_map_records()[0]["version"]==controller.map_version
-    controller.paint((0,0),int(0))  # Edited map is embedded, not silently reloaded from the original bundle.
+    controller.paint((0,0),0)  # Edited map is embedded, not silently reloaded from the original bundle.
     config=data_root/"experiments"/"saved.json"; controller.save_experiment(config)
     restored=AppController(data_root=data_root); restored.load_experiment(config)
     assert restored.algorithm=="astar" and restored.mode=="point_to_point"
@@ -100,6 +114,20 @@ def test_cancelled_worker_exits_at_safe_boundary(qtbot):
     assert coverage.events.events[-1].payload["reason"] == "user_stop"
 
 
+def test_cancel_requested_before_coverage_controller_creation(qtbot, tmp_path):
+    controller = AppController(data_root=tmp_path / "data")
+    controller.import_grid(np.zeros((5, 5), dtype=np.uint8), cell_m=.1)
+    assert controller.set_start((2, 2))
+    worker = SimulationWorker(controller)
+    worker.request_cancel()
+
+    with qtbot.waitSignal(worker.finished_result, timeout=5000) as completed:
+        worker.start()
+
+    assert worker.wait(1000)
+    assert completed.args[0].stop_reason.value == "user_stop"
+
+
 def test_window_stop_tears_down_coverage_worker(qtbot,tmp_path):
     controller=AppController(data_root=tmp_path/"data"); controller.load_map(ROOT/"data"/"maps"/"department_v1")
     window=MainWindow(controller); qtbot.addWidget(window); window.show()
@@ -115,9 +143,12 @@ def test_gui_timer_latency_stays_under_100ms_during_coverage(qtbot,tmp_path):
     controller=AppController(data_root=tmp_path/"data"); controller.load_map(ROOT/"data"/"maps"/"department_v1")
     controller.mode="coverage"; controller.algorithm="bfs"
     window=MainWindow(controller); qtbot.addWidget(window); window.show()
+    window.nav.setCurrentRow(4)
     qtbot.wait(100)  # Let the initial full-map paint complete before measuring run-time latency.
-    times=[]; timer=QTimer(window); timer.setInterval(30)
-    timer.timeout.connect(lambda:times.append(time.perf_counter()))
+    paint_durations_ms = []
+    window.sim_canvas.set_paint_timing_callback(paint_durations_ms.append)
+    samples=[]; timer=QTimer(window); timer.setInterval(30)
+    timer.timeout.connect(lambda:samples.append((time.perf_counter(), time.thread_time(), time.process_time())))
     timer.start(); window._start_run()
     def cancel_run():
         if controller.coverage_controller is None:
@@ -127,6 +158,17 @@ def test_gui_timer_latency_stays_under_100ms_during_coverage(qtbot,tmp_path):
     QTimer.singleShot(500,cancel_run)
     qtbot.waitUntil(lambda: window._worker is not None and not window._worker.isRunning(),timeout=10000)
     timer.stop()
-    delays=[(b-a)*1000 for a,b in zip(times,times[1:])]
-    print(f"ui_timer_samples={len(times)}; max_event_interval_ms={max(delays,default=0):.2f}")
-    assert times and (not delays or max(delays)<100), f"max timer delay was {max(delays,default=0):.1f} ms"
+    samples_by_gap = [
+        ((b[0] - a[0]) * 1000, (b[1] - a[1]) * 1000, (b[2] - a[2]) * 1000)
+        for a, b in itertools.pairwise(samples)
+    ]
+    max_gap, gui_cpu_ms, process_cpu_ms = max(samples_by_gap, default=(0.0, 0.0, 0.0))
+    print(f"ui_timer_samples={len(samples)}; max_event_interval_ms={max_gap:.2f}; "
+          f"gui_thread_cpu_during_max_gap_ms={gui_cpu_ms:.2f}; "
+          f"process_cpu_during_max_gap_ms={process_cpu_ms:.2f}; "
+          f"process_cpu_pct_during_max_gap={100*process_cpu_ms/max_gap if max_gap else 0:.1f}")
+    print(f"worker_cpu_diagnostics={window._worker.diagnostics}; "
+          f"coverage_cpu_diagnostics={controller.coverage_controller.diagnostics if controller.coverage_controller else None}")
+    print(f"max_map_paint_ms={max(paint_durations_ms, default=0.0):.2f}")
+    assert samples and max_gap < 100.0, f"max timer delay was {max_gap:.1f} ms"
+    assert paint_durations_ms, "visible simulation map did not produce a measured paint event"

@@ -1,6 +1,9 @@
-"""Placeholder test proving the test runner is wired into the repository."""
+"""Smoke check that the repository's user documentation is present."""
+
+from pathlib import Path
 
 
 def test_project_skeleton_exists() -> None:
-    """The P0 repository skeleton is represented by a stable project name."""
-    assert "Smart Vacuum" in "Smart Vacuum Cleaner simulation skeleton"
+    """README instructions are the entry point for setup and use."""
+    root = Path(__file__).resolve().parents[1]
+    assert (root / "README.md").is_file()

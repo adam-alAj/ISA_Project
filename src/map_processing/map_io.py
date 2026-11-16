@@ -1,11 +1,11 @@
 """Atomic map bundle persistence with a versioned JSON metadata schema."""
 
 import hashlib
-from io import BytesIO
 import json
 import os
 import zipfile
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+from io import BytesIO
 from pathlib import Path
 from typing import Any
 
@@ -35,7 +35,7 @@ def save_map(directory: str | Path, grid: np.ndarray, metadata: dict[str, Any], 
         "schema_version": MAP_SCHEMA_VERSION,
         "grid_shape": list(grid.shape),
         "spec_sha256": spec_hash,
-        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+        "timestamp_utc": datetime.now(UTC).isoformat(),
     })
     json_path, npz_path = target / "map.json", target / "grid.npz"
     json_tmp, npz_tmp = target / "map.json.tmp", target / "grid.npz.tmp"

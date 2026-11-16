@@ -1,7 +1,7 @@
 """Static Matplotlib map preview with redundant state cues."""
 
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Mapping
 
 import numpy as np
 

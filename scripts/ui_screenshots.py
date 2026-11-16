@@ -19,9 +19,9 @@ import json
 import os
 import subprocess
 import sys
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterable
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -30,9 +30,9 @@ if str(ROOT) not in sys.path:
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor, QGuiApplication
 from PySide6.QtWidgets import (
-    QApplication,
     QAbstractButton,
     QAbstractSpinBox,
+    QApplication,
     QComboBox,
     QLabel,
     QLineEdit,
@@ -44,7 +44,6 @@ from PySide6.QtWidgets import (
 
 from src.app.app_controller import AppController
 from src.app.main_window import MainWindow
-
 
 PAGES = (
     (0, "project_home"),
@@ -116,7 +115,7 @@ def _is_large_text(widget: QWidget) -> bool:
     f = widget.font()
     size_px = f.pixelSize()
     if size_px <= 0:
-        size_px = int(round(f.pointSizeF() * 96.0 / 72.0)) if f.pointSizeF() > 0 else 0
+        size_px = round(f.pointSizeF() * 96.0 / 72.0) if f.pointSizeF() > 0 else 0
     boldish = f.weight() >= 700
     return size_px >= 24 or (boldish and size_px >= 18)
 
@@ -132,15 +131,13 @@ def _iter_text_widgets(page: QWidget) -> Iterable[QWidget]:
             seen.add(key)
             if not widget.isVisible():
                 continue
-            if isinstance(widget, QLabel):
+            if isinstance(widget, (QLabel, QAbstractButton)):
                 if not widget.text().strip():
                     continue
-            elif isinstance(widget, QAbstractButton):
-                if not widget.text().strip():
-                    continue
-            elif isinstance(widget, QLineEdit):
-                if not (widget.text().strip() or widget.placeholderText().strip()):
-                    continue
+            elif isinstance(widget, QLineEdit) and not (
+                widget.text().strip() or widget.placeholderText().strip()
+            ):
+                continue
             yield widget
 
 
@@ -287,7 +284,7 @@ def orchestrate(output_root: Path) -> int:
 
 
 def build_before_after(before_root: Path, after_root: Path, out_root: Path) -> int:
-    from PIL import Image, ImageOps, ImageDraw
+    from PIL import Image, ImageDraw, ImageOps
 
     out_root.mkdir(parents=True, exist_ok=True)
     count = 0

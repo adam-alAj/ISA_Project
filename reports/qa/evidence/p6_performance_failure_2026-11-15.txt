@@ -1,0 +1,313 @@
+# TASK: Diagnose and Eliminate GUI Responsiveness Failure in P6 Performance Gate
+
+## Role
+Act as a Senior Python Desktop Application Performance Engineer specializing in:
+- PySide6 / PyQt and Qt event-loop architecture.
+- GUI thread responsiveness and event-loop scheduling.
+- Multithreading, asynchronous execution, and worker-thread architecture.
+- CPU profiling, performance optimization, and regression testing.
+- Resource-constrained simulation systems.
+
+You are working on an existing Python desktop application. Your responsibility is to identify and permanently resolve the underlying GUI responsiveness issue without compromising application correctness, architecture, or existing functionality.
+
+## 1. Problem Description
+
+The complete project validation command:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_all_checks.ps1
+```
+
+Currently produces:
+
+```text
+93 passed, 1 failed
+
+FAILED:
+tests/ui/test_p6_gate.py::test_p6_department_coverage_responsiveness_through_terminal_stop
+```
+
+Failure details:
+
+```text
+assert max_stall_ms < 100.0
+
+E       assert 189.67350013554096 < 100.0
+```
+
+Captured performance metrics:
+
+```text
+department_coverage_elapsed_s = 8.538
+ui_updates = 177
+ui_update_rate_hz = 20.73
+max_gui_timer_gap_ms = 189.67
+stop_reason = battery_depleted
+```
+
+The test executes a complete, resource-limited simulation and measures GUI event-loop responsiveness until terminal termination.
+
+Relevant test configuration:
+
+- GUI update timer measurement interval: 10 ms.
+- Simulation presentation speed: 6 (fastest setting).
+- Expected maximum GUI timer gap: strictly below 100 ms.
+- Simulation ends naturally when the battery is depleted.
+- The test monitors actual GUI responsiveness throughout the complete execution.
+
+## 2. Primary Objective
+
+Identify and eliminate the actual cause of GUI event-loop blocking.
+
+The final implementation must satisfy:
+
+1. Maximum GUI timer gap below 100 ms.
+2. Consistent GUI responsiveness throughout the entire simulation.
+3. Correct simulation results and terminal-state transitions.
+4. Correct department coverage and resource calculations.
+5. No lost, duplicated, or incorrectly ordered simulation updates.
+6. No regressions in existing application functionality.
+7. All existing automated tests must pass.
+
+Do not simply modify the test threshold or suppress the failure.
+
+## 3. Mandatory Investigation Phase
+
+Before modifying anything, thoroughly inspect the existing architecture.
+
+Read:
+
+- `tests/ui/test_p6_gate.py`
+- `scripts/run_all_checks.ps1`
+- `AppController` and its simulation execution methods.
+- `MainWindow` and its GUI update mechanisms.
+- `_start_run()`
+- `_poll_run()`
+- Simulation engine and execution loop.
+- Worker threads, signals, timers, and queues.
+- Department coverage calculations.
+- Battery depletion and terminal-stop handling.
+
+Search the entire repository for:
+
+- `time.sleep()`
+- Long-running loops.
+- Expensive calculations.
+- Synchronous file operations.
+- Large dataframe or collection processing.
+- Excessive Qt signal emissions.
+- Repeated widget updates.
+- Blocking waits and thread joins.
+- Locks and synchronization bottlenecks.
+- Operations executed directly on the GUI thread.
+
+Build a clear execution-flow understanding:
+
+```text
+User starts simulation
+        |
+        v
+_start_run()
+        |
+        v
+Simulation execution
+        |
+        v
+Worker / Controller communication
+        |
+        v
+_poll_run()
+        |
+        v
+GUI state and visualization updates
+        |
+        v
+Terminal stop detection
+        |
+        v
+Final results presentation
+```
+
+This diagram is conceptual. Verify the actual architecture before drawing conclusions.
+
+## 4. Performance Profiling
+
+Do not guess the bottleneck.
+
+Measure and identify:
+
+- GUI thread execution duration.
+- Simulation worker execution duration.
+- `_poll_run()` execution time.
+- Queue retrieval and processing time.
+- Department coverage computation time.
+- Widget rendering and update costs.
+- Signal emission frequency.
+- Number of pending updates.
+- Finalization and terminal-stop processing time.
+
+Use appropriate profiling tools such as:
+
+- `time.perf_counter()`
+- `cProfile`
+- `pyinstrument` if already available.
+- Qt timer instrumentation.
+- Lightweight diagnostic logging.
+
+Pay particular attention to the longest GUI-thread operations and correlate them with the 189.67 ms event-loop gap.
+
+If the issue is intermittent, perform repeated measurements rather than relying on one execution.
+
+## 5. Implementation Requirements
+
+Implement the smallest architecturally correct solution.
+
+Consider the following optimization strategies when supported by profiling evidence:
+
+### A. GUI Thread Isolation
+
+Move CPU-intensive simulation computations away from the GUI thread.
+
+Use an appropriate existing worker architecture, such as QThread, QObject workers, or the project's established execution mechanism.
+
+Never modify Qt widgets from a worker thread.
+
+### B. Efficient GUI Polling
+
+Inspect `_poll_run()` carefully.
+
+Avoid:
+- Processing unlimited queued updates in one callback.
+- Performing expensive calculations during polling.
+- Rebuilding entire visualizations unnecessarily.
+- Repeatedly updating unchanged widgets.
+- Blocking the Qt event loop while waiting for simulation completion.
+
+If necessary, introduce bounded batch processing and appropriate scheduling while preserving update ordering.
+
+### C. Update Coalescing
+
+If the worker produces updates faster than the GUI can render them, investigate coalescing intermediate presentation updates.
+
+Preserve:
+- Final simulation state.
+- Critical state transitions.
+- Department coverage correctness.
+- Battery and resource accounting.
+- Terminal-stop information.
+
+Intermediate visual updates may be reduced only when doing so cannot change simulation semantics or required observable behavior.
+
+### D. Rendering Optimization
+
+Identify expensive GUI rendering operations.
+
+Update only the affected components instead of rebuilding complete widgets or visualizations unnecessarily.
+
+Avoid unnecessary layout recalculations and redundant repaint requests.
+
+### E. Terminal-State Processing
+
+Investigate the battery depletion path specifically.
+
+Ensure that:
+- Terminal conditions are detected correctly.
+- Final results are processed without blocking the GUI.
+- Worker shutdown is safe and non-blocking from the GUI thread.
+- No expensive cleanup operation freezes the interface.
+
+## 6. Strict Constraints
+
+- Do not weaken or modify the performance assertion.
+- Do not increase the 100 ms threshold.
+- Do not skip or xfail the failing test.
+- Do not introduce artificial delays.
+- Do not reduce simulation correctness to improve benchmark results.
+- Do not disable GUI functionality.
+- Do not remove department coverage calculations.
+- Do not modify unrelated components unnecessarily.
+- Do not introduce unnecessary dependencies.
+- Preserve existing public interfaces unless a justified architectural change requires otherwise.
+- Follow existing project conventions and coding standards.
+- Avoid speculative rewrites.
+
+Any architectural modification must be justified by profiling evidence.
+
+## 7. Regression Testing
+
+After implementing the fix:
+
+### Step 1: Focused Test
+
+Run:
+
+```powershell
+python -m pytest tests/ui/test_p6_gate.py -v -s
+```
+
+### Step 2: Repeatability Test
+
+Execute the failing performance test at least five times independently.
+
+Record:
+
+| Run | Elapsed Time | UI Updates | Update Rate | Maximum GUI Gap | Result |
+|---|---:|---:|---:|---:|---|
+| 1 | | | | | |
+| 2 | | | | | |
+| 3 | | | | | |
+| 4 | | | | | |
+| 5 | | | | | |
+
+The maximum GUI gap must remain below 100 ms in every run.
+
+### Step 3: Complete Regression Suite
+
+Run:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_all_checks.ps1
+```
+
+Verify that all tests pass.
+
+### Step 4: Functional Verification
+
+Verify:
+- Simulation starts correctly.
+- GUI remains responsive.
+- Department coverage is correct.
+- Resource consumption is correct.
+- Battery depletion works correctly.
+- Terminal stop reason remains `battery_depleted` when expected.
+- Final results are displayed correctly.
+- Worker threads terminate safely.
+
+## 8. Final Deliverables
+
+Provide a professional engineering report containing:
+
+1. Root cause of the 189.67 ms GUI stall.
+2. Exact files and functions responsible.
+3. Why the previous implementation blocked or delayed the event loop.
+4. Architectural and implementation changes.
+5. Before/after performance comparison.
+6. Five-run performance results.
+7. Full regression test results.
+8. Any remaining limitations or risks.
+
+Include relevant code changes and explain why the solution is reliable.
+
+## 9. Execution Policy
+
+Work directly in the existing repository.
+
+Do not stop after producing an analysis or proposed solution.
+
+Investigate, implement, test, diagnose any new failures, and iterate until the actual issue is resolved.
+
+Do not claim success without executing the tests and verifying their results.
+
+**Definition of Done:**
+
+The original performance assertion remains unchanged, the maximum GUI timer gap is consistently below 100 ms, all functional requirements are preserved, and the complete project validation script exits successfully with all tests passing.

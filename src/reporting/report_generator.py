@@ -2,20 +2,27 @@
 from __future__ import annotations
 
 import csv
-import io
 import json
 import re
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
 
 from reportlab.lib import colors
-from reportlab.lib.pagesizes import letter, landscape
+from reportlab.lib.pagesizes import landscape, letter
 from reportlab.lib.styles import getSampleStyleSheet
-from reportlab.platypus import (Image, PageBreak, Paragraph, SimpleDocTemplate, Spacer,
-                                Table, TableStyle)
+from reportlab.platypus import (
+    Image,
+    PageBreak,
+    Paragraph,
+    SimpleDocTemplate,
+    Spacer,
+    Table,
+    TableStyle,
+)
 
 from src.analytics.comparison import comparison_rows
 from src.app.theme.map_palette import ALGORITHM_COLORS
+
 UNQUALIFIED_SUPERLATIVES = re.compile(r"\b(best|worst|always|universally)\b", re.IGNORECASE)
 MANDATORY_CAVEATS = (
     "DFS depends on neighbor order.",

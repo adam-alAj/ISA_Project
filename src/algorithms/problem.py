@@ -1,13 +1,13 @@
 """Search problem definition and GridMap adapter."""
 
-from dataclasses import dataclass
 import math
-from typing import Callable, Generic, Hashable, Iterable, TypeVar
+from collections.abc import Callable, Hashable, Iterable
+from dataclasses import dataclass
+from typing import Generic, TypeVar
 
 import numpy as np
 
 from src.environment.grid_map import GridMap
-
 
 NodeT = TypeVar("NodeT", bound=Hashable)
 

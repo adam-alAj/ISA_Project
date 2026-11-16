@@ -1,10 +1,14 @@
 """Accessible, HiDPI-aware QGraphicsView map with simulation overlays."""
 from __future__ import annotations
 
+from collections.abc import Callable
+from time import perf_counter
+
 import numpy as np
 from PySide6.QtCore import QPoint, QPointF, QRectF, Qt, Signal
-from PySide6.QtGui import QColor, QFont, QImage, QPainter, QPen, QPolygonF
+from PySide6.QtGui import QColor, QFont, QImage, QPainter, QPaintEvent, QPen, QPolygonF
 from PySide6.QtWidgets import QGraphicsScene, QGraphicsView
+
 from src.app.theme.map_palette import CANVAS_COLORS, MAP_STATES, OCCUPANCY_TO_STATE
 
 PALETTE = {index: QColor(MAP_STATES[state]["color"]) for index, state in OCCUPANCY_TO_STATE.items()}
@@ -30,11 +34,28 @@ class MapCanvas(QGraphicsView):
         self._base_image = QImage()
         self._cleaned_image = QImage()
         self._explored_image = QImage()
+        self._frontier_image = QImage()
         self.path: tuple[tuple[int, int], ...] = ()
         self.pick_mode = "none"
         self.show_grid = True
         self._zoom = 1.0
         self._pan_origin: QPoint | None = None
+        self._paint_timing_callback = None
+
+    def set_paint_timing_callback(self, callback: Callable[[float], None] | None) -> None:
+        """Set an optional callback receiving this view's paint duration in ms."""
+        self._paint_timing_callback = callback
+
+    def paintEvent(self, event: QPaintEvent) -> None:
+        callback = self._paint_timing_callback
+        if callback is None:
+            super().paintEvent(event)
+            return
+        started = perf_counter()
+        try:
+            super().paintEvent(event)
+        finally:
+            callback((perf_counter() - started) * 1000)
 
     def set_map(self, grid, start=None, goal=None):
         incoming = None if grid is None else np.array(grid, dtype=np.uint8, copy=True)
@@ -45,24 +66,27 @@ class MapCanvas(QGraphicsView):
             self.explored.clear(); self.frontier.clear(); self.path=()
             if not self._cleaned_image.isNull():self._cleaned_image.fill(Qt.GlobalColor.transparent)
             if not self._explored_image.isNull():self._explored_image.fill(Qt.GlobalColor.transparent)
+            if not self._frontier_image.isNull():self._frontier_image.fill(Qt.GlobalColor.transparent)
             self.viewport().update()
             return
         self.grid = incoming
         self.start, self.goal = start, goal
         if self.grid is None:
             self.cleaned = np.zeros((0, 0), dtype=bool); self.scene().setSceneRect(QRectF(0,0,1,1))
-            self._base_image=QImage(); self._cleaned_image=QImage(); self._explored_image=QImage()
+            self._base_image=QImage(); self._cleaned_image=QImage(); self._explored_image=QImage(); self._frontier_image=QImage()
         else:
             if self.cleaned.shape != self.grid.shape: self.cleaned = np.zeros(self.grid.shape, dtype=bool)
             rows, cols = self.grid.shape; self.scene().setSceneRect(QRectF(0,0,cols,rows))
             self._build_base_image()
             self._cleaned_image=QImage(cols*8,rows*8,QImage.Format.Format_ARGB32); self._cleaned_image.fill(Qt.GlobalColor.transparent)
             self._explored_image=QImage(cols*4,rows*4,QImage.Format.Format_ARGB32); self._explored_image.fill(Qt.GlobalColor.transparent)
+            self._frontier_image=QImage(cols*8,rows*8,QImage.Format.Format_ARGB32); self._frontier_image.fill(Qt.GlobalColor.transparent)
             if self._zoom == 1.0: self.fitInView(self.sceneRect(), Qt.AspectRatioMode.KeepAspectRatio)
         self.explored.clear(); self.frontier.clear(); self.path = (); self.robot = start
         self.viewport().update()
 
     def set_overlay(self, *, cleaned=None, explored=None, frontier=None, path=None, robot=None):
+        changed_any = False
         if cleaned is not None and self.grid is not None:
             new_cleaned=np.asarray(cleaned,dtype=bool)
             if new_cleaned.shape==self.grid.shape and not np.array_equal(new_cleaned,self.cleaned):
@@ -76,9 +100,9 @@ class MapCanvas(QGraphicsView):
                 painter.setPen(QPen(Qt.PenStyle.NoPen)); painter.setBrush(explored_color)
                 for r,c in changed:
                     if new_cleaned[r,c]:painter.drawEllipse(QRectF(int(c)*8+2,int(r)*8+2,4,4))
-                painter.end(); self.cleaned=np.array(new_cleaned,copy=True)
+                painter.end(); self.cleaned=np.array(new_cleaned,copy=True); changed_any = True
         if explored is not None:
-            new_explored=set(tuple(cell) for cell in list(explored)[-3000:])
+            new_explored = {tuple(cell) for cell in list(explored)[-3000:]}
             if new_explored != self.explored and not self._explored_image.isNull():
                 removed=self.explored-new_explored; added=new_explored-self.explored
                 painter=QPainter(self._explored_image)
@@ -87,12 +111,38 @@ class MapCanvas(QGraphicsView):
                 painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceOver)
                 painter.setPen(QPen(Qt.PenStyle.NoPen)); painter.setBrush(QColor(MAP_STATES["explored"]["color"]))
                 for r,c in added:painter.drawEllipse(QRectF(c*4+1,r*4+1,2,2))
-                painter.end(); self.explored=new_explored
+                painter.end(); self.explored=new_explored; changed_any = True
         if frontier is not None:
-            self.frontier=set(tuple(cell) for cell in list(frontier)[-2000:])
-        if path is not None: self.path = tuple(tuple(cell) for cell in path)
-        if robot is not None: self.robot = tuple(robot)
-        self.viewport().update()
+            new_frontier = {tuple(cell) for cell in list(frontier)[-2000:]}
+            if new_frontier != self.frontier and not self._frontier_image.isNull():
+                removed = self.frontier - new_frontier
+                added = new_frontier - self.frontier
+                painter = QPainter(self._frontier_image)
+                painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_Clear)
+                for r,c in removed:
+                    painter.fillRect(QRectF(int(c)*8,int(r)*8,8,8),Qt.GlobalColor.transparent)
+                painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceOver)
+                painter.setPen(QPen(QColor(MAP_STATES["frontier"]["color"]),1))
+                painter.setBrush(Qt.BrushStyle.NoBrush)
+                for r,c in added:
+                    x,y=int(c)*8,int(r)*8
+                    painter.drawPolygon(QPolygonF((QPointF(x+4,y+1),QPointF(x+7,y+4),
+                                                   QPointF(x+4,y+7),QPointF(x+1,y+4))))
+                painter.end()
+                self.frontier = new_frontier
+                changed_any = True
+        if path is not None:
+            new_path = tuple(tuple(cell) for cell in path)
+            if new_path != self.path:
+                self.path = new_path
+                changed_any = True
+        if robot is not None:
+            new_robot = tuple(robot)
+            if new_robot != self.robot:
+                self.robot = new_robot
+                changed_any = True
+        if changed_any:
+            self.viewport().update()
 
     def _build_base_image(self):
         rows,cols=self.grid.shape; scale=8
@@ -161,15 +211,12 @@ class MapCanvas(QGraphicsView):
         painter.save(); scene=QRectF(0,0,self.grid.shape[1],self.grid.shape[0])
         if not self._cleaned_image.isNull():painter.drawImage(scene,self._cleaned_image)
         if not self._explored_image.isNull():painter.drawImage(scene,self._explored_image)
+        if not self._frontier_image.isNull():painter.drawImage(scene,self._frontier_image)
         if self.path:
             painter.setPen(QPen(QColor(CANVAS_COLORS["route"]),.45,Qt.PenStyle.SolidLine,Qt.PenCapStyle.RoundCap))
             points=QPolygonF([QPointF(c+.5,r+.5) for r,c in self.path])
             if len(points) > 1:
                 painter.drawPolyline(points)
-        if self.frontier:
-            painter.setPen(QPen(QColor(MAP_STATES["frontier"]["color"]),.06)); painter.setBrush(Qt.BrushStyle.NoBrush)
-            for r,c in self.frontier:
-                painter.drawPolygon(QPolygonF((QPointF(c+.5,r+.12),QPointF(c+.88,r+.5),QPointF(c+.5,r+.88),QPointF(c+.12,r+.5))))
         self._marker(painter,self.start,"S",QColor(MAP_STATES["start"]["color"]),False)
         self._marker(painter,self.goal,"G",QColor(MAP_STATES["frontier"]["color"]),False)
         self._marker(painter,self.robot,"R",QColor(MAP_STATES["robot"]["color"]),True)

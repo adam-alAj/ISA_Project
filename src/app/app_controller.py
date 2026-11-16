@@ -2,12 +2,13 @@
 from __future__ import annotations
 
 import json
+import logging
 import threading
 import time
 import uuid
-from dataclasses import asdict
-from datetime import datetime, timezone
 from collections import deque
+from dataclasses import asdict
+from datetime import UTC, datetime
 from pathlib import Path
 
 import numpy as np
@@ -15,6 +16,14 @@ from PySide6.QtCore import QObject, Signal
 
 from src.algorithms.registry import REGISTRY
 from src.algorithms.result import SearchOptions
+from src.analytics.metrics import extract_metrics
+from src.analytics.records import (
+    machine_info,
+    map_sha256,
+    save_run_record,
+    software_versions,
+    stable_run_id,
+)
 from src.coverage.cleanable import build_cleanable_cells
 from src.coverage.controller import CoverageController
 from src.coverage.target_policy import NearestUncleanedPolicy
@@ -26,8 +35,8 @@ from src.robot.config import RobotConfig
 from src.robot.vacuum_robot import Robot
 from src.simulation.modes import CoverageMission, PointToPointMission
 from src.simulation.simulation_engine import SimulationEngine
-from src.analytics.metrics import extract_metrics
-from src.analytics.records import machine_info, map_sha256, save_run_record, software_versions, stable_run_id
+
+logger = logging.getLogger(__name__)
 
 
 class AppController(QObject):
@@ -156,13 +165,14 @@ class AppController(QObject):
         if self.map is None or self.start is None:return ()
         return tuple(validate_map(self.map,self.start))
 
-    def make_coverage_controller(self) -> CoverageController:
+    def make_coverage_controller(self, cancel_event: threading.Event | None = None) -> CoverageController:
         if self.map is None or self.start is None or self.robot is None:
             raise ValueError("Load a map and choose a valid start position first.")
         cleanable = build_cleanable_cells(self.map, self.start, self.robot)
         policy = NearestUncleanedPolicy(cleanable.cells)
         options = SearchOptions(max_expansions=20000, time_budget_s=2.0,
-                                trace_callback=self._trace_event, frontier_sample_every=100)
+                                trace_callback=self._trace_event, frontier_sample_every=100,
+                                cancel_event=cancel_event)
         with self._trace_lock: self._trace_cells.clear()
         with self._trace_lock: self._frontier_cells.clear()
         self._trace_event_count = 0
@@ -179,9 +189,8 @@ class AppController(QObject):
             self._trace_event_count += 1
             if event.get("expanded") == 1:
                 with self._trace_lock:self._frontier_cells.clear()
-            # Windows does not always preempt a CPU-bound Python search as
-            # promptly as Qt's event loop needs. Cooperatively yield without
-            # imposing a timed sleep on the simulation.
+            # Yield to the OS scheduler occasionally without adding a timed
+            # delay to the worker's Python computation.
             if self._trace_event_count % 32 == 0:
                 time.sleep(0)
             if self._trace_event_count % 8:
@@ -197,12 +206,31 @@ class AppController(QObject):
     def frontier_cells(self) -> tuple[tuple[int,int], ...]:
         with self._trace_lock:return tuple(self._frontier_cells)
 
-    def run(self):
+    def run(self, cancel_event: threading.Event | None = None):
         if self.engine is None or self.robot is None:
             raise ValueError("Load a map and choose a valid start position first.")
         if self.mode == "coverage":
-            self.coverage_controller = self.make_coverage_controller()
-            return self.engine.run_coverage(CoverageMission(self.coverage_controller.policy), self.coverage_controller)
+            setup_started = time.monotonic()
+            setup_cpu_started = time.thread_time()
+            logger.info("coverage controller setup started", extra={"thread_id": threading.get_ident()})
+            self.coverage_controller = self.make_coverage_controller(cancel_event)
+            setup_wall_s = time.monotonic() - setup_started
+            setup_cpu_s = time.thread_time() - setup_cpu_started
+            logger.info("coverage controller setup completed", extra={
+                "thread_id": threading.get_ident(),
+                "setup_seconds": setup_wall_s,
+                "setup_cpu_seconds": setup_cpu_s,
+            })
+            if cancel_event is not None and cancel_event.is_set():
+                self.coverage_controller.cancel()
+            result = self.engine.run_coverage(CoverageMission(self.coverage_controller.policy), self.coverage_controller)
+            result_diagnostics = dict(self.coverage_controller.diagnostics)
+            result_diagnostics.update({
+                "setup_wall_s": setup_wall_s,
+                "setup_cpu_s": setup_cpu_s,
+            })
+            self.coverage_controller.diagnostics = result_diagnostics
+            return result
         if self.goal is None:
             raise ValueError("Choose a point-to-point goal first.")
         self.experiments_dir.mkdir(parents=True, exist_ok=True)
@@ -211,7 +239,8 @@ class AppController(QObject):
         with self._trace_lock: self._frontier_cells.clear()
         self._trace_event_count = 0
         options = SearchOptions(max_expansions=20000, time_budget_s=2.0,
-                                trace_callback=self._trace_event, frontier_sample_every=100)
+                                trace_callback=self._trace_event, frontier_sample_every=100,
+                                cancel_event=cancel_event)
         self.search_result, self.search_events = self.engine.run_point_to_point(
             PointToPointMission(self.robot.state.position, self.goal), REGISTRY[self.algorithm], options)
         return self.search_result
@@ -292,7 +321,7 @@ class AppController(QObject):
         normalized=str(path.resolve()).casefold()
         records=[row for row in records if str(row.get("path","")).casefold()!=normalized]
         records.insert(0,{"path":str(path.resolve()),"version":self.map_version,
-                          "opened_utc":datetime.now(timezone.utc).isoformat()})
+                          "opened_utc":datetime.now(UTC).isoformat()})
         self.recent_maps_path.write_text(json.dumps(records[:10],indent=2),encoding="utf-8")
 
     def recent_map_records(self) -> list[dict]:
@@ -352,7 +381,7 @@ class AppController(QObject):
                       "search_budgets": algorithm_settings}
         record = {"schema_version": 1, "kind": "run_record",
             "run_id": stable_run_id(grid_hash, experiment, self.algorithm, policy, self.experiment_seed),
-            "created_utc": datetime.now(timezone.utc).isoformat(),
+            "created_utc": datetime.now(UTC).isoformat(),
             "project": {"name": "Smart Vacuum", "version": "0.1.0", **machine_info(),
                         "software": software_versions()},
             "map": {"id": self.map_path.name if self.map_path else "imported", "version": self.map_version,

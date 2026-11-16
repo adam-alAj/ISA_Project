@@ -1,7 +1,7 @@
 """Structured validation for start and goal coordinates."""
 
+from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Iterable
 
 from .grid_map import GridMap
 

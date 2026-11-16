@@ -1,12 +1,17 @@
 """Reference and regression tests for the pure search engine."""
 
 import json
-import random
+import threading
 
 import numpy as np
 
-from src.algorithms import REGISTRY, SearchOptions, SearchProblem, TerminationReason, get_algorithm
-from src.algorithms.heuristics import manhattan
+from src.algorithms import (
+    REGISTRY,
+    SearchOptions,
+    SearchProblem,
+    TerminationReason,
+    get_algorithm,
+)
 from src.environment.grid_map import GridMap
 
 
@@ -38,7 +43,7 @@ def test_registry_schema_order_and_alias():
     assert set(REGISTRY) == {"bfs", "dfs", "ucs", "greedy", "astar", "iddfs"}
     assert get_algorithm("idfs") is get_algorithm("iddfs")
     problem = grid_problem([[0, 0, 0], [0, 0, 0], [0, 0, 0]], (1, 1), (0, 1))
-    for name, search in REGISTRY.items():
+    for search in REGISTRY.values():
         result = search(problem, SearchOptions(collect_trace=True))
         assert result.found and result.path[0] == problem.start and result.path[-1] == problem.goal
         assert result.path_length_steps == 1
@@ -117,3 +122,14 @@ def test_iddfs_depth_progression_and_trace_sampling():
     assert limits == [0, 1, 2]
     assert result.path_length_steps == 2 and result.repeated_expansions > 0
     assert any(e["event"] == "FrontierSnapshot" for e in result.trace)
+
+
+def test_all_planners_honor_cooperative_cancellation():
+    cancelled = threading.Event()
+    cancelled.set()
+    problem = grid_problem([[0, 0], [0, 0]], (0, 0), (1, 1))
+
+    for planner in REGISTRY.values():
+        result = planner(problem, SearchOptions(cancel_event=cancelled))
+        assert not result.found
+        assert result.termination_reason is TerminationReason.CANCELLED

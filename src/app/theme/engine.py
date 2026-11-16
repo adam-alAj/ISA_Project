@@ -7,7 +7,7 @@ import platform
 from pathlib import Path
 
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QColor, QFontDatabase, QPalette, QGuiApplication
+from PySide6.QtGui import QColor, QFontDatabase, QGuiApplication, QPalette
 from PySide6.QtWidgets import QApplication
 
 from src.app.theme.stylesheet import build_stylesheet
@@ -91,7 +91,7 @@ def _set_windows_title_bar_theme(window, mode: str) -> None:
             ctypes.byref(value),
             ctypes.sizeof(value),
         )
-    except Exception:
+    except Exception:  # noqa: BLE001 -- optional Windows DWM API must not block theme application
         return
 
 

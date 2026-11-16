@@ -4,18 +4,17 @@ from __future__ import annotations
 
 import importlib.metadata
 import os
-import sys
 import tempfile
 import traceback
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
 
 
 def run_check(name: str, check: Callable[[], None]) -> bool:
     """Run one dependency check and display its result."""
     try:
         check()
-    except Exception as exc:  # smoke test must continue to report every package
+    except Exception as exc:  # noqa: BLE001 -- report every independent dependency check
         print(f"FAIL {name}: {type(exc).__name__}: {exc}")
         traceback.print_exc()
         return False

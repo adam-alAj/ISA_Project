@@ -1,13 +1,19 @@
 """A* search with strict-improvement reopens and lazy stale-entry deletion."""
 
 import heapq
+from collections.abc import Hashable
 from itertools import count
-from typing import Hashable, TypeVar
+from typing import TypeVar
 
-from ._common import SearchContext, endpoint_failure, path_cost, reconstruct, start_is_goal
+from ._common import (
+    SearchContext,
+    endpoint_failure,
+    path_cost,
+    reconstruct,
+    start_is_goal,
+)
 from .problem import SearchProblem
 from .result import SearchOptions, SearchResult, TerminationReason
-
 
 NodeT = TypeVar("NodeT", bound=Hashable)
 
@@ -32,6 +38,8 @@ def astar(problem: SearchProblem[NodeT], options: SearchOptions | None = None) -
     parent: dict[NodeT, NodeT | None] = {problem.start: None}
     context.set_frontier(1)
     while frontier:
+        if context.cancelled():
+            return context.make_result(TerminationReason.CANCELLED)
         if context.time_budget_hit():
             return context.make_result(TerminationReason.TIME_BUDGET_EXCEEDED)
         _f, _h, _sequence, g, node = heapq.heappop(frontier)

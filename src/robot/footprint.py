@@ -1,7 +1,7 @@
 """Robot collision and clearance checks against the P2 navigable mask."""
 
-from dataclasses import dataclass
 import math
+from dataclasses import dataclass
 
 import numpy as np
 

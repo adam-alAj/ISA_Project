@@ -1,12 +1,18 @@
 """Breadth-first search for minimum-step paths on unweighted graphs."""
 
 from collections import deque
-from typing import Hashable, TypeVar
+from collections.abc import Hashable
+from typing import TypeVar
 
-from ._common import SearchContext, endpoint_failure, path_cost, reconstruct, start_is_goal
+from ._common import (
+    SearchContext,
+    endpoint_failure,
+    path_cost,
+    reconstruct,
+    start_is_goal,
+)
 from .problem import SearchProblem
 from .result import SearchOptions, SearchResult, TerminationReason
-
 
 NodeT = TypeVar("NodeT", bound=Hashable)
 
@@ -27,6 +33,8 @@ def bfs(problem: SearchProblem[NodeT], options: SearchOptions | None = None) -> 
     depths = {problem.start: 0}
     context.set_frontier(1)
     while queue:
+        if context.cancelled():
+            return context.make_result(TerminationReason.CANCELLED)
         if context.time_budget_hit():
             return context.make_result(TerminationReason.TIME_BUDGET_EXCEEDED)
         node = queue.popleft()

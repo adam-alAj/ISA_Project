@@ -1,13 +1,18 @@
 """Route executor; all movement goes through Robot.step."""
-from src.robot.state import StopReason
 
 class RouteExecutor:
     def __init__(self, robot, event_log):
         self.robot, self.events = robot, event_log
 
-    def execute(self, path, action_boundary=None):
+    def execute(self, path, action_boundary=None, cancel_event=None):
         executed = []
         for target in tuple(path)[1:]:
+            if cancel_event is not None and cancel_event.is_set():
+                from src.robot.state import StopReason
+                self.robot.stop(StopReason.USER_STOP)
+                self.events.emit("RunStopped", self.robot.state.elapsed_time_s,
+                                 reason=StopReason.USER_STOP.value)
+                break
             result = self.robot.step(target)
             if not result.executed:
                 if result.stop_reason:

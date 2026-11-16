@@ -1,8 +1,7 @@
 """Independent battery capacity and consumption accounting."""
 
-from dataclasses import dataclass
 import math
-
+from dataclasses import dataclass
 
 RESOURCE_TOLERANCE = 1e-12
 

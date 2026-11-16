@@ -1,10 +1,9 @@
 """Algorithm-independent coverage loop."""
-from dataclasses import dataclass
-from dataclasses import asdict
-from hashlib import sha256
 import json
-import time
 import threading
+import time
+from dataclasses import asdict, dataclass
+from hashlib import sha256
 from pathlib import Path
 
 from src.algorithms.problem import SearchProblem
@@ -35,7 +34,10 @@ class CoverageController:
         self.max_iterations, self.snapshot_cadence = max_iterations, max(1, snapshot_cadence)
         self.snapshots = __import__('collections').deque(maxlen=snapshot_capacity)
         self.event_sink_path = event_sink_path
-        self.events = EventLog(sink_path=event_sink_path); self._cancel = threading.Event(); self.paused = False
+        self.events = EventLog(sink_path=event_sink_path)
+        self._cancel = options.cancel_event if options and options.cancel_event else threading.Event()
+        self.paused = False
+        self.diagnostics: dict[str, float | int] = {}
         self._control = threading.Condition(); self._step_requested = False
         config = {"algorithm": algorithm_id, "policy": policy.policy_id,
                   "cleanable_cells": sorted(cleanable.cells),
@@ -71,18 +73,22 @@ class CoverageController:
         self.robot.reset(); self.events = EventLog(sink_path=self.event_sink_path); self.snapshots.clear(); self._cancel.clear()
 
     def run(self):
+        run_wall_started = time.perf_counter()
+        run_cpu_started = time.thread_time()
+        planner_cpu_s = route_cpu_s = planning_setup_cpu_s = snapshot_cpu_s = 0.0
         if hasattr(self.policy, "reset"):
             self.policy.reset()
         self.events.emit("RunStarted", self.robot.state.elapsed_time_s, run_id=self.run_id, algorithm=self.algorithm_id)
         executor = RouteExecutor(self.robot, self.events)
-        initial_clean = self.robot.clean()
-        if initial_clean.newly_cleaned:
+        cancelled_before_start = self._cancel.is_set()
+        initial_clean = None if cancelled_before_start else self.robot.clean()
+        if initial_clean is not None and initial_clean.newly_cleaned:
             self.events.emit("CellsCleaned", self.robot.state.elapsed_time_s, cells=initial_clean.newly_cleaned)
             self.events.emit("ResourceUpdated", self.robot.state.elapsed_time_s,
                              battery=self.robot.state.battery_remaining, lifetime=self.robot.state.lifetime_remaining_s)
         cleaned = self.robot.cleaning.cleaned
         excluded, unreachable = set(self.cleanable.structurally_uncoverable), set()
-        stop = self.robot.check_limits()
+        stop = StopReason.USER_STOP if cancelled_before_start else self.robot.check_limits()
         iterations, planner_time = 0, 0.0
         while stop is None and iterations < self.max_iterations:
             if self._cancel.is_set():
@@ -90,6 +96,7 @@ class CoverageController:
             self._wait_to_select()
             if self._cancel.is_set():
                 stop = StopReason.USER_STOP; break
+            phase_cpu_started = time.thread_time()
             cleaned_cells = set(map(tuple, __import__('numpy').argwhere(cleaned))) | excluded
             target = self.policy.next_target(self.robot.state, cleaned_cells)
             if target is None:
@@ -102,30 +109,42 @@ class CoverageController:
                        heuristic_fn=None)
             original_neighbors = problem.neighbors_fn
             problem = SearchProblem(problem.start, problem.goal,
-                lambda cell: (n for n in original_neighbors(cell) if navigable[n]), problem.step_cost_fn,
-                problem.heuristic_fn, lambda c: self.robot.grid_map.is_traversable(c) and bool(navigable[c]),
+                lambda cell, neighbors=original_neighbors, mask=navigable: (n for n in neighbors(cell) if mask[n]), problem.step_cost_fn,
+                problem.heuristic_fn, lambda c, mask=navigable: self.robot.grid_map.is_traversable(c) and bool(mask[c]),
                 tuple(c for c in problem.all_nodes if navigable[c]), problem.min_step_cost)
+            planning_setup_cpu_s += time.thread_time() - phase_cpu_started
             before = self.robot.snapshot()
             self.events.emit("SearchStarted", self.robot.state.elapsed_time_s, target=target)
-            started = time.perf_counter(); result = self.planner(problem, self.options); duration = time.perf_counter()-started
+            started = time.perf_counter()
+            planner_cpu_started = time.thread_time()
+            result = self.planner(problem, self.options)
+            planner_cpu_s += time.thread_time() - planner_cpu_started
+            duration = time.perf_counter()-started
             planner_time += duration
             if self.robot.state != before.state or not (self.robot.cleaning.cleaned == before.cleaned).all():
                 raise RuntimeError("planner mutated robot state or cleaning layer")
             self.events.emit("SearchFinished", self.robot.state.elapsed_time_s, found=result.found,
                              wall_time_s=duration, **search_result_metrics(result),
                              explored=result.trace or ())
+            if self._cancel.is_set():
+                stop = StopReason.USER_STOP
+                break
             if not result.found:
                 excluded.add(target); unreachable.add(target)
                 self.events.emit("TargetUnreachable", self.robot.state.elapsed_time_s, target=target,
                                  reason="unreachable_for_planner")
             else:
-                executor.execute(result.path, self._action_boundary)
+                route_cpu_started = time.thread_time()
+                executor.execute(result.path, self._action_boundary, self._cancel)
+                route_cpu_s += time.thread_time() - route_cpu_started
             iterations += 1
             if iterations % self.snapshot_cadence == 0:
+                snapshot_cpu_started = time.thread_time()
                 raw = len(set(map(tuple, __import__('numpy').argwhere(cleaned))) & self.cleanable.cells)
                 pct = 100.0*raw/self.cleanable.denominator if self.cleanable.denominator else 100.0
                 arr = self.robot.cleaning.cleaned.copy(); arr.setflags(write=False)
                 self.snapshots.append(SimulationSnapshot(self.robot.state, arr, result.path if result.found else (), (), pct))
+                snapshot_cpu_s += time.thread_time() - snapshot_cpu_started
             stop = self.robot.check_limits()
         if stop is None:
             stop = StopReason.ERROR if iterations >= self.max_iterations else StopReason.MISSION_COMPLETE
@@ -138,5 +157,23 @@ class CoverageController:
         achpct = 100*len(clean_cells & ach)/len(ach) if ach else 100.0
         self.events.emit("RunStopped", self.robot.state.elapsed_time_s, reason=stop.value)
         self.events.close()
+        self.diagnostics = {
+            "wall_s": time.perf_counter() - run_wall_started,
+            "thread_cpu_s": time.thread_time() - run_cpu_started,
+            "planning_setup_cpu_s": planning_setup_cpu_s,
+            "planner_cpu_s": planner_cpu_s,
+            "route_cpu_s": route_cpu_s,
+            "snapshot_cpu_s": snapshot_cpu_s,
+            "iterations": iterations,
+            "events_retained": len(self.events.events),
+        }
+        self.diagnostics["unattributed_cpu_s"] = max(
+            0.0,
+            float(self.diagnostics["thread_cpu_s"])
+            - planning_setup_cpu_s
+            - planner_cpu_s
+            - route_cpu_s
+            - snapshot_cpu_s,
+        )
         return CoverageResult(achpct, rawpct, tuple(remaining), tuple(sorted(unreachable)),
                               tuple(sorted(self.cleanable.structurally_uncoverable)), stop, planner_time, iterations, self.run_id)

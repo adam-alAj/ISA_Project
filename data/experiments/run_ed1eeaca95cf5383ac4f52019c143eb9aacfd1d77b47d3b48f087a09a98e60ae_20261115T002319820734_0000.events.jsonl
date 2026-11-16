@@ -1,0 +1,3 @@
+{"payload": {"mode": "point_to_point"}, "schema_version": 1, "seq": 0, "t_sim": 0.0, "type": "RunStarted"}
+{"payload": {}, "schema_version": 1, "seq": 1, "t_sim": 0.0, "type": "SearchStarted"}
+{"payload": {"expanded": 83, "found": false, "generated": 325, "path_cost": null, "path_length_steps": null, "peak_frontier": 23, "planner_execution_time_s": 2.0156761000398546, "repeated_expansions": 0, "termination_reason": "time_budget_exceeded", "wall_time_s": 2.0162643999792635}, "schema_version": 1, "seq": 2, "t_sim": 0.0, "type": "SearchFinished"}

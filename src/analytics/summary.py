@@ -22,7 +22,7 @@ class RunSummary:
     stop_reason: str | None
 
     @classmethod
-    def from_record(cls, record: dict) -> "RunSummary":
+    def from_record(cls, record: dict) -> RunSummary:
         metrics = record.get("metrics", {})
         return cls(record["run_id"], record["experiment"]["mode"], record["experiment"]["algorithm"],
                    metrics.get("path_length_steps"), metrics.get("path_length_m"), metrics.get("path_cost"),

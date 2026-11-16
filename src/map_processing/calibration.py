@@ -1,7 +1,7 @@
 """Metric scale calibration from labelled pixel distances."""
 
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Sequence
 
 import numpy as np
 

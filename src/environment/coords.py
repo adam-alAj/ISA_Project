@@ -5,8 +5,8 @@ coordinates start at the configured pixel origin. World coordinates use x right,
 y up, z toward the top of the image (negative row direction).
 """
 
-from typing import Sequence
 import math
+from collections.abc import Sequence
 
 
 def pixel_to_cell(point_xy: Sequence[float], origin_xy: Sequence[float], ppm: float, cell_m: float) -> tuple[int, int]:

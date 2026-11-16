@@ -1,6 +1,6 @@
 """Raw-grid cleanability and footprint-achievability accounting."""
-from dataclasses import dataclass
 from collections import deque
+from dataclasses import dataclass
 
 from src.environment.grid_map import GridMap
 

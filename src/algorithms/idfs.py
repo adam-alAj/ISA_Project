@@ -4,4 +4,4 @@ from .iddfs import iddfs
 
 idfs = iddfs
 
-__all__ = ["idfs", "iddfs"]
+__all__ = ["iddfs", "idfs"]

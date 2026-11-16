@@ -1,8 +1,8 @@
 ﻿"""Capture the seven retained desktop screens offscreen for P6 review artifacts."""
-from pathlib import Path
 import os
 import sys
 import tempfile
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -10,6 +10,7 @@ sys.path.insert(0, str(ROOT))
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtWidgets import QApplication
+
 from src.app.app_controller import AppController
 from src.app.main_window import MainWindow
 from src.visualization.two_d.map_canvas import MapCanvas

@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import importlib.util
-from pathlib import Path
 import re
 import sys
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CODE = (ROOT / "src", ROOT / "scripts")
@@ -17,7 +17,7 @@ def main() -> int:
     for path in (ROOT / "src" / "visualization", ROOT / "tests"):
         if path.exists():
             for item in path.rglob("*"):
-                if item.is_file() and re.search(r"(?:three_d|simulation_3d)", item.name, re.I):
+                if item.is_file() and re.search(r"(?:three_d|simulation_3d)", item.name, re.IGNORECASE):
                     violations.append(f"removed module path remains: {item.relative_to(ROOT)}")
     for root in CODE:
         for path in root.rglob("*.py"):

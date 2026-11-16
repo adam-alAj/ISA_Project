@@ -1,24 +1,24 @@
 """Acceptance evidence checks invoked by scripts/run_p5_gate.*."""
 import tracemalloc
-from time import perf_counter
-from pathlib import Path
 from collections import deque
+from pathlib import Path
+from time import perf_counter
 
 import numpy as np
 import pytest
 
-from src.algorithms.registry import REGISTRY
 from src.algorithms.problem import SearchProblem
+from src.algorithms.registry import REGISTRY
 from src.algorithms.result import SearchOptions
 from src.coverage.cleanable import build_cleanable_cells
 from src.coverage.controller import CoverageController
 from src.coverage.target_policy import NearestUncleanedPolicy
 from src.environment.grid_map import GridMap
+from src.map_processing.constants import CellState as S
 from src.robot.config import RobotConfig
 from src.robot.vacuum_robot import Robot
-from src.simulation.events import replay_actions, EventLog, SimulationSnapshot
+from src.simulation.events import EventLog, SimulationSnapshot, replay_actions
 from src.simulation.executor import RouteExecutor
-from src.map_processing.constants import CellState as S
 
 ALGORITHMS = tuple(REGISTRY)
 
@@ -62,8 +62,8 @@ def test_invariant_100_seeded_scenarios():
         base = SearchProblem.from_grid_map(grid, (4, 4), target, heuristic_fn=None)
         nav = robot.footprint.navigable
         problem = SearchProblem(base.start, base.goal,
-            lambda cell: (n for n in base.neighbors(cell) if nav[n]), base.step_cost_fn,
-            base.heuristic_fn, lambda c: grid.is_traversable(c) and bool(nav[c]),
+            lambda cell, neighbors=base.neighbors, mask=nav: (n for n in neighbors(cell) if mask[n]), base.step_cost_fn,
+            base.heuristic_fn, lambda c, mask=nav, current_grid=grid: current_grid.is_traversable(c) and bool(mask[c]),
             tuple(c for c in base.all_nodes if nav[c]), base.min_step_cost)
         result = REGISTRY["bfs"](problem)
         if result.found:
@@ -76,7 +76,7 @@ def test_invariant_100_seeded_scenarios():
 
 def test_planning_preserves_robot_snapshot_for_each_algorithm():
     grid, robot, _ = _small()
-    for name, planner in REGISTRY.items():
+    for planner in REGISTRY.values():
         before = robot.snapshot()
         planner(SearchProblem.from_grid_map(grid, robot.state.position, (0, 0)))
         after = robot.snapshot()

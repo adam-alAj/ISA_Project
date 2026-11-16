@@ -5,7 +5,6 @@ from __future__ import annotations
 import importlib.metadata
 import sys
 
-
 REQUIRED = (
     "PySide6", "opencv-python", "numpy", "shapely", "matplotlib", "pandas",
     "reportlab", "pypdf", "jsonschema", "python-docx", "pytest", "pytest-qt",

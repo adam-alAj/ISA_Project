@@ -1,9 +1,10 @@
 """Shared search result, budgets, termination reasons and trace schema."""
 
+from collections.abc import Callable, Hashable
 from dataclasses import dataclass
 from enum import Enum
-from typing import Any, Callable, Generic, Hashable, TypeVar
-
+from threading import Event
+from typing import Any, Generic, TypeVar
 
 NodeT = TypeVar("NodeT", bound=Hashable)
 TraceCallback = Callable[[dict[str, Any]], None]
@@ -19,6 +20,7 @@ class TerminationReason(str, Enum):
     NODE_BUDGET_EXCEEDED = "node_budget_exceeded"
     TIME_BUDGET_EXCEEDED = "time_budget_exceeded"
     DEPTH_LIMIT_EXCEEDED = "depth_limit_exceeded"
+    CANCELLED = "cancelled"
 
 
 @dataclass(frozen=True)
@@ -31,6 +33,7 @@ class SearchOptions:
     collect_trace: bool = False
     trace_callback: TraceCallback | None = None
     frontier_sample_every: int = 0
+    cancel_event: Event | None = None
 
     def __post_init__(self) -> None:
         """Validate non-negative search budgets and trace sampling interval."""

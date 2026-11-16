@@ -1,7 +1,7 @@
 """Reproducible repeated timing protocol for planner-only measurements."""
 from __future__ import annotations
 
-from typing import Callable
+from collections.abc import Callable
 
 from .metrics import summarize_timings
 from .records import machine_info
@@ -16,7 +16,7 @@ def benchmark_repetitions(run_once: Callable[[int | None], tuple[object, float]]
     """
     if repetitions < 5:
         raise ValueError("P8 timing protocol requires at least five measured repetitions")
-    warmup_result, warmup_seconds = run_once(seed)
+    _warmup_result, warmup_seconds = run_once(seed)
     measured = [run_once(seed) for _ in range(repetitions)]
     durations = [float(seconds) for _, seconds in measured]
     summary = summarize_timings(durations)

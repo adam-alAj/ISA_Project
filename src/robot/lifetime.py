@@ -1,7 +1,7 @@
 """Operational lifetime budget, independent from battery energy."""
 
-from dataclasses import dataclass
 import math
+from dataclasses import dataclass
 
 from .battery import RESOURCE_TOLERANCE
 

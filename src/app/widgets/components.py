@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import ClassVar
+
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QFrame,
@@ -48,7 +50,7 @@ class SectionTitle(QLabel):
 
 
 class StatusChip(QFrame):
-    STATE_LABELS = {
+    STATE_LABELS: ClassVar[dict[str, str]] = {
         "idle": "Idle",
         "running": "Running",
         "paused": "Paused",

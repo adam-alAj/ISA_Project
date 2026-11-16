@@ -11,7 +11,6 @@ from src.map_processing.rasterizer import rasterize
 from src.map_processing.spec_loader import load_spec
 from src.visualization.map_preview import render_map_preview
 
-
 ROOT = Path(__file__).resolve().parents[2]
 SPEC_PATH = ROOT / "data" / "maps" / "department_v1" / "map_spec.yaml"
 OUTPUT_DIR = ROOT / "data" / "maps" / "department_v0_3"

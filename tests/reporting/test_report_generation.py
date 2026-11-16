@@ -1,11 +1,13 @@
 import csv
 
-import pytest
 from pypdf import PdfReader
 
 from src.analytics.records import stable_run_id
-from src.reporting.report_generator import (export_metrics_csv, generate_comparison_pdf,
-                                             generate_run_pdf)
+from src.reporting.report_generator import (
+    export_metrics_csv,
+    generate_comparison_pdf,
+    generate_run_pdf,
+)
 
 
 def _record(algorithm):

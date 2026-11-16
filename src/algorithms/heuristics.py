@@ -2,7 +2,7 @@
 
 import heapq
 import math
-from typing import Hashable
+from collections.abc import Hashable
 
 from .problem import SearchProblem
 

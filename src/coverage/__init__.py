@@ -3,4 +3,4 @@
 from .cleanable import CleanableCells, build_cleanable_cells
 from .target_policy import NearestUncleanedPolicy
 
-__all__ = ["CleanableCells", "build_cleanable_cells", "NearestUncleanedPolicy"]
+__all__ = ["CleanableCells", "NearestUncleanedPolicy", "build_cleanable_cells"]

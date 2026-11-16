@@ -1,11 +1,12 @@
 """Shared budget, trace, counters and path helpers for search implementations."""
 
+import itertools
+from collections.abc import Hashable, Iterable
 from time import perf_counter
-from typing import Any, Generic, Hashable, Iterable, TypeVar
+from typing import Any, Generic, TypeVar
 
 from .problem import SearchProblem
 from .result import SearchOptions, SearchResult, TerminationReason
-
 
 NodeT = TypeVar("NodeT", bound=Hashable)
 
@@ -55,6 +56,10 @@ class SearchContext(Generic[NodeT]):
         """Return whether another node expansion would exceed the budget."""
         limit = self.options.max_expansions
         return limit is not None and self.expanded >= limit
+
+    def cancelled(self) -> bool:
+        """Return whether the caller requested cooperative cancellation."""
+        return self.options.cancel_event is not None and self.options.cancel_event.is_set()
 
     def emit(self, event: str, **fields: Any) -> None:
         """Emit a JSON-serializable trace event only when tracing is enabled."""
@@ -145,4 +150,4 @@ def reconstruct(parent: dict[NodeT, NodeT | None], goal: NodeT) -> tuple[NodeT, 
 def path_cost(problem: SearchProblem[NodeT], path: Iterable[NodeT]) -> float:
     """Sum transition costs along a completed path."""
     nodes = tuple(path)
-    return sum(problem.step_cost(a, b) for a, b in zip(nodes, nodes[1:]))
+    return sum(problem.step_cost(a, b) for a, b in itertools.pairwise(nodes))

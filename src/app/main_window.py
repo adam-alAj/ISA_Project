@@ -9,20 +9,34 @@ from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtGui import QIcon, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QApplication,
-    QComboBox, QDoubleSpinBox, QFileDialog, QFormLayout, QFrame, QHBoxLayout,
-    QLabel, QListWidget, QMainWindow, QMessageBox, QPushButton,
-    QProgressBar, QSlider, QStackedWidget, QTabWidget, QListWidgetItem,
-    QVBoxLayout, QWidget,
+    QComboBox,
+    QDoubleSpinBox,
+    QFileDialog,
+    QFormLayout,
+    QFrame,
+    QHBoxLayout,
+    QLabel,
+    QListWidget,
+    QListWidgetItem,
+    QMainWindow,
+    QMessageBox,
+    QProgressBar,
+    QPushButton,
+    QSlider,
+    QStackedWidget,
+    QTabWidget,
+    QVBoxLayout,
+    QWidget,
 )
 
 from src.algorithms.registry import REGISTRY
+from src.app import strings as T
 from src.app.app_controller import AppController
 from src.app.config import UiSettings, load_ui_settings, save_ui_settings
 from src.app.simulation_worker import SimulationWorker
 from src.app.theme import apply_theme
-from src.app import strings as T
-from src.map_processing.constants import CellState
 from src.app.widgets import Banner, Card, MetricTile, PageHeader, StatusChip
+from src.map_processing.constants import CellState
 from src.robot.config import RobotConfig
 from src.visualization.two_d.map_canvas import MapCanvas
 
@@ -46,7 +60,7 @@ class CalibrationImage(QWidget):
             self.point_clicked.emit(self.points[-1])
 
     def paintEvent(self, event):
-        from PySide6.QtGui import QPainter, QPen, QColor
+        from PySide6.QtGui import QPainter, QPen
         painter = QPainter(self)
         painter.fillRect(self.rect(), self.palette().color(self.backgroundRole()))
         if self.image and not self.image.isNull():
@@ -407,20 +421,23 @@ class MainWindow(QMainWindow):
 
     def _load_department(self):
         try: self.controller.load_department_map()
-        except Exception as exc: QMessageBox.critical(self,"Map load failed",str(exc))
+        except Exception as exc:  # noqa: BLE001 -- convert loader failures to a user-facing dialog
+            QMessageBox.critical(self,"Map load failed",str(exc))
 
     def _open_map(self):
         path=QFileDialog.getExistingDirectory(self,"Open map bundle",str(Path.cwd()/"data"/"maps"))
         if path:
             try:self.controller.load_map(path)
-            except Exception as exc:QMessageBox.critical(self,"Map load failed",str(exc))
+            except Exception as exc:  # noqa: BLE001 -- map formats expose several validation errors
+                QMessageBox.critical(self,"Map load failed",str(exc))
 
     def _apply_robot_config(self):
         values={key:widget.value() for key,widget in self.robot_fields.items()}
         try:
             old=self.controller.robot_config
             self.controller.set_robot_config(**{**old.__dict__,**values})
-        except Exception as exc: QMessageBox.warning(self,"Invalid robot configuration",str(exc))
+        except Exception as exc:  # noqa: BLE001 -- validation errors come from config and robot boundaries
+            QMessageBox.warning(self,"Invalid robot configuration",str(exc))
 
     def _preset(self,battery=None,lifetime=None):
         if battery is not None:self.robot_fields['battery_capacity_units'].setValue(battery)
@@ -435,13 +452,22 @@ class MainWindow(QMainWindow):
     def _start_run(self):
         if self._worker is not None and self._worker.isRunning():return
         try:
+            previous_worker = self._worker
+            if previous_worker is not None:
+                # A prior worker is replaceable only after QThread reports it stopped.
+                previous_worker.deleteLater()
+            self.controller.coverage_controller = None
             self.controller.algorithm=self.algorithm_combo.currentData(); self.controller.mode=self.mode_combo.currentData()
             self.controller.run_state="running"; self.controller.search_result=None; self.controller.run_result=None
             self.stop_reason.setText(""); self._last_seq=-1
-            self._worker=SimulationWorker(self.controller); self._worker.finished_result.connect(self._run_finished); self._worker.failed.connect(self._run_failed)
+            self._worker=SimulationWorker(self.controller, self)
+            self._worker.finished_result.connect(self._run_finished)
+            self._worker.failed.connect(self._run_failed)
+            self._worker.finished.connect(self._worker_thread_finished)
             self._worker.record_failed.connect(lambda message: self.statusBar().showMessage(f"Run finished; record save failed: {message}"))
             self._worker.start(); self.timer.start(); self.hud['status'].setText("Running"); self._set_controls(True)
-        except Exception as exc: QMessageBox.warning(self,"Cannot start run",str(exc))
+        except Exception as exc:  # noqa: BLE001 -- report worker startup failures in the UI
+            QMessageBox.warning(self,"Cannot start run",str(exc))
 
     def _poll_run(self):
         c=self.controller; sim=c.coverage_controller
@@ -482,7 +508,9 @@ class MainWindow(QMainWindow):
             self.sim_canvas.set_overlay(path=self.controller.search_result.path,explored=self.controller.trace_cells(),
                 frontier=self.controller.frontier_cells(),
                 cleaned=self.controller.robot.cleaning.cleaned,robot=self.controller.robot.state.position)
-            if not self.controller.search_result.found:self.stop_reason.setText("No path found")
+            if (not self.controller.search_result.found
+                    and self.controller.search_result.termination_reason.value != "cancelled"):
+                self.stop_reason.setText("No path found")
         self._show_results()
         if self._close_pending:self.close()
 
@@ -492,6 +520,11 @@ class MainWindow(QMainWindow):
         self.stop_banner.set_kind("error")
         self.stop_banner.set_text(f"Simulation error: {message}")
         self.stop_banner.show()
+
+    def _worker_thread_finished(self):
+        """Complete a deferred close only after QThread reports actual exit."""
+        if self._close_pending:
+            QTimer.singleShot(0, self.close)
 
     def _pause(self):
         if self.controller.coverage_controller:self.controller.coverage_controller.pause()
@@ -509,6 +542,8 @@ class MainWindow(QMainWindow):
         elif self.controller.run_state=="running":self._pause()
 
     def _stop(self):
+        if self._worker is not None and self._worker.isRunning():
+            self._worker.request_cancel()
         if self.controller.coverage_controller:self.controller.coverage_controller.cancel()
         self.controller.run_state="stopping"; self.hud['status'].setText("Stoppingâ€¦"); self.status_chip.set_state("stopped")
 
@@ -566,7 +601,8 @@ class MainWindow(QMainWindow):
         path,_=QFileDialog.getSaveFileName(self,"Save experiment configuration",str(self.controller.experiments_dir/"experiment.json"),"JSON (*.json)")
         if path:
             try:self.controller.save_experiment(path); self._refresh(); self.statusBar().showMessage(f"Saved {path}")
-            except Exception as exc:QMessageBox.warning(self,"Save failed",str(exc))
+            except Exception as exc:  # noqa: BLE001 -- surface storage and serialization failures
+                QMessageBox.warning(self,"Save failed",str(exc))
 
     def _load_config(self):
         path,_=QFileDialog.getOpenFileName(self,"Load experiment configuration",str(self.controller.experiments_dir),"JSON (*.json)")
@@ -575,7 +611,8 @@ class MainWindow(QMainWindow):
             self.controller.load_experiment(path)
             self._sync_configuration_widgets()
             self.statusBar().showMessage(f"Loaded {path}")
-        except Exception as exc:QMessageBox.warning(self,"Load failed",str(exc))
+        except Exception as exc:  # noqa: BLE001 -- surface schema, validation, and I/O failures
+            QMessageBox.warning(self,"Load failed",str(exc))
 
     def _open_recent(self, item):
         path=Path(item.data(Qt.ItemDataRole.UserRole))
@@ -589,11 +626,13 @@ class MainWindow(QMainWindow):
                         "energy_used","simulated_time_s","stop_reason","planner_wall_time_s")
                 self.results_text.setText("\n".join(f"{key.replace('_',' ').title()}: {document.get(key, 'â€”')}" for key in fields))
                 self.nav.setCurrentRow(6)
-        except Exception as exc:QMessageBox.warning(self,"Open recent item failed",str(exc))
+        except Exception as exc:  # noqa: BLE001 -- recent entries may be corrupt or incompatible
+            QMessageBox.warning(self,"Open recent item failed",str(exc))
 
     def _open_recent_map(self,item):
         try:self.controller.load_map(Path(item.data(Qt.ItemDataRole.UserRole)))
-        except Exception as exc:QMessageBox.warning(self,"Open recent map failed",str(exc))
+        except Exception as exc:  # noqa: BLE001 -- map loaders surface multiple user-correctable failures
+            QMessageBox.warning(self,"Open recent map failed",str(exc))
 
     def _sync_configuration_widgets(self):
         self.algorithm_combo.setCurrentIndex(self.algorithm_combo.findData(self.controller.algorithm))
@@ -644,9 +683,9 @@ class MainWindow(QMainWindow):
     def closeEvent(self,event):
         if self._worker is not None and self._worker.isRunning():
             self._close_pending=True; self._stop()
-            if not self._worker.wait(5000):
-                self.statusBar().showMessage("Waiting for the current bounded search call to finish; close again when it stops.")
-                event.ignore(); return
+            self.statusBar().showMessage("Stopping simulation before closing…")
+            event.ignore()
+            return
         event.accept()
 
 

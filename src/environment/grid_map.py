@@ -1,11 +1,13 @@
 """Immutable-ish occupancy map API for simulation and search consumers."""
 
+from collections.abc import Iterator
 from dataclasses import dataclass, field
-from typing import Any, Iterator
+from typing import Any
 
 import numpy as np
 
-from src.map_processing.constants import CellState, NEIGHBOR_OFFSETS, TRAVERSABLE_STATES
+from src.map_processing.constants import NEIGHBOR_OFFSETS, TRAVERSABLE_STATES, CellState
+
 from .inflation import navigable_mask
 
 

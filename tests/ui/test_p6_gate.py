@@ -1,20 +1,31 @@
 ﻿"""Automated P6 gate evidence on the real MainWindow and department map."""
 
-from pathlib import Path
+import itertools
 import time
+from pathlib import Path
 
 import numpy as np
-from PySide6.QtCore import QTimer, Qt
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QImage
 
+from src.app import strings as T
 from src.app.app_controller import AppController
 from src.app.main_window import MainWindow
 from src.map_processing.constants import CellState
 from src.visualization.two_d.map_canvas import MapCanvas
-from src.app import strings as T
-
 
 ROOT = Path(__file__).resolve().parents[2]
+
+
+def test_worker_trace_cooperatively_yields_to_gui(monkeypatch, tmp_path):
+    controller = AppController(data_root=tmp_path)
+    controller._trace_event_count = 31
+    yielded = []
+    monkeypatch.setattr("src.app.app_controller.time.sleep", yielded.append)
+
+    controller._trace_event({"event": "NodeExpanded", "node": [1, 1]})
+
+    assert yielded == [0]
 
 
 def _capture(window, folder: Path, name: str):
@@ -163,32 +174,65 @@ def test_p6_department_coverage_responsiveness_through_terminal_stop(qtbot):
     window = MainWindow(controller)
     qtbot.addWidget(window)
     window.show()
+    window.nav.setCurrentRow(4)
     window.speed_slider.setValue(6)  # fastest presentation setting; capped at ~29.4 Hz
     callback_times = []
+    poll_durations_ms = []
+    overlay_durations_ms = []
+    paint_durations_ms = []
     original_poll = window._poll_run
+    original_overlay = window.sim_canvas.set_overlay
 
     def measured_poll():
+        poll_started = time.perf_counter()
         callback_times.append(time.perf_counter())
-        original_poll()
+        try:
+            original_poll()
+        finally:
+            poll_durations_ms.append((time.perf_counter() - poll_started) * 1000)
+
+    def measured_overlay(**kwargs):
+        overlay_started = time.perf_counter()
+        try:
+            return original_overlay(**kwargs)
+        finally:
+            overlay_durations_ms.append((time.perf_counter() - overlay_started) * 1000)
 
     window._poll_run = measured_poll
-    timer_times = []
+    window.sim_canvas.set_overlay = measured_overlay
+    window.sim_canvas.set_paint_timing_callback(paint_durations_ms.append)
+    timer_samples = []
     timer = QTimer(window)
     timer.setInterval(10)
-    timer.timeout.connect(lambda: timer_times.append(time.perf_counter()))
+    timer.timeout.connect(lambda: timer_samples.append((time.perf_counter(), time.thread_time(), time.process_time())))
     timer.start()
     started = time.perf_counter()
     window._start_run()
     _wait_finished(qtbot, window, timeout=60_000)
     elapsed = time.perf_counter() - started
     timer.stop()
-    timer_gaps_ms = [(b-a)*1000 for a,b in zip(timer_times,timer_times[1:])]
+    timer_gaps = [
+        ((b[0] - a[0]) * 1000, (b[1] - a[1]) * 1000, (b[2] - a[2]) * 1000)
+        for a, b in itertools.pairwise(timer_samples)
+    ]
+    timer_gaps_ms = [sample[0] for sample in timer_gaps]
     update_rate_hz = len(callback_times) / elapsed
     max_stall_ms = max(timer_gaps_ms, default=0.0)
+    max_gap_sample = max(timer_gaps, default=(0.0, 0.0, 0.0))
     print(f"department_coverage_elapsed_s={elapsed:.3f}; ui_updates={len(callback_times)}; "
           f"ui_update_rate_hz={update_rate_hz:.2f}; max_gui_timer_gap_ms={max_stall_ms:.2f}; "
+          f"max_poll_ms={max(poll_durations_ms, default=0.0):.2f}; "
+          f"max_overlay_ms={max(overlay_durations_ms, default=0.0):.2f}; "
+          f"max_map_paint_ms={max(paint_durations_ms, default=0.0):.2f}; "
+          f"gui_thread_cpu_during_max_gap_ms={max_gap_sample[1]:.2f}; "
+          f"process_cpu_during_max_gap_ms={max_gap_sample[2]:.2f}; "
+          f"process_cpu_pct_during_max_gap={100*max_gap_sample[2]/max_stall_ms if max_stall_ms else 0:.1f}; "
+          f"worker_cpu_diagnostics={window._worker.diagnostics}; "
+          f"coverage_cpu_diagnostics={controller.coverage_controller.diagnostics if controller.coverage_controller else None}; "
           f"stop_reason={controller.run_result.stop_reason.value}")
     assert controller.run_result is not None
+    assert len(timer_samples) >= 2, "GUI timer did not produce enough samples to measure an interval"
     assert max_stall_ms < 100.0
     assert update_rate_hz <= 30.0
+    assert paint_durations_ms, "visible simulation map did not produce a measured paint event"
 

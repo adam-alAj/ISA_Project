@@ -1,13 +1,15 @@
 """Versioned, JSON-serializable simulation event and snapshot schemas."""
-from dataclasses import dataclass, asdict
-from collections import deque
-from typing import Any
 import json
-from pathlib import Path
-import threading
+import logging
 import queue
+import threading
+from collections import deque
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import Any
 
 SCHEMA_VERSION = 1
+logger = logging.getLogger(__name__)
 
 @dataclass(frozen=True)
 class SimulationEvent:
@@ -50,7 +52,7 @@ class EventLog:
         stream = None
         try:
             stream = self.sink_path.open("w", encoding="utf-8", buffering=65536, newline="\n")
-        except BaseException as exc:
+        except Exception as exc:  # noqa: BLE001 -- preserve sink failure for the next emit/close call
             self._sink_error = exc
         while True:
             event = self._sink_queue.get()
@@ -60,14 +62,14 @@ class EventLog:
                 if stream is not None and self._sink_error is None:
                     try:
                         stream.write(event.to_json() + "\n")
-                    except BaseException as exc:
+                    except Exception as exc:  # noqa: BLE001 -- stop writing and surface this I/O failure
                         self._sink_error = exc
             finally:
                 self._sink_queue.task_done()
         if stream is not None:
             try:
                 stream.close()
-            except BaseException as exc:
+            except Exception as exc:  # noqa: BLE001 -- destructor cannot propagate close failures
                 self._sink_error = self._sink_error or exc
     def emit(self, event_type, t_sim, **payload):
         with self._lock:
@@ -102,7 +104,7 @@ class EventLog:
         try:
             self.close()
         except Exception:
-            pass
+            logger.debug("Failed to close simulation event sink during finalization", exc_info=True)
 
 
 def search_result_metrics(result) -> dict[str, Any]:

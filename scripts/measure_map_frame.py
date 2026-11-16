@@ -1,11 +1,17 @@
 """Measure fixed-size Qt map rendering latency on the 127x120 grid."""
+import os
+import statistics
+import sys
+import time
 from pathlib import Path
-import os, sys, time, statistics
+
 os.environ.setdefault("QT_QPA_PLATFORM","offscreen")
 ROOT=Path(__file__).resolve().parents[1]; sys.path.insert(0,str(ROOT))
 import numpy as np
 from PySide6.QtWidgets import QApplication
+
 from src.visualization.two_d.map_canvas import MapCanvas
+
 
 def main():
     app=QApplication([])

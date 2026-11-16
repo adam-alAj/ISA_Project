@@ -5,10 +5,12 @@ All geometry is in PHOTO PIXELS; PPM converts to metres. Edit the numbers below
 to fix any mistake, then re-run.
 """
 import json
-from pathlib import Path
 from collections import deque
-import numpy as np
+from pathlib import Path
+
 import matplotlib
+import numpy as np
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.colors import ListedColormap

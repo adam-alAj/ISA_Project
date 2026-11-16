@@ -1,15 +1,16 @@
 """Atomic, deterministic vacuum robot simulation independent of UI and search."""
 
+import math
+from collections.abc import Iterable
 from dataclasses import dataclass, replace
 from enum import Enum
-import math
-from typing import Iterable
 
 import numpy as np
 
 from src.environment.cleaning_state import CleaningState
 from src.environment.grid_map import GridMap
-from .battery import Battery, RESOURCE_TOLERANCE
+
+from .battery import RESOURCE_TOLERANCE, Battery
 from .config import RobotConfig
 from .footprint import ClearanceReport, RobotFootprint
 from .lifetime import Lifetime

@@ -1,7 +1,7 @@
 import numpy as np
 
-from src.app.app_controller import AppController
 from src.analytics.records import load_run_record
+from src.app.app_controller import AppController
 
 
 def test_completed_app_run_writes_schema_valid_replay_bundle(tmp_path):

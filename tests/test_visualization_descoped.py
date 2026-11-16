@@ -2,7 +2,6 @@ from pathlib import Path
 
 from src.app.strings import NAVIGATION
 
-
 ROOT = Path(__file__).resolve().parents[1]
 
 

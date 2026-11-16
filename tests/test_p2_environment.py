@@ -12,7 +12,13 @@ import pytest
 
 from src.environment.cleaning_state import CleaningState
 from src.environment.components import connected_components, reachable_from
-from src.environment.coords import cell_to_meters, cell_to_pixel_center, cell_to_world, meters_to_cell, pixel_to_cell
+from src.environment.coords import (
+    cell_to_meters,
+    cell_to_pixel_center,
+    cell_to_world,
+    meters_to_cell,
+    pixel_to_cell,
+)
 from src.environment.grid_map import GridMap
 from src.environment.validation import validate_cells, validate_map
 from src.map_processing.calibration import calibrate_least_squares, calibrate_two_points
@@ -22,7 +28,6 @@ from src.map_processing.preprocess import preprocess_image
 from src.map_processing.rasterizer import MapEditor, rasterize
 from src.map_processing.spec_loader import load_spec
 from tests.maps import synthetic
-
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC_PATH = ROOT / "data/maps/department_v1/map_spec.yaml"

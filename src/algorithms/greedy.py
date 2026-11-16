@@ -1,13 +1,19 @@
 """Greedy Best-First Search; complete on finite graphs, but not optimal."""
 
 import heapq
+from collections.abc import Hashable
 from itertools import count
-from typing import Hashable, TypeVar
+from typing import TypeVar
 
-from ._common import SearchContext, endpoint_failure, path_cost, reconstruct, start_is_goal
+from ._common import (
+    SearchContext,
+    endpoint_failure,
+    path_cost,
+    reconstruct,
+    start_is_goal,
+)
 from .problem import SearchProblem
 from .result import SearchOptions, SearchResult, TerminationReason
-
 
 NodeT = TypeVar("NodeT", bound=Hashable)
 
@@ -30,6 +36,8 @@ def greedy(problem: SearchProblem[NodeT], options: SearchOptions | None = None) 
     g_score = {problem.start: 0.0}
     context.set_frontier(1)
     while frontier:
+        if context.cancelled():
+            return context.make_result(TerminationReason.CANCELLED)
         if context.time_budget_hit():
             return context.make_result(TerminationReason.TIME_BUDGET_EXCEEDED)
         _h, _sequence, node = heapq.heappop(frontier)

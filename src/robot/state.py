@@ -1,8 +1,8 @@
 """Immutable robot state and mission termination enums."""
 
+import math
 from dataclasses import dataclass
 from enum import Enum
-import math
 
 
 class Heading(str, Enum):
