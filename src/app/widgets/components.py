@@ -5,14 +5,18 @@ from __future__ import annotations
 from typing import ClassVar
 
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (
     QFrame,
+    QGridLayout,
     QHBoxLayout,
     QLabel,
     QPushButton,
     QVBoxLayout,
     QWidget,
 )
+
+from src.app.theme.map_palette import MAP_STATES
 
 
 class PageHeader(QWidget):
@@ -65,8 +69,8 @@ class StatusChip(QFrame):
         row = QHBoxLayout(self)
         row.setContentsMargins(10, 4, 10, 4)
         row.setSpacing(8)
-        self.dot = QLabel("●")
-        self.dot.setProperty("variant", "muted")
+        self.dot = QLabel()
+        self.dot.setObjectName("StatusDot")
         self.label = QLabel("")
         row.addWidget(self.dot)
         row.addWidget(self.label)
@@ -75,25 +79,84 @@ class StatusChip(QFrame):
     def set_state(self, state: str) -> None:
         label = self.STATE_LABELS.get(state, state.title())
         self.label.setText(label)
+        self.setProperty("state", state)
+        self.dot.setProperty("state", state)
+        self.style().unpolish(self)
+        self.style().polish(self)
+        self.dot.style().unpolish(self.dot)
+        self.dot.style().polish(self.dot)
 
 
 class MetricTile(Card):
-    def __init__(self, label: str, value: str = "—", unit: str = "", parent=None):
+    def __init__(self, label: str, value: str = chr(0x2014), unit: str = "", icon: QIcon | None = None, parent=None):
         super().__init__(parent)
-        self.layout.setContentsMargins(12, 10, 12, 10)
+        self.setObjectName("MetricTile")
+        self.setMinimumHeight(64)
+        self.layout.setContentsMargins(9, 7, 9, 7)
+        self.layout.setSpacing(3)
+        heading = QHBoxLayout()
+        heading.setSpacing(7)
+        self.icon_label = QLabel()
+        self.icon_label.setObjectName("MetricIcon")
+        if icon is not None:
+            self.icon_label.setPixmap(icon.pixmap(16, 16))
+        heading.addWidget(self.icon_label)
         self.name = QLabel(label)
+        self.name.setObjectName("MetricLabel")
         self.name.setProperty("variant", "muted")
+        self.name.setWordWrap(False)
+        heading.addWidget(self.name, 1)
+        self.layout.addLayout(heading)
         self.value = QLabel(value)
-        self.value.setProperty("variant", "section")
+        self.value.setObjectName("MetricValue")
+        self.value.setWordWrap(True)
+        self.value.setMinimumHeight(24)
         self.unit = QLabel(unit)
         self.unit.setProperty("variant", "muted")
-        self.layout.addWidget(self.name)
         self.layout.addWidget(self.value)
         if unit:
             self.layout.addWidget(self.unit)
 
     def set_value(self, value: str) -> None:
         self.value.setText(value)
+
+
+class MapLegend(QFrame):
+    """Compact map key using the same semantic colors as the renderer."""
+
+    ITEMS = (
+        ("wall", "Wall"), ("free", "Free space"), ("unknown", "Unknown"),
+        ("door", "Door"), ("explored", "Explored"), ("frontier", "Frontier"),
+        ("route", "Route"), ("cleaned", "Cleaned"), ("robot", "Robot"),
+        ("start", "Start position"),
+    )
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setObjectName("SimulationLegend")
+        grid = QGridLayout(self)
+        grid.setContentsMargins(10, 8, 10, 8)
+        grid.setHorizontalSpacing(16)
+        grid.setVerticalSpacing(6)
+        for index, (key, label) in enumerate(self.ITEMS):
+            item = QWidget()
+            row = QHBoxLayout(item)
+            row.setContentsMargins(0, 0, 0, 0)
+            row.setSpacing(6)
+            swatch = QLabel()
+            swatch.setObjectName("LegendSwatch")
+            swatch.setFixedSize(10, 10)
+            color = MAP_STATES[key]["color"]
+            radius = "5px" if key in {"explored", "cleaned", "robot", "start"} else "2px"
+            if key == "route":
+                swatch.setFixedSize(14, 3)
+                radius = "1px"
+            swatch.setStyleSheet(f"background-color: {color}; border-radius: {radius};")
+            text = QLabel(label)
+            text.setObjectName("LegendLabel")
+            row.addWidget(swatch)
+            row.addWidget(text)
+            grid.addWidget(item, index // 5, index % 5)
 
 
 class EmptyState(Card):

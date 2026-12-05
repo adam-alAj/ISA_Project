@@ -13,10 +13,13 @@ def build_stylesheet(t: ThemeTokens) -> str:
         font-size: {TYPE_SCALE['body']}px;
     }}
 
-    QMainWindow, QWidget {{
+    QMainWindow {{
         background: {t.bg};
         color: {t.text};
     }}
+
+    QWidget {{ color: {t.text}; }}
+    QLabel {{ background: transparent; }}
 
     #Sidebar {{
         background: {t.sidebar_bg};
@@ -37,10 +40,13 @@ def build_stylesheet(t: ThemeTokens) -> str:
     }}
 
     #Sidebar QListWidget::item {{
-        padding: {SPACING['md']}px;
+        padding: 11px 12px;
         margin: {SPACING['xs']}px {SPACING['sm']}px;
         border-radius: {RADII['md']}px;
+        min-height: 24px;
     }}
+
+    #Sidebar QListWidget::item:hover {{ background: {t.sidebar_active}; }}
 
     #Sidebar QListWidget::item:selected {{
         background: {t.sidebar_active};
@@ -65,13 +71,35 @@ def build_stylesheet(t: ThemeTokens) -> str:
         border-radius: {RADII['lg']}px;
     }}
 
+    #SimulationCanvasCard {{ background: {t.surface}; border: 1px solid {t.border}; border-radius: {RADII['lg']}px; }}
+    #MetricTile {{ background: {t.surface}; border: 1px solid {t.border}; border-radius: {RADII['md']}px; }}
+    #MetricLabel {{ font-size: {TYPE_SCALE['caption']}px; font-weight: 500; color: {t.text_muted}; }}
+    #MetricValue {{ font-size: 16px; font-weight: 600; color: {t.text}; }}
+    #MetricIcon {{ background: transparent; }}
+    #SimulationLegend {{ background: {t.surface}; border: 1px solid {t.border}; border-radius: {RADII['md']}px; }}
+    #LegendLabel {{ color: {t.text_muted}; font-size: {TYPE_SCALE['caption']}px; }}
+    #SimulationFeedback {{ background: {t.surface_alt}; border: 1px solid {t.border}; border-radius: {RADII['md']}px; }}
+    #SimulationFeedbackText {{ color: {t.text_muted}; }}
+    #FeedbackDot {{ min-width: 8px; max-width: 8px; min-height: 8px; max-height: 8px;
+        border-radius: 4px; background: {t.success}; }}
+    #SimulationFeedback[state='idle'] #FeedbackDot {{ background: {t.text_muted}; }}
+    #SimulationFeedback[state='running'] #FeedbackDot {{ background: {t.info}; }}
+    #SimulationFeedback[state='paused'], #SimulationFeedback[state='stopping'] {{ border-color: {t.warning}; }}
+    #SimulationFeedback[state='paused'] #FeedbackDot,
+    #SimulationFeedback[state='stopping'] #FeedbackDot {{ background: {t.warning}; }}
+    #SimulationFeedback[state='error'] {{ border-color: {t.danger}; }}
+    #SimulationFeedback[state='error'] #FeedbackDot {{ background: {t.danger}; }}
+    #PlaybackLabel {{ color: {t.text_muted}; font-weight: 600; }}
+    #PlaybackSpeed {{ color: {t.text}; font-weight: 600; min-width: 28px; }}
+
     QPushButton {{
         background: {t.surface_alt};
         color: {t.text};
         border: 1px solid {t.border};
         border-radius: {RADII['sm']}px;
-        padding: 8px 14px;
-        min-height: 32px;
+        padding: 9px 16px;
+        min-height: 36px;
+        font-weight: 500;
     }}
 
     QPushButton:hover {{
@@ -80,6 +108,10 @@ def build_stylesheet(t: ThemeTokens) -> str:
 
     QPushButton:pressed {{
         background: {t.surface_alt};
+    }}
+
+    QPushButton:disabled {{
+        background: {t.surface_alt}; color: {t.text_muted}; border-color: {t.border};
     }}
 
     QPushButton[variant='primary'] {{
@@ -105,6 +137,12 @@ def build_stylesheet(t: ThemeTokens) -> str:
         border-color: {t.danger};
     }}
 
+    QPushButton:disabled {{
+        background: {t.surface_alt};
+        color: {t.text_muted};
+        border-color: {t.border};
+    }}
+
     QPushButton:focus, QToolButton:focus, QLineEdit:focus,
     QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus,
     QListWidget:focus, QTableView:focus {{
@@ -116,10 +154,25 @@ def build_stylesheet(t: ThemeTokens) -> str:
         color: {t.text_muted};
     }}
 
+    #StatusDot {{ min-width: 8px; max-width: 8px; min-height: 8px; max-height: 8px;
+        border-radius: 4px; background: {t.text_muted}; }}
+    #StatusDot[state='running'], #StatusDot[state='complete'] {{ background: {t.success}; }}
+    #StatusDot[state='paused'], #StatusDot[state='stopping'] {{ background: {t.warning}; }}
+    #StatusDot[state='error'] {{ background: {t.danger}; }}
+
     QLabel[variant='section'] {{
         font-size: {TYPE_SCALE['section_title']}px;
         font-weight: 600;
     }}
+
+    QLabel[variant='muted'] {{ color: {t.text_muted}; }}
+
+    QGroupBox {{
+        background: {t.surface}; border: 1px solid {t.border};
+        border-radius: {RADII['md']}px; margin-top: 12px; padding: 12px;
+        font-weight: 600;
+    }}
+    QGroupBox::title {{ subcontrol-origin: margin; left: 12px; padding: 0 5px; }}
 
     QLineEdit, QSpinBox, QDoubleSpinBox, QComboBox, QTextEdit, QPlainTextEdit {{
         background: {t.surface};
@@ -128,6 +181,7 @@ def build_stylesheet(t: ThemeTokens) -> str:
         border-radius: {RADII['sm']}px;
         padding: 6px 8px;
         selection-background-color: {t.primary};
+        min-height: 28px;
     }}
 
     QComboBox QAbstractItemView,
@@ -151,6 +205,13 @@ def build_stylesheet(t: ThemeTokens) -> str:
         font-weight: 600;
     }}
 
+    QTableView {{ gridline-color: {t.border}; selection-background-color: {t.sidebar_active}; }}
+    QTableView::item {{ padding: 6px; }}
+
+    QCheckBox, QRadioButton {{ spacing: 8px; }}
+    QSlider::groove:horizontal {{ height: 5px; background: {t.border}; border-radius: 2px; }}
+    QSlider::handle:horizontal {{ width: 16px; margin: -6px 0; border-radius: 8px; background: {t.primary}; }}
+
     QProgressBar {{
         background: {t.surface_alt};
         border: 1px solid {t.border};
@@ -163,6 +224,9 @@ def build_stylesheet(t: ThemeTokens) -> str:
         background: {t.primary};
         border-radius: {RADII['sm']}px;
     }}
+
+    #BatteryLevel[level='medium']::chunk {{ background: {t.warning}; }}
+    #BatteryLevel[level='low']::chunk {{ background: {t.danger}; }}
 
     QTabBar::tab {{
         background: {t.surface_alt};
@@ -182,6 +246,7 @@ def build_stylesheet(t: ThemeTokens) -> str:
         background: {t.surface};
         border-top: 1px solid {t.border};
     }}
+    QStatusBar::item {{ border: 0; }}
 
     QToolTip {{
         background: {t.surface};

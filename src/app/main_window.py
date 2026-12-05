@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
     QFileDialog,
     QFormLayout,
     QFrame,
+    QGridLayout,
     QHBoxLayout,
     QLabel,
     QListWidget,
@@ -23,6 +24,7 @@ from PySide6.QtWidgets import (
     QProgressBar,
     QPushButton,
     QSlider,
+    QStyle,
     QStackedWidget,
     QTabWidget,
     QVBoxLayout,
@@ -35,7 +37,7 @@ from src.app.app_controller import AppController
 from src.app.config import UiSettings, load_ui_settings, save_ui_settings
 from src.app.simulation_worker import SimulationWorker
 from src.app.theme import apply_theme
-from src.app.widgets import Banner, Card, MetricTile, PageHeader, StatusChip
+from src.app.widgets import Banner, Card, MapLegend, MetricTile, PageHeader, SectionTitle, StatusChip
 from src.map_processing.constants import CellState
 from src.robot.config import RobotConfig
 from src.visualization.two_d.map_canvas import MapCanvas
@@ -96,6 +98,8 @@ class MainWindow(QMainWindow):
         self.statusBar().addPermanentWidget(self.status_chip)
         self.statusBar().addPermanentWidget(self.theme_toggle)
         self.statusBar().showMessage(f"Map: {self.controller.map_version}  |  {T.STATUS_IDLE}")
+        self._refresh()
+        self._set_controls(False)
 
     def _build_shell(self):
         root = QWidget()
@@ -105,7 +109,8 @@ class MainWindow(QMainWindow):
 
         sidebar = QFrame()
         sidebar.setObjectName("Sidebar")
-        sidebar.setFixedWidth(240)
+        sidebar.setMinimumWidth(216)
+        sidebar.setMaximumWidth(248)
         side_layout = QVBoxLayout(sidebar)
         side_layout.setContentsMargins(14, 16, 14, 16)
         side_layout.setSpacing(8)
@@ -113,6 +118,8 @@ class MainWindow(QMainWindow):
         brand.setObjectName("SidebarBrandTitle")
         side_layout.addWidget(brand)
         self.nav = QListWidget()
+        self.nav.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.nav.setSpacing(2)
         nav_icons = (
             "home.svg",
             "grid.svg",
@@ -146,8 +153,8 @@ class MainWindow(QMainWindow):
     def _page(self, title, subtitle=""):
         page = QWidget()
         lay = QVBoxLayout(page)
-        lay.setContentsMargins(24, 20, 24, 20)
-        lay.setSpacing(16)
+        lay.setContentsMargins(28, 22, 28, 22)
+        lay.setSpacing(18)
         lay.addWidget(self._heading(title, subtitle))
         return page, lay
 
@@ -161,32 +168,49 @@ class MainWindow(QMainWindow):
         page, lay = self._page("Project Home", "Load a map, configure a run, and inspect results.")
 
         action_row = QHBoxLayout()
+        action_row.setSpacing(12)
         self.home_map_button = QPushButton(T.LOAD_DEPARTMENT)
         self.home_map_button.setProperty("variant", "primary")
-        self.home_open_button = QPushButton("Open map folderâ€¦")
+        self.home_open_button = QPushButton("Open map folder…")
         self.home_new_button = QPushButton("Create experiment")
-        self.home_load_config = QPushButton("Load experiment JSONâ€¦")
-        for button in (self.home_map_button, self.home_open_button, self.home_new_button, self.home_load_config):
+        self.home_load_config = QPushButton("Load experiment JSON…")
+        icon_root = Path(__file__).resolve().parents[2] / "assets" / "icons"
+        for button, icon in zip(
+            (self.home_map_button, self.home_open_button, self.home_new_button, self.home_load_config),
+            ("grid.svg", "home.svg", "route.svg", "report.svg"),
+        ):
+            button.setIcon(QIcon(str(icon_root / icon)))
+            button.setMinimumHeight(48)
             action_row.addWidget(button)
         lay.addLayout(action_row)
 
-        card = Card()
-        card.layout.addWidget(QLabel("Project overview"))
-        card.layout.addWidget(QLabel("Smart Vacuum â€” route planning, resource simulation, and coverage control."))
+        overview = Card()
+        overview.layout.addWidget(SectionTitle("Project overview"))
+        description = QLabel("Smart Vacuum — route planning, resource simulation, and coverage control.")
+        description.setProperty("variant", "muted")
+        overview.layout.addWidget(description)
         self.home_summary = QLabel("No map loaded.")
-        card.layout.addWidget(self.home_summary)
+        self.home_summary.setObjectName("HomeSummary")
+        self.home_summary.setWordWrap(True)
+        overview.layout.addWidget(self.home_summary)
+        lay.addWidget(overview)
 
-        card.layout.addWidget(QLabel("Recent experiments and runs"))
+        recent_row = QHBoxLayout()
+        recent_row.setSpacing(16)
+        experiments_card = Card()
+        experiments_card.layout.addWidget(SectionTitle("Recent experiments and runs"))
         self.recent_list = QListWidget()
-        self.recent_list.setMinimumHeight(160)
-        card.layout.addWidget(self.recent_list)
+        self.recent_list.setMinimumHeight(150)
+        experiments_card.layout.addWidget(self.recent_list)
 
-        card.layout.addWidget(QLabel("Recent maps"))
+        maps_card = Card()
+        maps_card.layout.addWidget(SectionTitle("Recent maps"))
         self.recent_maps_list = QListWidget()
-        self.recent_maps_list.setMinimumHeight(110)
-        card.layout.addWidget(self.recent_maps_list)
-        lay.addWidget(card)
-        lay.addStretch(1)
+        self.recent_maps_list.setMinimumHeight(150)
+        maps_card.layout.addWidget(self.recent_maps_list)
+        recent_row.addWidget(experiments_card, 3)
+        recent_row.addWidget(maps_card, 2)
+        lay.addLayout(recent_row, 1)
         return page
 
     def _editor_page(self):
@@ -203,7 +227,7 @@ class MainWindow(QMainWindow):
         tabs.addTab(edit,"Grid editor")
         cal=QWidget(); cl=QHBoxLayout(cal); self.cal_image=CalibrationImage(); cl.addWidget(self.cal_image,1)
         cform=QFormLayout(); self.cal_distance=QDoubleSpinBox(); self.cal_distance.setRange(.001,10000); self.cal_distance.setValue(1.0); self.cal_distance.setSuffix(" m")
-        self.cal_open=QPushButton("Load floor-plan imageâ€¦"); self.cal_result=QLabel("Scale: â€”\nResidual: â€”")
+        self.cal_open=QPushButton("Load floor-plan image…"); self.cal_result=QLabel("Scale: —\nResidual: —")
         cform.addRow(self.cal_open); cform.addRow("Known distance",self.cal_distance); cform.addRow(self.cal_result)
         cl.addLayout(cform); tabs.addTab(cal,"Import & calibration")
         self.editor_canvas.cell_clicked.connect(self._editor_cell_clicked)
@@ -256,10 +280,10 @@ class MainWindow(QMainWindow):
         form=QFormLayout(); self.algorithm_combo=QComboBox()
         for key in REGISTRY: self.algorithm_combo.addItem(key.upper() if key!="iddfs" else "IDDFS",key)
         self.mode_combo=QComboBox(); self.mode_combo.addItem("Coverage", "coverage"); self.mode_combo.addItem("Point to point", "point_to_point")
-        self.heuristic=QLabel("Manhattan distance Ã— minimum step cost (A* / Greedy)")
-        self.neighbor_order=QLabel("Up â†’ Right â†’ Down â†’ Left")
+        self.heuristic=QLabel("Manhattan distance × minimum step cost (A* / Greedy)")
+        self.neighbor_order=QLabel("Up → Right → Down → Left")
         self.policy_label=QLabel("Nearest uncleaned raw-reachable cell (Manhattan; row, column ties)")
-        self.quick_goal=QComboBox(); self.quick_goal.addItem("Choose a demo goalâ€¦",None)
+        self.quick_goal=QComboBox(); self.quick_goal.addItem("Choose a demo goal…",None)
         goals_path=Path(__file__).resolve().parents[2]/"docs"/"map_spec"/"demo_goals.csv"
         try:
             with goals_path.open(encoding="utf-8",newline="") as stream:
@@ -273,40 +297,129 @@ class MainWindow(QMainWindow):
         return page
 
     def _simulation_page(self):
-        page, lay = self._page("2D Simulation", "Exploration, route, cleaning and robot state come from the simulation engine.")
+        page = QWidget()
+        lay = QVBoxLayout(page)
+        lay.setContentsMargins(28, 22, 28, 22)
+        lay.setSpacing(14)
+        self.sim_status_chip = StatusChip(self.controller.run_state)
+        self.sim_map_label = QLabel(f"Map · {self.controller.map_version}")
+        self.sim_map_label.setProperty("variant", "muted")
+        lay.addWidget(PageHeader(
+            "2D Simulation",
+            "Explore the map and monitor robot resources in real time.",
+            actions=[self.sim_status_chip, self.sim_map_label],
+        ))
+
         body = QHBoxLayout()
+        body.setSpacing(16)
         self.sim_canvas = MapCanvas()
-        body.addWidget(self.sim_canvas, 4)
+        self.sim_canvas.setMinimumSize(0, 220)
+        self.sim_canvas.setFrameShape(QFrame.Shape.NoFrame)
+        canvas_card = Card()
+        canvas_card.setObjectName("SimulationCanvasCard")
+        canvas_card.layout.setContentsMargins(8, 8, 8, 8)
+        canvas_card.layout.addWidget(self.sim_canvas)
+        body.addWidget(canvas_card, 7)
+
         panel_card = Card()
+        panel_card.setMinimumWidth(350)
+        panel_card.setMaximumWidth(520)
         panel = QVBoxLayout()
+        panel.setContentsMargins(0, 0, 0, 0)
+        panel.setSpacing(12)
         self.hud = {}
-        for key, label in (("battery", "Battery"), ("elapsed", "Elapsed time"), ("lifetime", "Lifetime remaining"), ("coverage", "Coverage"), ("target", "Current target"), ("steps", "Steps"), ("status", "Status")):
-            tile = MetricTile(label)
+        self.hud_tiles = {}
+        stats = QGridLayout()
+        stats.setContentsMargins(0, 0, 0, 0)
+        stats.setHorizontalSpacing(10)
+        stats.setVerticalSpacing(10)
+        metrics = (
+            ("battery", "Battery", "robot.svg"),
+            ("elapsed", "Elapsed time", "chart.svg"),
+            ("lifetime", "Lifetime remaining", "report.svg"),
+            ("coverage", "Coverage", "grid.svg"),
+            ("target", "Current target", "route.svg"),
+            ("steps", "Steps", "chart.svg"),
+            ("status", "Simulation status", "play.svg"),
+        )
+        icon_root = Path(__file__).resolve().parents[2] / "assets" / "icons"
+        for index, (key, label, icon_name) in enumerate(metrics):
+            tile = MetricTile(label, icon=QIcon(str(icon_root / icon_name)))
+            self.hud_tiles[key] = tile
             self.hud[key] = tile.value
-            panel.addWidget(tile)
+            stats.addWidget(tile, index // 2, index % 2)
+        stats.setColumnStretch(0, 1)
+        stats.setColumnStretch(1, 1)
+        panel.addLayout(stats)
         self.battery_bar = QProgressBar()
+        self.battery_bar.setObjectName("BatteryLevel")
+        self.battery_bar.setRange(0, 100)
+        self.battery_bar.setFormat("Battery level  ·  %p%")
+        self.battery_bar.setAccessibleName("Battery level")
         panel.addWidget(self.battery_bar)
         panel_card.layout.addLayout(panel)
-        body.addWidget(panel_card, 2)
+        body.addWidget(panel_card, 4)
         lay.addLayout(body, 1)
-        legend = QLabel(T.LEGEND)
-        legend.setProperty("variant", "muted")
-        legend.setWordWrap(True)
-        lay.addWidget(legend)
-        controls=QHBoxLayout(); self.run_button=QPushButton(T.RUN); self.pause_button=QPushButton(T.PAUSE); self.resume_button=QPushButton(T.RESUME); self.step_button=QPushButton(T.STEP); self.reset_button=QPushButton(T.RESET); self.stop_button=QPushButton(T.STOP)
-        for button in (self.run_button,self.pause_button,self.resume_button,self.step_button,self.reset_button,self.stop_button): controls.addWidget(button)
+
+        lay.addWidget(MapLegend())
+
+        control_card = Card()
+        control_card.layout.setSpacing(10)
+        controls = QHBoxLayout()
+        controls.setSpacing(8)
+        self.run_button=QPushButton(T.RUN); self.pause_button=QPushButton(T.PAUSE); self.resume_button=QPushButton(T.RESUME); self.step_button=QPushButton(T.STEP); self.reset_button=QPushButton(T.RESET); self.stop_button=QPushButton(T.STOP)
+        standard = QStyle.StandardPixmap
+        for button, icon in (
+            (self.run_button, standard.SP_MediaPlay),
+            (self.pause_button, standard.SP_MediaPause),
+            (self.resume_button, standard.SP_MediaPlay),
+            (self.step_button, standard.SP_MediaSeekForward),
+            (self.reset_button, standard.SP_BrowserReload),
+            (self.stop_button, standard.SP_MediaStop),
+        ):
+            button.setIcon(self.style().standardIcon(icon))
+            button.setIconSize(button.iconSize())
+            controls.addWidget(button)
         self.run_button.setProperty("variant", "primary")
         self.stop_button.setProperty("variant", "danger")
-        controls.addWidget(QLabel("Playback")); self.speed_slider=QSlider(Qt.Orientation.Horizontal); self.speed_slider.setRange(0,6); self.speed_slider.setValue(2); controls.addWidget(self.speed_slider,1)
-        self.speed_label=QLabel("1Ã—"); controls.addWidget(self.speed_label)
-        self.skip_to_end=QPushButton("Show latest state"); controls.addWidget(self.skip_to_end)
-        lay.addLayout(controls)
+        self.skip_to_end=QPushButton("Show latest state")
+        self.skip_to_end.setIcon(self.style().standardIcon(standard.SP_ArrowRight))
+        controls.addStretch(1)
+        controls.addWidget(self.skip_to_end)
+        control_card.layout.addLayout(controls)
+
+        playback = QHBoxLayout()
+        playback.setSpacing(10)
+        playback_label = QLabel("Playback speed")
+        playback_label.setObjectName("PlaybackLabel")
+        self.speed_slider=QSlider(Qt.Orientation.Horizontal)
+        self.speed_slider.setRange(0,6)
+        self.speed_slider.setValue(2)
+        self.speed_slider.setAccessibleName("Playback speed")
+        playback.addWidget(playback_label)
+        playback.addWidget(self.speed_slider, 1)
+        self.speed_label=QLabel("1×")
+        self.speed_label.setObjectName("PlaybackSpeed")
+        playback.addWidget(self.speed_label)
+        control_card.layout.addLayout(playback)
+        lay.addWidget(control_card)
+
         self.stop_banner = Banner("warning", "")
         self.stop_banner.hide()
         lay.addWidget(self.stop_banner)
-        self.stop_reason=QLabel("")
-        self.stop_reason.setProperty("variant", "muted")
-        lay.addWidget(self.stop_reason)
+        self.feedback = QFrame()
+        self.feedback.setObjectName("SimulationFeedback")
+        feedback_row = QHBoxLayout(self.feedback)
+        feedback_row.setContentsMargins(12, 7, 12, 7)
+        feedback_row.setSpacing(9)
+        self.feedback_dot = QLabel()
+        self.feedback_dot.setObjectName("FeedbackDot")
+        self.stop_reason=QLabel("Ready to start a simulation.")
+        self.stop_reason.setObjectName("SimulationFeedbackText")
+        self.stop_reason.setWordWrap(True)
+        feedback_row.addWidget(self.feedback_dot)
+        feedback_row.addWidget(self.stop_reason, 1)
+        lay.addWidget(self.feedback)
         return page
 
     def _results_page(self):
@@ -322,7 +435,8 @@ class MainWindow(QMainWindow):
 
     def _export_page(self):
         page,lay=self._page("Report Export","Save the current experiment configuration and run metrics locally.")
-        self.export_config=QPushButton("Save experiment configuration as JSONâ€¦"); self.export_csv=QPushButton("Export current run as CSVâ€¦")
+        self.export_config=QPushButton("Save experiment configuration as JSON…"); self.export_csv=QPushButton("Export current run as CSV…")
+        self.export_csv.setProperty("variant", "primary")
         lay.addWidget(self.export_config); lay.addWidget(self.export_csv); lay.addStretch()
         return page
 
@@ -361,8 +475,14 @@ class MainWindow(QMainWindow):
 
     def _refresh(self):
         c=self.controller; self.statusBar().showMessage(f"Map: {c.map_version}  |  {c.run_state.title()}")
-        self.status_chip.set_state(c.run_state)
-        self.home_summary.setText(f"Map: {c.map_version}\nDimensions: {c.map.shape if c.map else 'â€”'}\nStart: {c.start or 'not set'}")
+        self._set_sim_status(c.run_state)
+        self.sim_map_label.setText(f"Map · {c.map_version}")
+        dimensions = c.map.shape if c.map else "—"
+        start = c.start if c.start is not None else "Not set"
+        self.home_summary.setText(
+            f"Map: {c.map_version}    •    Dimensions: {dimensions}    •    Start: {start}"
+            f"    •    Run state: {c.run_state.title()}"
+        )
         if c.robot is not None:
             cfg = c.robot.config
             steps_est = int(cfg.battery_capacity_units / max(cfg.move_energy_units_per_step, 1e-9))
@@ -383,21 +503,74 @@ class MainWindow(QMainWindow):
         else:self.validation.addItems(c.validation_messages())
         self._refresh_recent_list()
 
+    @staticmethod
+    def _humanize_stop_reason(reason):
+        labels = {
+            "battery_depleted": "Battery depleted",
+            "lifetime_expired": "Robot lifetime expired",
+            "mission_complete": "Simulation completed",
+            "completed": "Simulation completed",
+            "cancelled": "Simulation cancelled",
+            "user_stop": "Simulation cancelled",
+            "no_reachable_target": "No reachable target remains",
+            "no_path": "No path found",
+            "error": "Simulation error",
+        }
+        value = getattr(reason, "value", reason)
+        return labels.get(str(value), str(value).replace("_", " ").capitalize())
+
+    @classmethod
+    def _stop_reason_text(cls, reason):
+        value = getattr(reason, "value", reason)
+        return f"Stopped: {cls._humanize_stop_reason(value)} ({value})"
+
+    def _set_sim_status(self, state, detail=None):
+        self.sim_status_chip.set_state(state)
+        self.status_chip.set_state(state)
+        self.feedback.setProperty("state", state)
+        self.feedback_dot.setProperty("state", state)
+        self.feedback.style().unpolish(self.feedback)
+        self.feedback.style().polish(self.feedback)
+        self.feedback_dot.style().unpolish(self.feedback_dot)
+        self.feedback_dot.style().polish(self.feedback_dot)
+        if hasattr(self, "hud") and "status" in self.hud:
+            self.hud["status"].setText(StatusChip.STATE_LABELS.get(state, state.title()))
+        if detail is not None:
+            self.stop_reason.setText(detail)
+
+    def _set_battery_level(self, value):
+        self.battery_bar.setValue(value)
+        level = "low" if value <= 15 else "medium" if value <= 35 else "normal"
+        if self.battery_bar.property("level") != level:
+            self.battery_bar.setProperty("level", level)
+            self.battery_bar.style().unpolish(self.battery_bar)
+            self.battery_bar.style().polish(self.battery_bar)
+
     def _refresh_recent_list(self):
         self.recent_list.clear()
-        for record in self.controller.recent_experiments()[:12]:
+        experiments = self.controller.recent_experiments()[:12]
+        for record in experiments:
             kind = "Run" if record.get("kind") == "run_record" else "Config"
             experiment = record.get("experiment", {})
-            label = (f"{kind}: {record.get('algorithm', experiment.get('algorithm', 'â€”'))} Â· "
-                     f"{record.get('mode', experiment.get('mode', 'â€”'))} Â· "
-                     f"{record.get('map_version', record.get('map', {}).get('version', 'â€”'))}")
+            label = (f"{kind}: {record.get('algorithm', experiment.get('algorithm', '—'))} · "
+                     f"{record.get('mode', experiment.get('mode', '—'))} · "
+                     f"{record.get('map_version', record.get('map', {}).get('version', '—'))}")
             item = QListWidgetItem(label)
             item.setData(Qt.ItemDataRole.UserRole, record["_path"])
             self.recent_list.addItem(item)
+        if not experiments:
+            item = QListWidgetItem("No experiments yet. Create one to configure a run.")
+            item.setFlags(Qt.ItemFlag.NoItemFlags)
+            self.recent_list.addItem(item)
         self.recent_maps_list.clear()
-        for record in self.controller.recent_map_records()[:8]:
-            item=QListWidgetItem(f"{record.get('version','Map')} Â· {Path(record['path']).name}")
+        maps = self.controller.recent_map_records()[:8]
+        for record in maps:
+            item=QListWidgetItem(f"{record.get('version','Map')} · {Path(record['path']).name}")
             item.setData(Qt.ItemDataRole.UserRole,record["path"])
+            self.recent_maps_list.addItem(item)
+        if not maps:
+            item = QListWidgetItem("No maps opened yet. Load a map to see it here.")
+            item.setFlags(Qt.ItemFlag.NoItemFlags)
             self.recent_maps_list.addItem(item)
 
     def _editor_cell_clicked(self, cell):
@@ -460,6 +633,7 @@ class MainWindow(QMainWindow):
             self.controller.algorithm=self.algorithm_combo.currentData(); self.controller.mode=self.mode_combo.currentData()
             self.controller.run_state="running"; self.controller.search_result=None; self.controller.run_result=None
             self.stop_reason.setText(""); self._last_seq=-1
+            self._set_sim_status("running", "Simulation is running.")
             self._worker=SimulationWorker(self.controller, self)
             self._worker.finished_result.connect(self._run_finished)
             self._worker.failed.connect(self._run_failed)
@@ -485,7 +659,8 @@ class MainWindow(QMainWindow):
         target=self._target
         for event in new_events:
             if event.type=="TargetSelected":target=tuple(event.payload["target"])
-            elif event.type=="RunStopped":self.stop_reason.setText(f"Stopped: {event.payload['reason']}")
+            elif event.type=="RunStopped":
+                self.stop_reason.setText(self._stop_reason_text(event.payload["reason"]))
         self._target=target
         snap=sim.snapshots[-1] if sim.snapshots else None
         cleaned=snap.cleaned if snap else c.robot.cleaning.cleaned
@@ -495,13 +670,15 @@ class MainWindow(QMainWindow):
         self.hud['battery'].setText(f"{c.robot.state.battery_remaining:.2f} / {c.robot.config.battery_capacity_units:.2f}")
         self.hud['elapsed'].setText(f"{c.robot.state.elapsed_time_s:.2f} s")
         self.hud['lifetime'].setText(f"{c.robot.state.lifetime_remaining_s:.2f} s")
-        self.hud['coverage'].setText(f"{snap.coverage_percent:.1f}%" if snap else "â€”")
-        self.hud['target'].setText(str(target) if target else "â€”")
+        self.hud['coverage'].setText(f"{snap.coverage_percent:.1f}%" if snap else "—")
+        self.hud['target'].setText(str(target) if target else "—")
         self.hud['steps'].setText(str(c.robot.state.step_count))
-        self.battery_bar.setRange(0,100); self.battery_bar.setValue(int(100*c.robot.state.battery_remaining/max(c.robot.config.battery_capacity_units,1e-9)))
+        self.battery_bar.setRange(0,100)
+        self._set_battery_level(int(100*c.robot.state.battery_remaining/max(c.robot.config.battery_capacity_units,1e-9)))
 
     def _run_finished(self,result):
         self.controller.run_result=result; self.controller.run_state="complete"; self.timer.stop()
+        self._set_sim_status("complete")
         self._refresh_recent_list()
         self.hud['status'].setText("Complete"); self._set_controls(False); self._poll_run(); self.status_chip.set_state("complete")
         if self.controller.mode=="point_to_point" and self.controller.search_result is not None:
@@ -515,8 +692,7 @@ class MainWindow(QMainWindow):
         if self._close_pending:self.close()
 
     def _run_failed(self,message):
-        self.controller.run_state="error"; self.timer.stop(); self.stop_reason.setText(f"Error: {message}"); self.hud['status'].setText("Error"); self._set_controls(False)
-        self.status_chip.set_state("error")
+        self.controller.run_state="error"; self.timer.stop(); self._set_sim_status("error", f"Simulation error: {message}"); self._set_controls(False)
         self.stop_banner.set_kind("error")
         self.stop_banner.set_text(f"Simulation error: {message}")
         self.stop_banner.show()
@@ -528,14 +704,17 @@ class MainWindow(QMainWindow):
 
     def _pause(self):
         if self.controller.coverage_controller:self.controller.coverage_controller.pause()
-        self.controller.run_state="paused"; self.hud['status'].setText("Paused"); self.status_chip.set_state("paused")
+        self.controller.run_state="paused"; self._set_sim_status("paused", "Simulation paused.")
 
     def _resume(self):
         if self.controller.coverage_controller:self.controller.coverage_controller.resume()
-        self.controller.run_state="running"; self.hud['status'].setText("Running"); self.status_chip.set_state("running")
+        self.controller.run_state="running"; self._set_sim_status("running", "Simulation is running.")
 
     def _step(self):
-        if self.controller.coverage_controller:self.controller.coverage_controller.step_once(); self.controller.run_state="paused"
+        if self.controller.coverage_controller:
+            self.controller.coverage_controller.step_once()
+            self.controller.run_state="paused"
+            self._set_sim_status("paused", "Simulation paused after one step.")
 
     def _toggle_pause(self):
         if self.controller.run_state=="paused":self._resume()
@@ -545,7 +724,7 @@ class MainWindow(QMainWindow):
         if self._worker is not None and self._worker.isRunning():
             self._worker.request_cancel()
         if self.controller.coverage_controller:self.controller.coverage_controller.cancel()
-        self.controller.run_state="stopping"; self.hud['status'].setText("Stoppingâ€¦"); self.status_chip.set_state("stopped")
+        self.controller.run_state="stopping"; self._set_sim_status("stopping", "Stopping simulation…")
 
     def _reset(self):
         if self._worker is not None and self._worker.isRunning():
@@ -554,7 +733,17 @@ class MainWindow(QMainWindow):
         if self.controller.coverage_controller:self.controller.coverage_controller.reset()
         self.controller.coverage_controller=None; self.controller.run_state="idle"; self._target=None
         self.sim_canvas.set_map(self.controller.map.grid if self.controller.map else None,self.controller.start,self.controller.goal)
-        self.hud['status'].setText("Ready"); self.stop_reason.clear(); self.status_chip.set_state("idle")
+        if self.controller.robot:
+            state = self.controller.robot.state
+            config = self.controller.robot.config
+            self.hud["battery"].setText(f"{state.battery_remaining:.2f} / {config.battery_capacity_units:.2f}")
+            self.hud["elapsed"].setText(f"{state.elapsed_time_s:.2f} s")
+            self.hud["lifetime"].setText(f"{state.lifetime_remaining_s:.2f} s")
+            self.hud["coverage"].setText("0.0%")
+            self.hud["target"].setText("—")
+            self.hud["steps"].setText(str(state.step_count))
+            self._set_battery_level(int(100*state.battery_remaining/max(config.battery_capacity_units,1e-9)))
+        self.stop_reason.clear(); self._set_sim_status("idle", "Ready to start a simulation.")
         self.stop_banner.hide()
 
     def _set_controls(self,running):
@@ -566,7 +755,8 @@ class MainWindow(QMainWindow):
         if robot is None:return
         if c.mode=="coverage" and c.run_result is not None:
             r=c.run_result
-            self.stop_reason.setText(f"Stopped: {r.stop_reason.value}")
+            self.stop_reason.setText(self._stop_reason_text(r.stop_reason))
+            self._set_sim_status("complete", self.stop_reason.text())
             text=(f"Algorithm: {c.algorithm}\nMode: Coverage\nCoverage (achievable): {r.coverage_percent:.2f}%\n"
                   f"Raw coverage: {r.raw_coverage_percent:.2f}%\nSteps: {robot.state.step_count}\n"
                   f"Energy used: {robot.config.battery_capacity_units-robot.state.battery_remaining:.3f}\n"
@@ -575,13 +765,14 @@ class MainWindow(QMainWindow):
                   f"Planner wall time: {r.planner_wall_time_s:.4f} s\nRemaining: {len(r.remaining_cells)} cells")
         else:
             result=c.search_result
-            text=f"Algorithm: {c.algorithm}\nMode: Point to point\nFound: {result.found if result else False}\nPath steps: {result.path_length_steps if result else 'â€”'}\nPlanner wall time: {result.execution_time_s:.4f} s" if result else "No completed result."
+            text=f"Algorithm: {c.algorithm}\nMode: Point to point\nFound: {result.found if result else False}\nPath steps: {result.path_length_steps if result else '—'}\nPlanner wall time: {result.execution_time_s:.4f} s" if result else "No completed result."
         if c.mode != "coverage" and c.search_result is not None:
             result=c.search_result
             reason=(robot.termination_reason.value if robot.termination_reason else
                     "mission_complete" if result.found and robot.state.position==c.goal else
                     "no_path" if not result.found else "in_progress")
-            self.stop_reason.setText(f"Stopped: {reason}")
+            self.stop_reason.setText(self._stop_reason_text(reason))
+            self._set_sim_status("complete", self.stop_reason.text())
             text += (f"\nSteps: {robot.state.step_count}\nBattery remaining: {robot.state.battery_remaining:.3f} / "
                      f"{robot.config.battery_capacity_units:.3f}\nSimulated time: {robot.state.elapsed_time_s:.3f} s\n"
                      f"Lifetime remaining: {robot.state.lifetime_remaining_s:.3f} s\nStop reason: {reason}")
@@ -593,7 +784,7 @@ class MainWindow(QMainWindow):
         self.hud["steps"].setText(str(robot.state.step_count))
         self.hud["status"].setText("Complete")
         self.battery_bar.setRange(0,100)
-        self.battery_bar.setValue(int(100*robot.state.battery_remaining/max(robot.config.battery_capacity_units,1e-9)))
+        self._set_battery_level(int(100*robot.state.battery_remaining/max(robot.config.battery_capacity_units,1e-9)))
         self.results_text.setText(text)
 
     def _save_config(self):
@@ -615,7 +806,10 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self,"Load failed",str(exc))
 
     def _open_recent(self, item):
-        path=Path(item.data(Qt.ItemDataRole.UserRole))
+        value = item.data(Qt.ItemDataRole.UserRole)
+        if not value:
+            return
+        path=Path(value)
         try:
             document=json.loads(path.read_text(encoding="utf-8"))
             if document.get("kind")=="experiment_config":
@@ -624,13 +818,16 @@ class MainWindow(QMainWindow):
             else:
                 fields=("map_version","algorithm","mode","coverage_percent","raw_coverage_percent","steps",
                         "energy_used","simulated_time_s","stop_reason","planner_wall_time_s")
-                self.results_text.setText("\n".join(f"{key.replace('_',' ').title()}: {document.get(key, 'â€”')}" for key in fields))
+                self.results_text.setText("\n".join(f"{key.replace('_',' ').title()}: {document.get(key, '—')}" for key in fields))
                 self.nav.setCurrentRow(6)
         except Exception as exc:  # noqa: BLE001 -- recent entries may be corrupt or incompatible
             QMessageBox.warning(self,"Open recent item failed",str(exc))
 
     def _open_recent_map(self,item):
-        try:self.controller.load_map(Path(item.data(Qt.ItemDataRole.UserRole)))
+        value = item.data(Qt.ItemDataRole.UserRole)
+        if not value:
+            return
+        try:self.controller.load_map(Path(value))
         except Exception as exc:  # noqa: BLE001 -- map loaders surface multiple user-correctable failures
             QMessageBox.warning(self,"Open recent map failed",str(exc))
 
@@ -642,7 +839,7 @@ class MainWindow(QMainWindow):
 
     def _apply_playback_speed(self, value):
         speeds=(.25,.5,1,2,4,8,16); speed=speeds[value]
-        self.speed_label.setText(f"{speed:g}Ã—")
+        self.speed_label.setText(f"{speed:g}×")
         # Presentation cadence only; simulation time and planner time do not change.
         self.timer.setInterval(max(34,int(100/speed)))  # capped at 30 UI updates/second
 
@@ -675,7 +872,7 @@ class MainWindow(QMainWindow):
         if path:self.cal_image.load(path); self._update_calibration()
 
     def _update_calibration(self):
-        if len(self.cal_image.points)<2:self.cal_result.setText("Scale: click two points\nResidual: â€”"); return
+        if len(self.cal_image.points)<2:self.cal_result.setText("Scale: click two points\nResidual: —"); return
         a,b=self.cal_image.points; pixels=((a[0]-b[0])**2+(a[1]-b[1])**2)**.5
         scale=pixels/max(self.cal_distance.value(),1e-9)
         self.cal_result.setText(f"Scale: {scale:.2f} px/m\nResidual: n/a (one reference segment; no independent check)")
