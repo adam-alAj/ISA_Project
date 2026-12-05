@@ -35,6 +35,9 @@ class MapCanvas(QGraphicsView):
         self._cleaned_image = QImage()
         self._explored_image = QImage()
         self._frontier_image = QImage()
+        self._cleaned_tile = self._make_overlay_tile("cleaned")
+        self._explored_tile = self._make_overlay_tile("explored")
+        self._frontier_tile = self._make_overlay_tile("frontier")
         self.path: tuple[tuple[int, int], ...] = ()
         self.pick_mode = "none"
         self.show_grid = True
@@ -78,9 +81,9 @@ class MapCanvas(QGraphicsView):
             if self.cleaned.shape != self.grid.shape: self.cleaned = np.zeros(self.grid.shape, dtype=bool)
             rows, cols = self.grid.shape; self.scene().setSceneRect(QRectF(0,0,cols,rows))
             self._build_base_image()
-            self._cleaned_image=QImage(cols*8,rows*8,QImage.Format.Format_ARGB32); self._cleaned_image.fill(Qt.GlobalColor.transparent)
-            self._explored_image=QImage(cols*4,rows*4,QImage.Format.Format_ARGB32); self._explored_image.fill(Qt.GlobalColor.transparent)
-            self._frontier_image=QImage(cols*8,rows*8,QImage.Format.Format_ARGB32); self._frontier_image.fill(Qt.GlobalColor.transparent)
+            self._cleaned_image=QImage(cols*8,rows*8,QImage.Format.Format_RGBA8888); self._cleaned_image.fill(Qt.GlobalColor.transparent)
+            self._explored_image=QImage(cols*4,rows*4,QImage.Format.Format_RGBA8888); self._explored_image.fill(Qt.GlobalColor.transparent)
+            self._frontier_image=QImage(cols*8,rows*8,QImage.Format.Format_RGBA8888); self._frontier_image.fill(Qt.GlobalColor.transparent)
             if self._zoom == 1.0: self.fitInView(self.sceneRect(), Qt.AspectRatioMode.KeepAspectRatio)
         self.explored.clear(); self.frontier.clear(); self.path = (); self.robot = start
         self.viewport().update()
@@ -91,44 +94,26 @@ class MapCanvas(QGraphicsView):
             new_cleaned=np.asarray(cleaned,dtype=bool)
             if new_cleaned.shape==self.grid.shape and not np.array_equal(new_cleaned,self.cleaned):
                 changed=np.argwhere(new_cleaned != self.cleaned)
-                painter=QPainter(self._cleaned_image)
-                painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_Clear)
-                for r,c in changed:painter.fillRect(QRectF(int(c)*8,int(r)*8,8,8),Qt.GlobalColor.transparent)
-                painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceOver)
-                explored_color = QColor(MAP_STATES["cleaned"]["color"])
-                explored_color.setAlpha(150)
-                painter.setPen(QPen(Qt.PenStyle.NoPen)); painter.setBrush(explored_color)
-                for r,c in changed:
-                    if new_cleaned[r,c]:painter.drawEllipse(QRectF(int(c)*8+2,int(r)*8+2,4,4))
-                painter.end(); self.cleaned=np.array(new_cleaned,copy=True); changed_any = True
+                removed=changed[~new_cleaned[changed[:,0],changed[:,1]]]
+                added=changed[new_cleaned[changed[:,0],changed[:,1]]]
+                self._update_overlay_cells(self._cleaned_image,removed,added,self._cleaned_tile,8)
+                self.cleaned=np.array(new_cleaned,copy=True); changed_any = True
         if explored is not None:
             new_explored = {tuple(cell) for cell in list(explored)[-3000:]}
             if new_explored != self.explored and not self._explored_image.isNull():
                 removed=self.explored-new_explored; added=new_explored-self.explored
-                painter=QPainter(self._explored_image)
-                painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_Clear)
-                for r,c in removed:painter.fillRect(QRectF(c*4,r*4,4,4),Qt.GlobalColor.transparent)
-                painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceOver)
-                painter.setPen(QPen(Qt.PenStyle.NoPen)); painter.setBrush(QColor(MAP_STATES["explored"]["color"]))
-                for r,c in added:painter.drawEllipse(QRectF(c*4+1,r*4+1,2,2))
-                painter.end(); self.explored=new_explored; changed_any = True
+                self._update_overlay_cells(
+                    self._explored_image,removed,added,self._explored_tile,4
+                )
+                self.explored=new_explored; changed_any = True
         if frontier is not None:
             new_frontier = {tuple(cell) for cell in list(frontier)[-2000:]}
             if new_frontier != self.frontier and not self._frontier_image.isNull():
                 removed = self.frontier - new_frontier
                 added = new_frontier - self.frontier
-                painter = QPainter(self._frontier_image)
-                painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_Clear)
-                for r,c in removed:
-                    painter.fillRect(QRectF(int(c)*8,int(r)*8,8,8),Qt.GlobalColor.transparent)
-                painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_SourceOver)
-                painter.setPen(QPen(QColor(MAP_STATES["frontier"]["color"]),1))
-                painter.setBrush(Qt.BrushStyle.NoBrush)
-                for r,c in added:
-                    x,y=int(c)*8,int(r)*8
-                    painter.drawPolygon(QPolygonF((QPointF(x+4,y+1),QPointF(x+7,y+4),
-                                                   QPointF(x+4,y+7),QPointF(x+1,y+4))))
-                painter.end()
+                self._update_overlay_cells(
+                    self._frontier_image,removed,added,self._frontier_tile,8
+                )
                 self.frontier = new_frontier
                 changed_any = True
         if path is not None:
@@ -143,6 +128,43 @@ class MapCanvas(QGraphicsView):
                 changed_any = True
         if changed_any:
             self.viewport().update()
+
+    @staticmethod
+    def _make_overlay_tile(kind: str) -> np.ndarray:
+        """Rasterize one overlay cue once; later map updates use NumPy batches."""
+        scale = 4 if kind == "explored" else 8
+        image=QImage(scale,scale,QImage.Format.Format_RGBA8888)
+        image.fill(Qt.GlobalColor.transparent)
+        painter=QPainter(image)
+        painter.setPen(QPen(Qt.PenStyle.NoPen))
+        if kind == "cleaned":
+            color=QColor(MAP_STATES[kind]["color"]); color.setAlpha(150)
+            painter.setBrush(color); painter.drawEllipse(QRectF(2,2,4,4))
+        elif kind == "explored":
+            painter.setBrush(QColor(MAP_STATES[kind]["color"]))
+            painter.drawEllipse(QRectF(1,1,2,2))
+        else:
+            painter.setPen(QPen(QColor(MAP_STATES[kind]["color"]),1))
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            painter.drawPolygon(QPolygonF((QPointF(4,1),QPointF(7,4),QPointF(4,7),QPointF(1,4))))
+        painter.end()
+        return np.frombuffer(image.bits(),dtype=np.uint8).reshape(scale,scale,4).copy()
+
+    @staticmethod
+    def _update_overlay_cells(image: QImage, removed, added, tile: np.ndarray, scale: int) -> None:
+        """Clear and paint many tile-sized cells with vectorized image writes."""
+        pixels=np.frombuffer(image.bits(),dtype=np.uint8).reshape(image.height(),image.width(),4)
+        offsets=np.arange(scale,dtype=np.intp)
+        if len(removed):
+            cells=np.asarray(tuple(removed),dtype=np.intp).reshape(-1,2)
+            rows=cells[:,0,None,None]*scale+offsets[None,:,None]
+            cols=cells[:,1,None,None]*scale+offsets[None,None,:]
+            pixels[rows,cols]=0
+        if len(added):
+            cells=np.asarray(tuple(added),dtype=np.intp).reshape(-1,2)
+            rows=cells[:,0,None,None]*scale+offsets[None,:,None]
+            cols=cells[:,1,None,None]*scale+offsets[None,None,:]
+            pixels[rows,cols]=tile
 
     def _build_base_image(self):
         rows,cols=self.grid.shape; scale=8

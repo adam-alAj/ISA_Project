@@ -24,8 +24,8 @@ from PySide6.QtWidgets import (
     QProgressBar,
     QPushButton,
     QSlider,
-    QStyle,
     QStackedWidget,
+    QStyle,
     QTabWidget,
     QVBoxLayout,
     QWidget,
@@ -37,7 +37,15 @@ from src.app.app_controller import AppController
 from src.app.config import UiSettings, load_ui_settings, save_ui_settings
 from src.app.simulation_worker import SimulationWorker
 from src.app.theme import apply_theme
-from src.app.widgets import Banner, Card, MapLegend, MetricTile, PageHeader, SectionTitle, StatusChip
+from src.app.widgets import (
+    Banner,
+    Card,
+    MapLegend,
+    MetricTile,
+    PageHeader,
+    SectionTitle,
+    StatusChip,
+)
 from src.map_processing.constants import CellState
 from src.robot.config import RobotConfig
 from src.visualization.two_d.map_canvas import MapCanvas

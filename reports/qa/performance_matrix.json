@@ -1,0 +1,1489 @@
+{
+  "protocol": "P9 real-department algorithm \u00d7 mission-mode matrix",
+  "timing": "one warm-up discarded; five run-wall samples per case, measured without tracemalloc",
+  "planner_timing": "planner-internal execution time, aggregated for coverage",
+  "memory": "five separate tracemalloc runs per case; peak during controller.run()",
+  "coverage_note": "battery-limited partial coverage at 10.0 abstract units; not full-floor completion",
+  "fixed_seed": 0,
+  "machine": {
+    "python": "3.12.10",
+    "os": "Windows-11-10.0.26200-SP0",
+    "cpu": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "processor": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel",
+    "python_version": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]"
+  },
+  "repetitions": 5,
+  "cases": [
+    {
+      "algorithm": "bfs",
+      "mode": "point_to_point",
+      "seed": 0,
+      "map": "department_v1",
+      "map_rows": 127,
+      "map_cols": 120,
+      "cell_m": 0.1,
+      "start": [
+        118,
+        54
+      ],
+      "goal": [
+        119,
+        110
+      ],
+      "coverage_battery_units": null,
+      "warmup_wall_s_discarded": 0.09996630001114681,
+      "runtime": {
+        "repetitions": 5,
+        "median_s": 0.09422040000208654,
+        "q1_s": 0.09395039998344146,
+        "q3_s": 0.09625360000063665,
+        "iqr_s": 0.002303200017195195
+      },
+      "planner": {
+        "repetitions": 5,
+        "median_s": 0.0787807000160683,
+        "q1_s": 0.07848850000300445,
+        "q3_s": 0.08096379999187775,
+        "iqr_s": 0.002475299988873303
+      },
+      "peak_traced_bytes": {
+        "repetitions": 5,
+        "median": 3903311,
+        "q1": 3903263.0,
+        "q3": 3913799.0,
+        "iqr": 10536.0
+      },
+      "runtime_samples": [
+        {
+          "run_wall_s": 0.09422040000208654,
+          "planner_wall_s": 0.07811270002275705,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": null
+        },
+        {
+          "run_wall_s": 0.09395039998344146,
+          "planner_wall_s": 0.0787807000160683,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": null
+        },
+        {
+          "run_wall_s": 0.1013974999950733,
+          "planner_wall_s": 0.08472839999012649,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": null
+        },
+        {
+          "run_wall_s": 0.09312009997665882,
+          "planner_wall_s": 0.07848850000300445,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": null
+        },
+        {
+          "run_wall_s": 0.09625360000063665,
+          "planner_wall_s": 0.08096379999187775,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": null
+        }
+      ],
+      "memory_samples": [
+        {
+          "run_wall_s": 0.42053659999510273,
+          "planner_wall_s": 0.3180125000071712,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": 3929567
+        },
+        {
+          "run_wall_s": 0.4095167999912519,
+          "planner_wall_s": 0.3100116999994498,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": 3913799
+        },
+        {
+          "run_wall_s": 0.41545440000481904,
+          "planner_wall_s": 0.31279880000511184,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": 3903311
+        },
+        {
+          "run_wall_s": 0.411065399996005,
+          "planner_wall_s": 0.30919460000586696,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": 3903263
+        },
+        {
+          "run_wall_s": 0.4171333000122104,
+          "planner_wall_s": 0.31302870000945404,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": 3903255
+        }
+      ]
+    },
+    {
+      "algorithm": "dfs",
+      "mode": "point_to_point",
+      "seed": 0,
+      "map": "department_v1",
+      "map_rows": 127,
+      "map_cols": 120,
+      "cell_m": 0.1,
+      "start": [
+        118,
+        54
+      ],
+      "goal": [
+        119,
+        110
+      ],
+      "coverage_battery_units": null,
+      "warmup_wall_s_discarded": 0.13486349998856895,
+      "runtime": {
+        "repetitions": 5,
+        "median_s": 0.13482519998797216,
+        "q1_s": 0.13381300002220087,
+        "q3_s": 0.13750830001663417,
+        "iqr_s": 0.0036952999944332987
+      },
+      "planner": {
+        "repetitions": 5,
+        "median_s": 0.022839899989776313,
+        "q1_s": 0.0226830999890808,
+        "q3_s": 0.023069599992595613,
+        "iqr_s": 0.0003865000035148114
+      },
+      "peak_traced_bytes": {
+        "repetitions": 5,
+        "median": 2951447,
+        "q1": 2948172.0,
+        "q3": 2994207.0,
+        "iqr": 46035.0
+      },
+      "runtime_samples": [
+        {
+          "run_wall_s": 0.13750830001663417,
+          "planner_wall_s": 0.022388499986846,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": null
+        },
+        {
+          "run_wall_s": 0.13178649998735636,
+          "planner_wall_s": 0.023185099998954684,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": null
+        },
+        {
+          "run_wall_s": 0.13381300002220087,
+          "planner_wall_s": 0.023069599992595613,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": null
+        },
+        {
+          "run_wall_s": 0.14399410001351498,
+          "planner_wall_s": 0.0226830999890808,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": null
+        },
+        {
+          "run_wall_s": 0.13482519998797216,
+          "planner_wall_s": 0.022839899989776313,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": null
+        }
+      ],
+      "memory_samples": [
+        {
+          "run_wall_s": 0.7141783999977633,
+          "planner_wall_s": 0.10811719999765046,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": 2948131
+        },
+        {
+          "run_wall_s": 0.7347137999895494,
+          "planner_wall_s": 0.12282230000710115,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": 3314806
+        },
+        {
+          "run_wall_s": 0.7040820000111125,
+          "planner_wall_s": 0.111620599986054,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": 2994207
+        },
+        {
+          "run_wall_s": 0.7197939000034239,
+          "planner_wall_s": 0.10940349998418242,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": 2948172
+        },
+        {
+          "run_wall_s": 0.7116375000041444,
+          "planner_wall_s": 0.11160579998977482,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": 2951447
+        }
+      ]
+    },
+    {
+      "algorithm": "ucs",
+      "mode": "point_to_point",
+      "seed": 0,
+      "map": "department_v1",
+      "map_rows": 127,
+      "map_cols": 120,
+      "cell_m": 0.1,
+      "start": [
+        118,
+        54
+      ],
+      "goal": [
+        119,
+        110
+      ],
+      "coverage_battery_units": null,
+      "warmup_wall_s_discarded": 0.10375100001692772,
+      "runtime": {
+        "repetitions": 5,
+        "median_s": 0.10500650000176392,
+        "q1_s": 0.10415170001215301,
+        "q3_s": 0.10806769999908283,
+        "iqr_s": 0.003915999986929819
+      },
+      "planner": {
+        "repetitions": 5,
+        "median_s": 0.08938049999414943,
+        "q1_s": 0.08822259999578819,
+        "q3_s": 0.09111619999748655,
+        "iqr_s": 0.00289360000169836
+      },
+      "peak_traced_bytes": {
+        "repetitions": 5,
+        "median": 3649219,
+        "q1": 3649219.0,
+        "q3": 3649379.0,
+        "iqr": 160.0
+      },
+      "runtime_samples": [
+        {
+          "run_wall_s": 0.10825039999326691,
+          "planner_wall_s": 0.09111619999748655,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": null
+        },
+        {
+          "run_wall_s": 0.10415170001215301,
+          "planner_wall_s": 0.08822259999578819,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": null
+        },
+        {
+          "run_wall_s": 0.101674199977424,
+          "planner_wall_s": 0.08607109999866225,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": null
+        },
+        {
+          "run_wall_s": 0.10500650000176392,
+          "planner_wall_s": 0.08938049999414943,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": null
+        },
+        {
+          "run_wall_s": 0.10806769999908283,
+          "planner_wall_s": 0.09151850000489503,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": null
+        }
+      ],
+      "memory_samples": [
+        {
+          "run_wall_s": 0.46353380000800826,
+          "planner_wall_s": 0.357047400000738,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": 3649219
+        },
+        {
+          "run_wall_s": 0.4653245999943465,
+          "planner_wall_s": 0.35809180000796914,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": 3649219
+        },
+        {
+          "run_wall_s": 0.4702139000000898,
+          "planner_wall_s": 0.361173500015866,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": 3649379
+        },
+        {
+          "run_wall_s": 0.47038050001719967,
+          "planner_wall_s": 0.3625121999939438,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": 3649427
+        },
+        {
+          "run_wall_s": 0.46714829999837093,
+          "planner_wall_s": 0.3593801000097301,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": 3649203
+        }
+      ]
+    },
+    {
+      "algorithm": "greedy",
+      "mode": "point_to_point",
+      "seed": 0,
+      "map": "department_v1",
+      "map_rows": 127,
+      "map_cols": 120,
+      "cell_m": 0.1,
+      "start": [
+        118,
+        54
+      ],
+      "goal": [
+        119,
+        110
+      ],
+      "coverage_battery_units": null,
+      "warmup_wall_s_discarded": 0.01945360001991503,
+      "runtime": {
+        "repetitions": 5,
+        "median_s": 0.019882299995515496,
+        "q1_s": 0.019872200005920604,
+        "q3_s": 0.020279399992432445,
+        "iqr_s": 0.0004071999865118414
+      },
+      "planner": {
+        "repetitions": 5,
+        "median_s": 0.004179999988991767,
+        "q1_s": 0.003981899993959814,
+        "q3_s": 0.004405499988934025,
+        "iqr_s": 0.00042359999497421086
+      },
+      "peak_traced_bytes": {
+        "repetitions": 5,
+        "median": 1489100,
+        "q1": 1488164.0,
+        "q3": 1489100.0,
+        "iqr": 936.0
+      },
+      "runtime_samples": [
+        {
+          "run_wall_s": 0.01916139997774735,
+          "planner_wall_s": 0.003787599998759106,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": null
+        },
+        {
+          "run_wall_s": 0.019882299995515496,
+          "planner_wall_s": 0.004405499988934025,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": null
+        },
+        {
+          "run_wall_s": 0.019872200005920604,
+          "planner_wall_s": 0.003981899993959814,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": null
+        },
+        {
+          "run_wall_s": 0.020653199986554682,
+          "planner_wall_s": 0.004179999988991767,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": null
+        },
+        {
+          "run_wall_s": 0.020279399992432445,
+          "planner_wall_s": 0.0046759000106249005,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": null
+        }
+      ],
+      "memory_samples": [
+        {
+          "run_wall_s": 0.12423509999644011,
+          "planner_wall_s": 0.015175400010775775,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": 1489100
+        },
+        {
+          "run_wall_s": 0.1271279000211507,
+          "planner_wall_s": 0.015080599987413734,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": 1488164
+        },
+        {
+          "run_wall_s": 0.1261989999911748,
+          "planner_wall_s": 0.015239100001053885,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": 1489100
+        },
+        {
+          "run_wall_s": 0.12282860002596863,
+          "planner_wall_s": 0.015134299988858402,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": 1488007
+        },
+        {
+          "run_wall_s": 0.12379750001127832,
+          "planner_wall_s": 0.0148025999951642,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": 1489100
+        }
+      ]
+    },
+    {
+      "algorithm": "astar",
+      "mode": "point_to_point",
+      "seed": 0,
+      "map": "department_v1",
+      "map_rows": 127,
+      "map_cols": 120,
+      "cell_m": 0.1,
+      "start": [
+        118,
+        54
+      ],
+      "goal": [
+        119,
+        110
+      ],
+      "coverage_battery_units": null,
+      "warmup_wall_s_discarded": 0.032017999998060986,
+      "runtime": {
+        "repetitions": 5,
+        "median_s": 0.02855920000001788,
+        "q1_s": 0.02844359999289736,
+        "q3_s": 0.02876700001070276,
+        "iqr_s": 0.0003234000178053975
+      },
+      "planner": {
+        "repetitions": 5,
+        "median_s": 0.012443799991160631,
+        "q1_s": 0.012250800005858764,
+        "q3_s": 0.012454899988370016,
+        "iqr_s": 0.00020409998251125216
+      },
+      "peak_traced_bytes": {
+        "repetitions": 5,
+        "median": 1584160,
+        "q1": 1584064.0,
+        "q3": 1584191.0,
+        "iqr": 127.0
+      },
+      "runtime_samples": [
+        {
+          "run_wall_s": 0.02855920000001788,
+          "planner_wall_s": 0.012443799991160631,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": null
+        },
+        {
+          "run_wall_s": 0.02844359999289736,
+          "planner_wall_s": 0.012250800005858764,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": null
+        },
+        {
+          "run_wall_s": 0.03010610002093017,
+          "planner_wall_s": 0.01256840000860393,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": null
+        },
+        {
+          "run_wall_s": 0.02876700001070276,
+          "planner_wall_s": 0.012454899988370016,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": null
+        },
+        {
+          "run_wall_s": 0.027177899988600984,
+          "planner_wall_s": 0.010930399992503226,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": null
+        }
+      ],
+      "memory_samples": [
+        {
+          "run_wall_s": 0.15329520002705976,
+          "planner_wall_s": 0.044840000016847625,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": 1584064
+        },
+        {
+          "run_wall_s": 0.1515324000210967,
+          "planner_wall_s": 0.04359750001458451,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": 1584160
+        },
+        {
+          "run_wall_s": 0.15070639998884872,
+          "planner_wall_s": 0.044149699999252334,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": 1583904
+        },
+        {
+          "run_wall_s": 0.16052479998324998,
+          "planner_wall_s": 0.04916219998267479,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": 1584191
+        },
+        {
+          "run_wall_s": 0.15566259998013265,
+          "planner_wall_s": 0.04544129999703728,
+          "stop_reason": "goal_found",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": 1584191
+        }
+      ]
+    },
+    {
+      "algorithm": "iddfs",
+      "mode": "point_to_point",
+      "seed": 0,
+      "map": "department_v1",
+      "map_rows": 127,
+      "map_cols": 120,
+      "cell_m": 0.1,
+      "start": [
+        118,
+        54
+      ],
+      "goal": [
+        119,
+        110
+      ],
+      "coverage_battery_units": null,
+      "warmup_wall_s_discarded": 0.3987941000086721,
+      "runtime": {
+        "repetitions": 5,
+        "median_s": 0.39940520000527613,
+        "q1_s": 0.39790520002134144,
+        "q3_s": 0.4020475000143051,
+        "iqr_s": 0.004142299992963672
+      },
+      "planner": {
+        "repetitions": 5,
+        "median_s": 0.3928823000169359,
+        "q1_s": 0.39194500001030974,
+        "q3_s": 0.39607049999176525,
+        "iqr_s": 0.004125499981455505
+      },
+      "peak_traced_bytes": {
+        "repetitions": 5,
+        "median": 1700735,
+        "q1": 1700735.0,
+        "q3": 1700815.0,
+        "iqr": 80.0
+      },
+      "runtime_samples": [
+        {
+          "run_wall_s": 0.3958301000238862,
+          "planner_wall_s": 0.38935850001871586,
+          "stop_reason": "node_budget_exceeded",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": null
+        },
+        {
+          "run_wall_s": 0.39790520002134144,
+          "planner_wall_s": 0.39194500001030974,
+          "stop_reason": "node_budget_exceeded",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": null
+        },
+        {
+          "run_wall_s": 0.4023878000152763,
+          "planner_wall_s": 0.3961451000068337,
+          "stop_reason": "node_budget_exceeded",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": null
+        },
+        {
+          "run_wall_s": 0.4020475000143051,
+          "planner_wall_s": 0.39607049999176525,
+          "stop_reason": "node_budget_exceeded",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": null
+        },
+        {
+          "run_wall_s": 0.39940520000527613,
+          "planner_wall_s": 0.3928823000169359,
+          "stop_reason": "node_budget_exceeded",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": null
+        }
+      ],
+      "memory_samples": [
+        {
+          "run_wall_s": 1.7252883999899495,
+          "planner_wall_s": 1.6613140999979805,
+          "stop_reason": "node_budget_exceeded",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": 1700735
+        },
+        {
+          "run_wall_s": 1.771550000004936,
+          "planner_wall_s": 1.7080298999790102,
+          "stop_reason": "node_budget_exceeded",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": 1700735
+        },
+        {
+          "run_wall_s": 1.7620161999948323,
+          "planner_wall_s": 1.6970812999934424,
+          "stop_reason": "node_budget_exceeded",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": 1700735
+        },
+        {
+          "run_wall_s": 1.765702800010331,
+          "planner_wall_s": 1.703814800013788,
+          "stop_reason": "node_budget_exceeded",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": 1700815
+        },
+        {
+          "run_wall_s": 1.75224229999003,
+          "planner_wall_s": 1.6899341999960598,
+          "stop_reason": "node_budget_exceeded",
+          "coverage_iterations": null,
+          "coverage_percent": null,
+          "peak_traced_bytes": 1701151
+        }
+      ]
+    },
+    {
+      "algorithm": "bfs",
+      "mode": "coverage",
+      "seed": 0,
+      "map": "department_v1",
+      "map_rows": 127,
+      "map_cols": 120,
+      "cell_m": 0.1,
+      "start": [
+        118,
+        54
+      ],
+      "goal": null,
+      "coverage_battery_units": 10.0,
+      "warmup_wall_s_discarded": 0.4673923999944236,
+      "runtime": {
+        "repetitions": 5,
+        "median_s": 0.4774850999820046,
+        "q1_s": 0.47555639999336563,
+        "q3_s": 0.47773650000453927,
+        "iqr_s": 0.0021801000111736357
+      },
+      "planner": {
+        "repetitions": 5,
+        "median_s": 0.005188700015423819,
+        "q1_s": 0.005036400019889697,
+        "q3_s": 0.005353399988962337,
+        "iqr_s": 0.00031699996907263994
+      },
+      "peak_traced_bytes": {
+        "repetitions": 5,
+        "median": 6633481,
+        "q1": 6632728.0,
+        "q3": 6633904.0,
+        "iqr": 1176.0
+      },
+      "runtime_samples": [
+        {
+          "run_wall_s": 0.4666891999950167,
+          "planner_wall_s": 0.005036400019889697,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": null
+        },
+        {
+          "run_wall_s": 0.4774850999820046,
+          "planner_wall_s": 0.005427199968835339,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": null
+        },
+        {
+          "run_wall_s": 0.47773650000453927,
+          "planner_wall_s": 0.005188700015423819,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": null
+        },
+        {
+          "run_wall_s": 0.4823954000021331,
+          "planner_wall_s": 0.005353399988962337,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": null
+        },
+        {
+          "run_wall_s": 0.47555639999336563,
+          "planner_wall_s": 0.004948599904309958,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": null
+        }
+      ],
+      "memory_samples": [
+        {
+          "run_wall_s": 2.4708413000043947,
+          "planner_wall_s": 0.02103539987001568,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": 6632728
+        },
+        {
+          "run_wall_s": 2.5255094000021927,
+          "planner_wall_s": 0.02106059991638176,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": 6632272
+        },
+        {
+          "run_wall_s": 2.5295805000059772,
+          "planner_wall_s": 0.020605299941962585,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": 6633481
+        },
+        {
+          "run_wall_s": 2.5466082000057213,
+          "planner_wall_s": 0.021323799912352115,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": 6633904
+        },
+        {
+          "run_wall_s": 2.5237317999999505,
+          "planner_wall_s": 0.02109769993694499,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": 6677891
+        }
+      ]
+    },
+    {
+      "algorithm": "dfs",
+      "mode": "coverage",
+      "seed": 0,
+      "map": "department_v1",
+      "map_rows": 127,
+      "map_cols": 120,
+      "cell_m": 0.1,
+      "start": [
+        118,
+        54
+      ],
+      "goal": null,
+      "coverage_battery_units": 10.0,
+      "warmup_wall_s_discarded": 0.48004100000252947,
+      "runtime": {
+        "repetitions": 5,
+        "median_s": 0.4851139999809675,
+        "q1_s": 0.4829895000148099,
+        "q3_s": 0.4851926999981515,
+        "iqr_s": 0.0022031999833416194
+      },
+      "planner": {
+        "repetitions": 5,
+        "median_s": 0.003188799921190366,
+        "q1_s": 0.0031114999437704682,
+        "q3_s": 0.003370200050994754,
+        "iqr_s": 0.0002587001072242856
+      },
+      "peak_traced_bytes": {
+        "repetitions": 5,
+        "median": 6594522,
+        "q1": 6592486.0,
+        "q3": 6595001.0,
+        "iqr": 2515.0
+      },
+      "runtime_samples": [
+        {
+          "run_wall_s": 0.4851926999981515,
+          "planner_wall_s": 0.0030473000078927726,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": null
+        },
+        {
+          "run_wall_s": 0.5000079000019468,
+          "planner_wall_s": 0.008571499900426716,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": null
+        },
+        {
+          "run_wall_s": 0.4829895000148099,
+          "planner_wall_s": 0.003370200050994754,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": null
+        },
+        {
+          "run_wall_s": 0.4851139999809675,
+          "planner_wall_s": 0.003188799921190366,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": null
+        },
+        {
+          "run_wall_s": 0.4814363999757916,
+          "planner_wall_s": 0.0031114999437704682,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": null
+        }
+      ],
+      "memory_samples": [
+        {
+          "run_wall_s": 2.572320100007346,
+          "planner_wall_s": 0.012091900047380477,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": 6594522
+        },
+        {
+          "run_wall_s": 2.5498649000073783,
+          "planner_wall_s": 0.012453800067305565,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": 6592486
+        },
+        {
+          "run_wall_s": 2.532839999999851,
+          "planner_wall_s": 0.011957400012761354,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": 6592140
+        },
+        {
+          "run_wall_s": 2.5373547000053804,
+          "planner_wall_s": 0.011317199910990894,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": 6595001
+        },
+        {
+          "run_wall_s": 2.562179100001231,
+          "planner_wall_s": 0.011898500029928982,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": 6738666
+        }
+      ]
+    },
+    {
+      "algorithm": "ucs",
+      "mode": "coverage",
+      "seed": 0,
+      "map": "department_v1",
+      "map_rows": 127,
+      "map_cols": 120,
+      "cell_m": 0.1,
+      "start": [
+        118,
+        54
+      ],
+      "goal": null,
+      "coverage_battery_units": 10.0,
+      "warmup_wall_s_discarded": 0.506622500019148,
+      "runtime": {
+        "repetitions": 5,
+        "median_s": 0.49125130000174977,
+        "q1_s": 0.4904627000214532,
+        "q3_s": 0.49142209999263287,
+        "iqr_s": 0.0009593999711796641
+      },
+      "planner": {
+        "repetitions": 5,
+        "median_s": 0.005612099805148318,
+        "q1_s": 0.005530500086024404,
+        "q3_s": 0.00563320008222945,
+        "iqr_s": 0.00010269999620504677
+      },
+      "peak_traced_bytes": {
+        "repetitions": 5,
+        "median": 6633985,
+        "q1": 6633631.0,
+        "q3": 6777362.0,
+        "iqr": 143731.0
+      },
+      "runtime_samples": [
+        {
+          "run_wall_s": 0.4992247000045609,
+          "planner_wall_s": 0.005519200029084459,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": null
+        },
+        {
+          "run_wall_s": 0.49142209999263287,
+          "planner_wall_s": 0.005612099805148318,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": null
+        },
+        {
+          "run_wall_s": 0.49125130000174977,
+          "planner_wall_s": 0.005530500086024404,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": null
+        },
+        {
+          "run_wall_s": 0.48537090001627803,
+          "planner_wall_s": 0.005648899852531031,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": null
+        },
+        {
+          "run_wall_s": 0.4904627000214532,
+          "planner_wall_s": 0.00563320008222945,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": null
+        }
+      ],
+      "memory_samples": [
+        {
+          "run_wall_s": 2.5833819000108633,
+          "planner_wall_s": 0.02273210001294501,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": 6633631
+        },
+        {
+          "run_wall_s": 2.6035883000004105,
+          "planner_wall_s": 0.02621580008417368,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": 6633985
+        },
+        {
+          "run_wall_s": 2.6062690000107978,
+          "planner_wall_s": 0.023297500039916486,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": 6630501
+        },
+        {
+          "run_wall_s": 2.618959499988705,
+          "planner_wall_s": 0.02472230009152554,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": 6777399
+        },
+        {
+          "run_wall_s": 2.7366094999888446,
+          "planner_wall_s": 0.02414719999069348,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": 6777362
+        }
+      ]
+    },
+    {
+      "algorithm": "greedy",
+      "mode": "coverage",
+      "seed": 0,
+      "map": "department_v1",
+      "map_rows": 127,
+      "map_cols": 120,
+      "cell_m": 0.1,
+      "start": [
+        118,
+        54
+      ],
+      "goal": null,
+      "coverage_battery_units": 10.0,
+      "warmup_wall_s_discarded": 0.5253614000102971,
+      "runtime": {
+        "repetitions": 5,
+        "median_s": 0.4970900000189431,
+        "q1_s": 0.49467129999538884,
+        "q3_s": 0.49776919998112135,
+        "iqr_s": 0.0030978999857325107
+      },
+      "planner": {
+        "repetitions": 5,
+        "median_s": 0.0035069000732619315,
+        "q1_s": 0.0035027999547310174,
+        "q3_s": 0.003531600086716935,
+        "iqr_s": 2.8800131985917687e-05
+      },
+      "peak_traced_bytes": {
+        "repetitions": 5,
+        "median": 6735932,
+        "q1": 6595592.0,
+        "q3": 6738848.0,
+        "iqr": 143256.0
+      },
+      "runtime_samples": [
+        {
+          "run_wall_s": 0.50436669998453,
+          "planner_wall_s": 0.0035069000732619315,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": null
+        },
+        {
+          "run_wall_s": 0.49467129999538884,
+          "planner_wall_s": 0.003654599975561723,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": null
+        },
+        {
+          "run_wall_s": 0.4970900000189431,
+          "planner_wall_s": 0.0034988000406883657,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": null
+        },
+        {
+          "run_wall_s": 0.49776919998112135,
+          "planner_wall_s": 0.003531600086716935,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": null
+        },
+        {
+          "run_wall_s": 0.49253829999361187,
+          "planner_wall_s": 0.0035027999547310174,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": null
+        }
+      ],
+      "memory_samples": [
+        {
+          "run_wall_s": 2.602272299991455,
+          "planner_wall_s": 0.012808300118194893,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": 6595592
+        },
+        {
+          "run_wall_s": 2.602045800013002,
+          "planner_wall_s": 0.013427300029434264,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": 6594936
+        },
+        {
+          "run_wall_s": 2.6014512999972794,
+          "planner_wall_s": 0.012875199900008738,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": 6738848
+        },
+        {
+          "run_wall_s": 2.6895309000101406,
+          "planner_wall_s": 0.013231199962319806,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": 6735932
+        },
+        {
+          "run_wall_s": 2.7204579999961425,
+          "planner_wall_s": 0.013271400035591796,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": 6739231
+        }
+      ]
+    },
+    {
+      "algorithm": "astar",
+      "mode": "coverage",
+      "seed": 0,
+      "map": "department_v1",
+      "map_rows": 127,
+      "map_cols": 120,
+      "cell_m": 0.1,
+      "start": [
+        118,
+        54
+      ],
+      "goal": null,
+      "coverage_battery_units": 10.0,
+      "warmup_wall_s_discarded": 0.5166853000118863,
+      "runtime": {
+        "repetitions": 5,
+        "median_s": 0.4959899000241421,
+        "q1_s": 0.4958184999995865,
+        "q3_s": 0.5003281000244897,
+        "iqr_s": 0.004509600024903193
+      },
+      "planner": {
+        "repetitions": 5,
+        "median_s": 0.0035642000439111143,
+        "q1_s": 0.003534399962518364,
+        "q3_s": 0.0036856000078842044,
+        "iqr_s": 0.0001512000453658402
+      },
+      "peak_traced_bytes": {
+        "repetitions": 5,
+        "median": 6739488,
+        "q1": 6738855.0,
+        "q3": 6739657.0,
+        "iqr": 802.0
+      },
+      "runtime_samples": [
+        {
+          "run_wall_s": 0.5003281000244897,
+          "planner_wall_s": 0.003534399962518364,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": null
+        },
+        {
+          "run_wall_s": 0.4958184999995865,
+          "planner_wall_s": 0.0035642000439111143,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": null
+        },
+        {
+          "run_wall_s": 0.5017092000052799,
+          "planner_wall_s": 0.003915700042853132,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": null
+        },
+        {
+          "run_wall_s": 0.4946907999983523,
+          "planner_wall_s": 0.0036856000078842044,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": null
+        },
+        {
+          "run_wall_s": 0.4959899000241421,
+          "planner_wall_s": 0.0034257999213878065,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": null
+        }
+      ],
+      "memory_samples": [
+        {
+          "run_wall_s": 2.5102584999985993,
+          "planner_wall_s": 0.012539899995317683,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": 6595137
+        },
+        {
+          "run_wall_s": 2.5203661000123248,
+          "planner_wall_s": 0.013619799894513562,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": 6739880
+        },
+        {
+          "run_wall_s": 2.6990136000094935,
+          "planner_wall_s": 0.013455000123940408,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": 6738855
+        },
+        {
+          "run_wall_s": 2.709287100005895,
+          "planner_wall_s": 0.013596399949165061,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": 6739488
+        },
+        {
+          "run_wall_s": 2.7393675000057556,
+          "planner_wall_s": 0.01278170000296086,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": 6739657
+        }
+      ]
+    },
+    {
+      "algorithm": "iddfs",
+      "mode": "coverage",
+      "seed": 0,
+      "map": "department_v1",
+      "map_rows": 127,
+      "map_cols": 120,
+      "cell_m": 0.1,
+      "start": [
+        118,
+        54
+      ],
+      "goal": null,
+      "coverage_battery_units": 10.0,
+      "warmup_wall_s_discarded": 0.4965823999955319,
+      "runtime": {
+        "repetitions": 5,
+        "median_s": 0.506759299983969,
+        "q1_s": 0.5050318000139669,
+        "q3_s": 0.5070356999931391,
+        "iqr_s": 0.0020038999791722745
+      },
+      "planner": {
+        "repetitions": 5,
+        "median_s": 0.00750900007551536,
+        "q1_s": 0.007487100054277107,
+        "q3_s": 0.00776660002884455,
+        "iqr_s": 0.00027949997456744313
+      },
+      "peak_traced_bytes": {
+        "repetitions": 5,
+        "median": 6776575,
+        "q1": 6632088.0,
+        "q3": 6776906.0,
+        "iqr": 144818.0
+      },
+      "runtime_samples": [
+        {
+          "run_wall_s": 0.5050318000139669,
+          "planner_wall_s": 0.008007499971427023,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": null
+        },
+        {
+          "run_wall_s": 0.5090848999971058,
+          "planner_wall_s": 0.00776660002884455,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": null
+        },
+        {
+          "run_wall_s": 0.506759299983969,
+          "planner_wall_s": 0.007396299886750057,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": null
+        },
+        {
+          "run_wall_s": 0.5070356999931391,
+          "planner_wall_s": 0.007487100054277107,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": null
+        },
+        {
+          "run_wall_s": 0.5002653000119608,
+          "planner_wall_s": 0.00750900007551536,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": null
+        }
+      ],
+      "memory_samples": [
+        {
+          "run_wall_s": 2.6912573000008706,
+          "planner_wall_s": 0.03482689999509603,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": 6777662
+        },
+        {
+          "run_wall_s": 2.7376676999847405,
+          "planner_wall_s": 0.03621920000296086,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": 6776906
+        },
+        {
+          "run_wall_s": 2.821051000006264,
+          "planner_wall_s": 0.03612979993340559,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": 6776575
+        },
+        {
+          "run_wall_s": 2.7446328999940306,
+          "planner_wall_s": 0.034699899901170284,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": 6632088
+        },
+        {
+          "run_wall_s": 2.6506108999892604,
+          "planner_wall_s": 0.035911900020437315,
+          "stop_reason": "battery_depleted",
+          "coverage_iterations": 45,
+          "coverage_percent": 2.947143619861185,
+          "peak_traced_bytes": 6631760
+        }
+      ]
+    }
+  ]
+}

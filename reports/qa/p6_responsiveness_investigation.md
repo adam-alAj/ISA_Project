@@ -168,6 +168,21 @@ interpreter referenced by this workspace's venv is absent.
 end-to-end point-to-point timeout remain unmeasured; cancellation and cleanup
 changes are not runtime-verified. Keep P9-WORKER-01 and P9-UI-01 open.
 
+### Independent follow-up (2026-12-05)
+
+Source inspection confirms `test_p6_department_coverage_responsiveness_through_terminal_stop`
+now selects the simulation page (`window.nav.setCurrentRow(4)`) and requires
+at least one measured map paint. This corrects the earlier invalid 0.00 ms
+paint measurement setup. It does not establish that the candidate meets the
+latency gate. The test and the full validation script were not executable in
+this session: `scripts/run_all_checks.ps1` stopped at preflight with
+`No usable Python 3.11/3.12 interpreter found`; `.venv` points to a missing
+Python 3.12 base interpreter. No post-instrumentation timings are available.
+Keep P9-UI-01 open; first restore the supported runtime, then run the full
+suite and five independent visible-map repetitions. For any failure, correlate
+the valid paint duration and GUI/process CPU samples with the timer gap before
+choosing an optimization.
+
 ## Intermittent stall investigation (new evidence)
 
 Evidence supplied by the user is retained as

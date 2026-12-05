@@ -1,5 +1,6 @@
 import itertools
 import os
+import sys
 import time
 from pathlib import Path
 
@@ -78,9 +79,13 @@ def test_displayed_point_to_point_metrics_match_engine(qtbot, tmp_path):
     controller.mode="point_to_point"; controller.algorithm="bfs"
     window=MainWindow(controller); qtbot.addWidget(window)
     worker=SimulationWorker(controller)
+    original_switch_interval = sys.getswitchinterval()
     with qtbot.waitSignal(worker.finished_result,timeout=5000) as result:
         worker.start()
     assert worker.wait(1000)
+    assert worker.diagnostics["gil_switch_interval_s"] <= 0.0001
+    assert worker.diagnostics["gil_switch_interval_original_s"] == original_switch_interval
+    assert sys.getswitchinterval() == original_switch_interval
     window._run_finished(result.args[0])
     assert controller.search_result.path_length_steps == controller.robot.state.step_count == 2
     assert f"Path steps: {controller.search_result.path_length_steps}" in window.results_text.text()
@@ -101,6 +106,33 @@ def test_experiment_config_round_trip_and_recent_run_list(tmp_path):
     run_path=restored.record_completed_run(type("Result",(),{"coverage_percent":12.5,"raw_coverage_percent":10.0,"stop_reason":type("Stop",(),{"value":"user_stop"})(),"planner_wall_time_s":.02})())
     recent=restored.recent_experiments()
     assert {Path(row["_path"]).name for row in recent}=={"saved.json",run_path.name}
+
+
+def test_recent_experiment_cache_invalidates_for_new_record(tmp_path):
+    controller=AppController(data_root=tmp_path/"data")
+    directory=controller.experiments_dir
+    directory.mkdir(parents=True)
+    first_path=directory/"first.json"
+    first_path.write_text(
+        '{"schema_version":1,"kind":"experiment_config","algorithm":"bfs","mode":"coverage"}',
+        encoding="utf-8",
+    )
+    old_ns=time.time_ns()-2_000_000_000
+    os.utime(first_path,ns=(old_ns,old_ns))
+
+    first=controller.recent_experiments()
+    cached=controller.recent_experiments()
+    assert cached[0] is first[0]
+
+    second_path=directory/"second.json"
+    second_path.write_text(
+        '{"schema_version":1,"kind":"experiment_config","algorithm":"astar","mode":"point_to_point"}',
+        encoding="utf-8",
+    )
+    refreshed=controller.recent_experiments()
+    assert Path(refreshed[0]["_path"]).name=="second.json"
+    assert len(refreshed)==2
+    assert refreshed[1] is not first[0]
 
 
 def test_cancelled_worker_exits_at_safe_boundary(qtbot):
@@ -150,12 +182,16 @@ def test_gui_timer_latency_stays_under_100ms_during_coverage(qtbot,tmp_path):
     samples=[]; timer=QTimer(window); timer.setInterval(30)
     timer.timeout.connect(lambda:samples.append((time.perf_counter(), time.thread_time(), time.process_time())))
     timer.start(); window._start_run()
-    def cancel_run():
-        if controller.coverage_controller is None:
-            QTimer.singleShot(30,cancel_run)
+    def cancel_after_live_paint():
+        simulation = controller.coverage_controller
+        if simulation is None or not simulation.snapshots or not paint_durations_ms:
+            # Controller setup can take longer than the original fixed 500 ms
+            # delay. Wait for one real coverage snapshot and its rendered map
+            # update so this test measures the live visualization path.
+            QTimer.singleShot(30,cancel_after_live_paint)
         else:
-            controller.coverage_controller.cancel()
-    QTimer.singleShot(500,cancel_run)
+            simulation.cancel()
+    QTimer.singleShot(500,cancel_after_live_paint)
     qtbot.waitUntil(lambda: window._worker is not None and not window._worker.isRunning(),timeout=10000)
     timer.stop()
     samples_by_gap = [

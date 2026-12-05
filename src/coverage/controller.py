@@ -6,6 +6,9 @@ from dataclasses import asdict, dataclass
 from hashlib import sha256
 from pathlib import Path
 
+import numpy as np
+
+from src.algorithms.heuristics import manhattan
 from src.algorithms.problem import SearchProblem
 from src.robot.state import StopReason
 from src.simulation.events import EventLog, SimulationSnapshot, search_result_metrics
@@ -80,6 +83,12 @@ class CoverageController:
             self.policy.reset()
         self.events.emit("RunStarted", self.robot.state.elapsed_time_s, run_id=self.run_id, algorithm=self.algorithm_id)
         executor = RouteExecutor(self.robot, self.events)
+        grid_map = self.robot.grid_map
+        navigable = self.robot.footprint.navigable
+        # Traversable, footprint-safe cells are constant throughout a mission.
+        # Build the tuple once instead of rescanning the complete grid for every
+        # coverage target (the old adapter did this twice per target).
+        navigable_nodes = tuple(map(tuple, np.argwhere(navigable)))
         cancelled_before_start = self._cancel.is_set()
         initial_clean = None if cancelled_before_start else self.robot.clean()
         if initial_clean is not None and initial_clean.newly_cleaned:
@@ -104,14 +113,20 @@ class CoverageController:
                 stop = StopReason.MISSION_COMPLETE if not remaining_achievable else StopReason.NO_REACHABLE_TARGET
                 break
             self.events.emit("TargetSelected", self.robot.state.elapsed_time_s, target=target)
-            navigable = self.robot.footprint.navigable
-            problem = SearchProblem.from_grid_map(self.robot.grid_map, self.robot.state.position, target,
-                       heuristic_fn=None)
-            original_neighbors = problem.neighbors_fn
-            problem = SearchProblem(problem.start, problem.goal,
-                lambda cell, neighbors=original_neighbors, mask=navigable: (n for n in neighbors(cell) if mask[n]), problem.step_cost_fn,
-                problem.heuristic_fn, lambda c, mask=navigable: self.robot.grid_map.is_traversable(c) and bool(mask[c]),
-                tuple(c for c in problem.all_nodes if navigable[c]), problem.min_step_cost)
+            problem = SearchProblem(
+                start=self.robot.state.position,
+                goal=target,
+                neighbors_fn=lambda cell, graph=grid_map, mask=navigable: (
+                    neighbor for neighbor in graph.neighbors(cell) if mask[neighbor]
+                ),
+                step_cost_fn=lambda _source, _target: 1.0,
+                heuristic_fn=lambda cell, goal=target: manhattan(cell, goal),
+                valid_node_fn=lambda cell, graph=grid_map, mask=navigable: (
+                    graph.is_traversable(cell) and bool(mask[cell])
+                ),
+                all_nodes=navigable_nodes,
+                min_step_cost=1.0,
+            )
             planning_setup_cpu_s += time.thread_time() - phase_cpu_started
             before = self.robot.snapshot()
             self.events.emit("SearchStarted", self.robot.state.elapsed_time_s, target=target)
@@ -146,6 +161,11 @@ class CoverageController:
                 self.snapshots.append(SimulationSnapshot(self.robot.state, arr, result.path if result.found else (), (), pct))
                 snapshot_cpu_s += time.thread_time() - snapshot_cpu_started
             stop = self.robot.check_limits()
+            # A coverage iteration can include Python-heavy target selection,
+            # problem construction, search, and route execution. Yield between
+            # targets so the desktop event-loop thread can reacquire the GIL;
+            # this does not insert simulated time or alter mission state.
+            time.sleep(0)
         if stop is None:
             stop = StopReason.ERROR if iterations >= self.max_iterations else StopReason.MISSION_COMPLETE
         self.robot.stop(stop) if self.robot.termination_reason is None else None

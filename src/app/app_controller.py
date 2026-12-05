@@ -66,6 +66,8 @@ class AppController(QObject):
         self._undo: list[tuple[tuple[int, int], int]] = []
         self._redo: list[tuple[tuple[int, int], int]] = []
         self.recent_runs: list[dict] = []
+        self._recent_experiments_signature: tuple[tuple[str, int, int], ...] | None = None
+        self._recent_experiments_lock = threading.Lock()
         self.experiments_dir = self.data_root / "experiments"
         self._trace_lock = threading.Lock()
         self._trace_cells: deque[tuple[int, int]] = deque(maxlen=2500)
@@ -293,22 +295,34 @@ class AppController(QObject):
     def recent_experiments(self) -> list[dict]:
         """Read saved configurations and run summaries from data/experiments."""
         self.experiments_dir.mkdir(parents=True, exist_ok=True)
-        records = []
-        # The directory can contain many large versioned records with embedded
-        # canonical grids. The home screen needs only the newest dozen entries;
-        # parsing the entire history here stalls Qt's GUI thread.
-        newest_files = sorted(self.experiments_dir.glob("*.json"),
-                              key=lambda item: item.stat().st_mtime, reverse=True)[:12]
-        for file in newest_files:
-            try:
-                record = json.loads(file.read_text(encoding="utf-8"))
-                if isinstance(record,dict) and record.get("kind") in ("experiment_config", "run_record"):
-                    record["_path"] = str(file)
-                    records.append(record)
-            except (OSError, json.JSONDecodeError):
-                continue
-        self.recent_runs = records
-        return records
+        # The directory can contain large run records with embedded grids.
+        # record_completed_run() loads the newest entries on its worker thread;
+        # reuse that parsed cache when the GUI refreshes after completion.
+        with self._recent_experiments_lock:
+            newest_files = sorted(
+                self.experiments_dir.glob("*.json"),
+                key=lambda item: item.stat().st_mtime_ns,
+                reverse=True,
+            )[:12]
+            signature = tuple(
+                (file.name, file.stat().st_mtime_ns, file.stat().st_size)
+                for file in newest_files
+            )
+            if signature == self._recent_experiments_signature:
+                return list(self.recent_runs)
+
+            records = []
+            for file in newest_files:
+                try:
+                    record = json.loads(file.read_text(encoding="utf-8"))
+                    if isinstance(record,dict) and record.get("kind") in ("experiment_config", "run_record"):
+                        record["_path"] = str(file)
+                        records.append(record)
+                except (OSError, json.JSONDecodeError):
+                    continue
+            self.recent_runs = records
+            self._recent_experiments_signature = signature
+            return list(records)
 
     @property
     def recent_maps_path(self) -> Path:
