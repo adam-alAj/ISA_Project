@@ -1,0 +1,1865 @@
+{
+  "dataset": "final",
+  "generated_utc": "2026-12-06T00:05:26.387821+00:00",
+  "protocol": "docs/experiment_protocol.md",
+  "seed": 17,
+  "map": "department_v1 (1.0-draft)",
+  "map_sha256": "c6194f282b1d472f4f055f3d0bafc848a73d21e8d1ec7663f9fa1a8fb54b0850",
+  "start": [
+    118,
+    54
+  ],
+  "cases": [
+    {
+      "case": "p2p_deepest",
+      "mode": "point_to_point",
+      "goal": [
+        119,
+        110
+      ],
+      "battery_capacity_units": 100.0,
+      "operational_lifetime_s": 1800.0,
+      "purpose": "Six planners from S to the deepest room (R7b) on one map.",
+      "measured_repetitions": 5
+    },
+    {
+      "case": "coverage_battery_limited",
+      "mode": "coverage",
+      "goal": null,
+      "battery_capacity_units": 10.0,
+      "operational_lifetime_s": 1800.0,
+      "purpose": "Partial coverage terminated by battery depletion.",
+      "measured_repetitions": 1
+    },
+    {
+      "case": "coverage_lifetime_limited",
+      "mode": "coverage",
+      "goal": null,
+      "battery_capacity_units": 1000.0,
+      "operational_lifetime_s": 120.0,
+      "purpose": "Partial coverage terminated by operational lifetime expiry.",
+      "measured_repetitions": 1
+    },
+    {
+      "case": "coverage_high_resource",
+      "mode": "coverage",
+      "goal": null,
+      "battery_capacity_units": 1000.0,
+      "operational_lifetime_s": 7200.0,
+      "purpose": "Resource-unconstrained coverage; reports the policy's reachable target ceiling.",
+      "measured_repetitions": 1
+    }
+  ],
+  "algorithms": [
+    "bfs",
+    "dfs",
+    "ucs",
+    "greedy",
+    "astar",
+    "iddfs"
+  ],
+  "machine": {
+    "python": "3.12.10",
+    "os": "Windows-11-10.0.26200-SP0",
+    "cpu": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python_version": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]"
+  },
+  "software_versions": {
+    "numpy": "2.5.4",
+    "matplotlib": "3.11.2",
+    "reportlab": "5.1.0",
+    "PySide6": "6.12.0",
+    "jsonschema": "4.26.0",
+    "pypdf": "7.0.1"
+  },
+  "rows": [
+    {
+      "case": "p2p_deepest",
+      "mode": "point_to_point",
+      "algorithm": "bfs",
+      "seed": 17,
+      "goal": [
+        119,
+        110
+      ],
+      "battery_capacity_units": 100.0,
+      "operational_lifetime_s": 1800.0,
+      "measured_records": [
+        "run_907bfa81de4d7ac2a87e9c025ee8c38eb8542fb2f44988ab370aaddd81d46131_20261205T235722865536_0000.json",
+        "run_907bfa81de4d7ac2a87e9c025ee8c38eb8542fb2f44988ab370aaddd81d46131_20261205T235723434226_0000.json",
+        "run_907bfa81de4d7ac2a87e9c025ee8c38eb8542fb2f44988ab370aaddd81d46131_20261205T235723757662_0000.json",
+        "run_907bfa81de4d7ac2a87e9c025ee8c38eb8542fb2f44988ab370aaddd81d46131_20261205T235724038293_0000.json",
+        "run_907bfa81de4d7ac2a87e9c025ee8c38eb8542fb2f44988ab370aaddd81d46131_20261205T235724316046_0000.json"
+      ],
+      "found": true,
+      "path_length_steps": 93,
+      "path_cost": 93.0,
+      "expanded": 5171,
+      "generated": 20309,
+      "repeated_expansions": 0,
+      "peak_frontier": 87,
+      "search_time_s": 0.11099660000763834,
+      "planner_median_s": 0.09300910000456497,
+      "planner_iqr_s": 0.021125500003108755,
+      "simulated_travel_time_s": 37.19999999999993,
+      "stop_reason": "mission_complete",
+      "achievable_coverage_percent": null,
+      "raw_coverage_percent": null,
+      "coverage_denominator_cells": null,
+      "coverage_numerator_cells": null,
+      "unreachable_cell_count": null,
+      "structurally_uncoverable_cell_count": null,
+      "battery_consumed_units": 10.349999999999952,
+      "lifetime_consumed_s": 37.20000000000846,
+      "steps": 93,
+      "timing_protocol": {
+        "seed": 17,
+        "warmup_seconds_discarded": 0.08817050000652671,
+        "repetitions": 5,
+        "samples_s": [
+          0.11099660000763834,
+          0.11650219999137335,
+          0.09300910000456497,
+          0.08987110000452958,
+          0.08772609999869019
+        ],
+        "median_s": 0.09300910000456497,
+        "q1_s": 0.08987110000452958,
+        "q3_s": 0.11099660000763834,
+        "iqr_s": 0.021125500003108755,
+        "machine": {
+          "python": "3.12.10",
+          "os": "Windows-11-10.0.26200-SP0",
+          "cpu": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel"
+        }
+      }
+    },
+    {
+      "case": "p2p_deepest",
+      "mode": "point_to_point",
+      "algorithm": "dfs",
+      "seed": 17,
+      "goal": [
+        119,
+        110
+      ],
+      "battery_capacity_units": 100.0,
+      "operational_lifetime_s": 1800.0,
+      "measured_records": [
+        "run_9ee87e8ee9f4a51a0255478c00842772bd141823c9ffdca9840df5580231c040_20261205T235725371160_0000.json",
+        "run_9ee87e8ee9f4a51a0255478c00842772bd141823c9ffdca9840df5580231c040_20261205T235725878950_0000.json",
+        "run_9ee87e8ee9f4a51a0255478c00842772bd141823c9ffdca9840df5580231c040_20261205T235726426058_0000.json",
+        "run_9ee87e8ee9f4a51a0255478c00842772bd141823c9ffdca9840df5580231c040_20261205T235726956799_0000.json",
+        "run_9ee87e8ee9f4a51a0255478c00842772bd141823c9ffdca9840df5580231c040_20261205T235727485134_0000.json"
+      ],
+      "found": true,
+      "path_length_steps": 1179,
+      "path_cost": 1179.0,
+      "expanded": 1409,
+      "generated": 5194,
+      "repeated_expansions": 0,
+      "peak_frontier": 1170,
+      "search_time_s": 0.02446590000181459,
+      "planner_median_s": 0.02446590000181459,
+      "planner_iqr_s": 0.0013629000168293715,
+      "simulated_travel_time_s": 415.1999999999935,
+      "stop_reason": "battery_depleted",
+      "achievable_coverage_percent": null,
+      "raw_coverage_percent": null,
+      "coverage_denominator_cells": null,
+      "coverage_numerator_cells": null,
+      "unreachable_cell_count": null,
+      "structurally_uncoverable_cell_count": null,
+      "battery_consumed_units": 99.98000000000067,
+      "lifetime_consumed_s": 415.2000000000944,
+      "steps": 1038,
+      "timing_protocol": {
+        "seed": 17,
+        "warmup_seconds_discarded": 0.03348610000102781,
+        "repetitions": 5,
+        "samples_s": [
+          0.02446590000181459,
+          0.03801499999826774,
+          0.02359910000814125,
+          0.02574020001338795,
+          0.024377299996558577
+        ],
+        "median_s": 0.02446590000181459,
+        "q1_s": 0.024377299996558577,
+        "q3_s": 0.02574020001338795,
+        "iqr_s": 0.0013629000168293715,
+        "machine": {
+          "python": "3.12.10",
+          "os": "Windows-11-10.0.26200-SP0",
+          "cpu": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel"
+        }
+      }
+    },
+    {
+      "case": "p2p_deepest",
+      "mode": "point_to_point",
+      "algorithm": "ucs",
+      "seed": 17,
+      "goal": [
+        119,
+        110
+      ],
+      "battery_capacity_units": 100.0,
+      "operational_lifetime_s": 1800.0,
+      "measured_records": [
+        "run_33cc775c3f17ef25d625e209921d143d652f883fa04d9b5fb9bc4fb84c16d555_20261205T235729223691_0000.json",
+        "run_33cc775c3f17ef25d625e209921d143d652f883fa04d9b5fb9bc4fb84c16d555_20261205T235729524076_0000.json",
+        "run_33cc775c3f17ef25d625e209921d143d652f883fa04d9b5fb9bc4fb84c16d555_20261205T235729892980_0000.json",
+        "run_33cc775c3f17ef25d625e209921d143d652f883fa04d9b5fb9bc4fb84c16d555_20261205T235730200299_0000.json",
+        "run_33cc775c3f17ef25d625e209921d143d652f883fa04d9b5fb9bc4fb84c16d555_20261205T235730531337_0000.json"
+      ],
+      "found": true,
+      "path_length_steps": 93,
+      "path_cost": 93.0,
+      "expanded": 5171,
+      "generated": 20309,
+      "repeated_expansions": 0,
+      "peak_frontier": 87,
+      "search_time_s": 0.09456399999908172,
+      "planner_median_s": 0.09456399999908172,
+      "planner_iqr_s": 0.004307099996367469,
+      "simulated_travel_time_s": 37.19999999999993,
+      "stop_reason": "mission_complete",
+      "achievable_coverage_percent": null,
+      "raw_coverage_percent": null,
+      "coverage_denominator_cells": null,
+      "coverage_numerator_cells": null,
+      "unreachable_cell_count": null,
+      "structurally_uncoverable_cell_count": null,
+      "battery_consumed_units": 10.349999999999952,
+      "lifetime_consumed_s": 37.20000000000846,
+      "steps": 93,
+      "timing_protocol": {
+        "seed": 17,
+        "warmup_seconds_discarded": 0.09858819999499246,
+        "repetitions": 5,
+        "samples_s": [
+          0.09456399999908172,
+          0.09301019998383708,
+          0.1334086999995634,
+          0.09359820000827312,
+          0.0979053000046406
+        ],
+        "median_s": 0.09456399999908172,
+        "q1_s": 0.09359820000827312,
+        "q3_s": 0.0979053000046406,
+        "iqr_s": 0.004307099996367469,
+        "machine": {
+          "python": "3.12.10",
+          "os": "Windows-11-10.0.26200-SP0",
+          "cpu": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel"
+        }
+      }
+    },
+    {
+      "case": "p2p_deepest",
+      "mode": "point_to_point",
+      "algorithm": "greedy",
+      "seed": 17,
+      "goal": [
+        119,
+        110
+      ],
+      "battery_capacity_units": 100.0,
+      "operational_lifetime_s": 1800.0,
+      "measured_records": [
+        "run_04ff63ad4dc9997c0ec0114eb9454bbd7007911b02fe2af8204c224a4ce6e3dc_20261205T235731326286_0000.json",
+        "run_04ff63ad4dc9997c0ec0114eb9454bbd7007911b02fe2af8204c224a4ce6e3dc_20261205T235731583145_0000.json",
+        "run_04ff63ad4dc9997c0ec0114eb9454bbd7007911b02fe2af8204c224a4ce6e3dc_20261205T235731786846_0000.json",
+        "run_04ff63ad4dc9997c0ec0114eb9454bbd7007911b02fe2af8204c224a4ce6e3dc_20261205T235731977802_0000.json",
+        "run_04ff63ad4dc9997c0ec0114eb9454bbd7007911b02fe2af8204c224a4ce6e3dc_20261205T235732200248_0000.json"
+      ],
+      "found": true,
+      "path_length_steps": 93,
+      "path_cost": 93.0,
+      "expanded": 219,
+      "generated": 836,
+      "repeated_expansions": 0,
+      "peak_frontier": 132,
+      "search_time_s": 0.0074136999901384115,
+      "planner_median_s": 0.004126999992877245,
+      "planner_iqr_s": 0.0034605999826453626,
+      "simulated_travel_time_s": 37.19999999999993,
+      "stop_reason": "mission_complete",
+      "achievable_coverage_percent": null,
+      "raw_coverage_percent": null,
+      "coverage_denominator_cells": null,
+      "coverage_numerator_cells": null,
+      "unreachable_cell_count": null,
+      "structurally_uncoverable_cell_count": null,
+      "battery_consumed_units": 10.349999999999952,
+      "lifetime_consumed_s": 37.20000000000846,
+      "steps": 93,
+      "timing_protocol": {
+        "seed": 17,
+        "warmup_seconds_discarded": 0.0046181000070646405,
+        "repetitions": 5,
+        "samples_s": [
+          0.0074136999901384115,
+          0.00875200002337806,
+          0.003953100007493049,
+          0.004126999992877245,
+          0.0037509000103455037
+        ],
+        "median_s": 0.004126999992877245,
+        "q1_s": 0.003953100007493049,
+        "q3_s": 0.0074136999901384115,
+        "iqr_s": 0.0034605999826453626,
+        "machine": {
+          "python": "3.12.10",
+          "os": "Windows-11-10.0.26200-SP0",
+          "cpu": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel"
+        }
+      }
+    },
+    {
+      "case": "p2p_deepest",
+      "mode": "point_to_point",
+      "algorithm": "astar",
+      "seed": 17,
+      "goal": [
+        119,
+        110
+      ],
+      "battery_capacity_units": 100.0,
+      "operational_lifetime_s": 1800.0,
+      "measured_records": [
+        "run_1027d8e734595995121dfc1a7e38838982153b474ba036f6b74a7a3d9601bf4f_20261205T235732882102_0000.json",
+        "run_1027d8e734595995121dfc1a7e38838982153b474ba036f6b74a7a3d9601bf4f_20261205T235733095913_0000.json",
+        "run_1027d8e734595995121dfc1a7e38838982153b474ba036f6b74a7a3d9601bf4f_20261205T235733296013_0000.json",
+        "run_1027d8e734595995121dfc1a7e38838982153b474ba036f6b74a7a3d9601bf4f_20261205T235733532229_0000.json",
+        "run_1027d8e734595995121dfc1a7e38838982153b474ba036f6b74a7a3d9601bf4f_20261205T235733773757_0000.json"
+      ],
+      "found": true,
+      "path_length_steps": 93,
+      "path_cost": 93.0,
+      "expanded": 633,
+      "generated": 2473,
+      "repeated_expansions": 0,
+      "peak_frontier": 148,
+      "search_time_s": 0.01115790000767447,
+      "planner_median_s": 0.012926400027936324,
+      "planner_iqr_s": 0.004744199977722019,
+      "simulated_travel_time_s": 37.19999999999993,
+      "stop_reason": "mission_complete",
+      "achievable_coverage_percent": null,
+      "raw_coverage_percent": null,
+      "coverage_denominator_cells": null,
+      "coverage_numerator_cells": null,
+      "unreachable_cell_count": null,
+      "structurally_uncoverable_cell_count": null,
+      "battery_consumed_units": 10.349999999999952,
+      "lifetime_consumed_s": 37.20000000000846,
+      "steps": 93,
+      "timing_protocol": {
+        "seed": 17,
+        "warmup_seconds_discarded": 0.012300600006710738,
+        "repetitions": 5,
+        "samples_s": [
+          0.01115790000767447,
+          0.01607990000047721,
+          0.012926400027936324,
+          0.01133570002275519,
+          0.016144499997608364
+        ],
+        "median_s": 0.012926400027936324,
+        "q1_s": 0.01133570002275519,
+        "q3_s": 0.01607990000047721,
+        "iqr_s": 0.004744199977722019,
+        "machine": {
+          "python": "3.12.10",
+          "os": "Windows-11-10.0.26200-SP0",
+          "cpu": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel"
+        }
+      }
+    },
+    {
+      "case": "p2p_deepest",
+      "mode": "point_to_point",
+      "algorithm": "iddfs",
+      "seed": 17,
+      "goal": [
+        119,
+        110
+      ],
+      "battery_capacity_units": 100.0,
+      "operational_lifetime_s": 1800.0,
+      "measured_records": [
+        "run_eb11a7eded9bef5fd6c677b7e8e0c49c347c3d8d6840e812aa33d20601035869_20261205T235735302566_0000.json",
+        "run_eb11a7eded9bef5fd6c677b7e8e0c49c347c3d8d6840e812aa33d20601035869_20261205T235735951229_0000.json",
+        "run_eb11a7eded9bef5fd6c677b7e8e0c49c347c3d8d6840e812aa33d20601035869_20261205T235736640395_0000.json",
+        "run_eb11a7eded9bef5fd6c677b7e8e0c49c347c3d8d6840e812aa33d20601035869_20261205T235737314438_0000.json",
+        "run_eb11a7eded9bef5fd6c677b7e8e0c49c347c3d8d6840e812aa33d20601035869_20261205T235737973836_0000.json"
+      ],
+      "found": false,
+      "path_length_steps": null,
+      "path_cost": null,
+      "expanded": 20000,
+      "generated": 90612,
+      "repeated_expansions": 19353,
+      "peak_frontier": 50,
+      "search_time_s": 0.4446069000114221,
+      "planner_median_s": 0.4457256000023335,
+      "planner_iqr_s": 0.0036328999849501997,
+      "simulated_travel_time_s": 0.0,
+      "stop_reason": "node_budget_exceeded",
+      "achievable_coverage_percent": null,
+      "raw_coverage_percent": null,
+      "coverage_denominator_cells": null,
+      "coverage_numerator_cells": null,
+      "unreachable_cell_count": null,
+      "structurally_uncoverable_cell_count": null,
+      "battery_consumed_units": 0.0,
+      "lifetime_consumed_s": 0.0,
+      "steps": 0,
+      "timing_protocol": {
+        "seed": 17,
+        "warmup_seconds_discarded": 0.43611059998511337,
+        "repetitions": 5,
+        "samples_s": [
+          0.4446069000114221,
+          0.4457256000023335,
+          0.4482397999963723,
+          0.4706896999850869,
+          0.43842059999587946
+        ],
+        "median_s": 0.4457256000023335,
+        "q1_s": 0.4446069000114221,
+        "q3_s": 0.4482397999963723,
+        "iqr_s": 0.0036328999849501997,
+        "machine": {
+          "python": "3.12.10",
+          "os": "Windows-11-10.0.26200-SP0",
+          "cpu": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel"
+        }
+      }
+    },
+    {
+      "case": "coverage_battery_limited",
+      "mode": "coverage",
+      "algorithm": "bfs",
+      "seed": 17,
+      "goal": null,
+      "battery_capacity_units": 10.0,
+      "operational_lifetime_s": 1800.0,
+      "measured_records": [
+        "run_832b6c76e649f4bbe8243d012978b9d3888a5c2b9bd05fbd8ce75efbd5f0a091_20261205T235739349423_0000.json"
+      ],
+      "found": true,
+      "path_length_steps": 89,
+      "path_cost": 90.0,
+      "expanded": 225,
+      "generated": 900,
+      "repeated_expansions": 0,
+      "peak_frontier": 8,
+      "search_time_s": 0.006175200018333271,
+      "planner_median_s": 0.006469499960076064,
+      "planner_iqr_s": 0.0,
+      "simulated_travel_time_s": 35.59999999999994,
+      "stop_reason": "battery_depleted",
+      "achievable_coverage_percent": 2.947143619861185,
+      "raw_coverage_percent": 2.7117311849086265,
+      "coverage_denominator_cells": 10178,
+      "coverage_numerator_cells": 276,
+      "unreachable_cell_count": 0,
+      "structurally_uncoverable_cell_count": 813,
+      "battery_consumed_units": 9.97,
+      "lifetime_consumed_s": 35.600000000008095,
+      "steps": 89,
+      "timing_protocol": {
+        "seed": 17,
+        "warmup_seconds_discarded": null,
+        "repetitions": 1,
+        "samples_s": [
+          0.006469499960076064
+        ],
+        "median_s": 0.006469499960076064,
+        "q1_s": 0.006469499960076064,
+        "q3_s": 0.006469499960076064,
+        "iqr_s": 0.0,
+        "machine": {
+          "python": "3.12.10",
+          "os": "Windows-11-10.0.26200-SP0",
+          "cpu": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel"
+        },
+        "note": "single deterministic coverage mission; planner total over all target calls"
+      }
+    },
+    {
+      "case": "coverage_battery_limited",
+      "mode": "coverage",
+      "algorithm": "dfs",
+      "seed": 17,
+      "goal": null,
+      "battery_capacity_units": 10.0,
+      "operational_lifetime_s": 1800.0,
+      "measured_records": [
+        "run_9d196cf98db33c8311d7f6ef683fea8308f7233d613a6eb69262a1d0818c8c18_20261205T235740223124_0000.json"
+      ],
+      "found": true,
+      "path_length_steps": 89,
+      "path_cost": 90.0,
+      "expanded": 90,
+      "generated": 360,
+      "repeated_expansions": 0,
+      "peak_frontier": 6,
+      "search_time_s": 0.0028952000429853797,
+      "planner_median_s": 0.003177500155288726,
+      "planner_iqr_s": 0.0,
+      "simulated_travel_time_s": 35.59999999999994,
+      "stop_reason": "battery_depleted",
+      "achievable_coverage_percent": 2.947143619861185,
+      "raw_coverage_percent": 2.7117311849086265,
+      "coverage_denominator_cells": 10178,
+      "coverage_numerator_cells": 276,
+      "unreachable_cell_count": 0,
+      "structurally_uncoverable_cell_count": 813,
+      "battery_consumed_units": 9.97,
+      "lifetime_consumed_s": 35.600000000008095,
+      "steps": 89,
+      "timing_protocol": {
+        "seed": 17,
+        "warmup_seconds_discarded": null,
+        "repetitions": 1,
+        "samples_s": [
+          0.003177500155288726
+        ],
+        "median_s": 0.003177500155288726,
+        "q1_s": 0.003177500155288726,
+        "q3_s": 0.003177500155288726,
+        "iqr_s": 0.0,
+        "machine": {
+          "python": "3.12.10",
+          "os": "Windows-11-10.0.26200-SP0",
+          "cpu": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel"
+        },
+        "note": "single deterministic coverage mission; planner total over all target calls"
+      }
+    },
+    {
+      "case": "coverage_battery_limited",
+      "mode": "coverage",
+      "algorithm": "ucs",
+      "seed": 17,
+      "goal": null,
+      "battery_capacity_units": 10.0,
+      "operational_lifetime_s": 1800.0,
+      "measured_records": [
+        "run_88dee560ce0e130752815bc1d8d94aefcfbdac7d4737de505dc7810248a20042_20261205T235741148934_0000.json"
+      ],
+      "found": true,
+      "path_length_steps": 89,
+      "path_cost": 90.0,
+      "expanded": 225,
+      "generated": 900,
+      "repeated_expansions": 0,
+      "peak_frontier": 8,
+      "search_time_s": 0.005753599834861234,
+      "planner_median_s": 0.006042200024239719,
+      "planner_iqr_s": 0.0,
+      "simulated_travel_time_s": 35.59999999999994,
+      "stop_reason": "battery_depleted",
+      "achievable_coverage_percent": 2.947143619861185,
+      "raw_coverage_percent": 2.7117311849086265,
+      "coverage_denominator_cells": 10178,
+      "coverage_numerator_cells": 276,
+      "unreachable_cell_count": 0,
+      "structurally_uncoverable_cell_count": 813,
+      "battery_consumed_units": 9.97,
+      "lifetime_consumed_s": 35.600000000008095,
+      "steps": 89,
+      "timing_protocol": {
+        "seed": 17,
+        "warmup_seconds_discarded": null,
+        "repetitions": 1,
+        "samples_s": [
+          0.006042200024239719
+        ],
+        "median_s": 0.006042200024239719,
+        "q1_s": 0.006042200024239719,
+        "q3_s": 0.006042200024239719,
+        "iqr_s": 0.0,
+        "machine": {
+          "python": "3.12.10",
+          "os": "Windows-11-10.0.26200-SP0",
+          "cpu": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel"
+        },
+        "note": "single deterministic coverage mission; planner total over all target calls"
+      }
+    },
+    {
+      "case": "coverage_battery_limited",
+      "mode": "coverage",
+      "algorithm": "greedy",
+      "seed": 17,
+      "goal": null,
+      "battery_capacity_units": 10.0,
+      "operational_lifetime_s": 1800.0,
+      "measured_records": [
+        "run_9ca533d2b44576434de31d7726e34a16873f8c38309265004e42aecd03a5dea9_20261205T235742010320_0000.json"
+      ],
+      "found": true,
+      "path_length_steps": 89,
+      "path_cost": 90.0,
+      "expanded": 90,
+      "generated": 360,
+      "repeated_expansions": 0,
+      "peak_frontier": 6,
+      "search_time_s": 0.003361399983987212,
+      "planner_median_s": 0.0036563000176101923,
+      "planner_iqr_s": 0.0,
+      "simulated_travel_time_s": 35.59999999999994,
+      "stop_reason": "battery_depleted",
+      "achievable_coverage_percent": 2.947143619861185,
+      "raw_coverage_percent": 2.7117311849086265,
+      "coverage_denominator_cells": 10178,
+      "coverage_numerator_cells": 276,
+      "unreachable_cell_count": 0,
+      "structurally_uncoverable_cell_count": 813,
+      "battery_consumed_units": 9.97,
+      "lifetime_consumed_s": 35.600000000008095,
+      "steps": 89,
+      "timing_protocol": {
+        "seed": 17,
+        "warmup_seconds_discarded": null,
+        "repetitions": 1,
+        "samples_s": [
+          0.0036563000176101923
+        ],
+        "median_s": 0.0036563000176101923,
+        "q1_s": 0.0036563000176101923,
+        "q3_s": 0.0036563000176101923,
+        "iqr_s": 0.0,
+        "machine": {
+          "python": "3.12.10",
+          "os": "Windows-11-10.0.26200-SP0",
+          "cpu": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel"
+        },
+        "note": "single deterministic coverage mission; planner total over all target calls"
+      }
+    },
+    {
+      "case": "coverage_battery_limited",
+      "mode": "coverage",
+      "algorithm": "astar",
+      "seed": 17,
+      "goal": null,
+      "battery_capacity_units": 10.0,
+      "operational_lifetime_s": 1800.0,
+      "measured_records": [
+        "run_63badc3e2f6a36e280fd00aaebf4395d1b00c195f0fb2b9f4cfb8581aaf2facc_20261205T235742964633_0000.json"
+      ],
+      "found": true,
+      "path_length_steps": 89,
+      "path_cost": 90.0,
+      "expanded": 90,
+      "generated": 360,
+      "repeated_expansions": 0,
+      "peak_frontier": 6,
+      "search_time_s": 0.0037460999737959355,
+      "planner_median_s": 0.004030999960377812,
+      "planner_iqr_s": 0.0,
+      "simulated_travel_time_s": 35.59999999999994,
+      "stop_reason": "battery_depleted",
+      "achievable_coverage_percent": 2.947143619861185,
+      "raw_coverage_percent": 2.7117311849086265,
+      "coverage_denominator_cells": 10178,
+      "coverage_numerator_cells": 276,
+      "unreachable_cell_count": 0,
+      "structurally_uncoverable_cell_count": 813,
+      "battery_consumed_units": 9.97,
+      "lifetime_consumed_s": 35.600000000008095,
+      "steps": 89,
+      "timing_protocol": {
+        "seed": 17,
+        "warmup_seconds_discarded": null,
+        "repetitions": 1,
+        "samples_s": [
+          0.004030999960377812
+        ],
+        "median_s": 0.004030999960377812,
+        "q1_s": 0.004030999960377812,
+        "q3_s": 0.004030999960377812,
+        "iqr_s": 0.0,
+        "machine": {
+          "python": "3.12.10",
+          "os": "Windows-11-10.0.26200-SP0",
+          "cpu": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel"
+        },
+        "note": "single deterministic coverage mission; planner total over all target calls"
+      }
+    },
+    {
+      "case": "coverage_battery_limited",
+      "mode": "coverage",
+      "algorithm": "iddfs",
+      "seed": 17,
+      "goal": null,
+      "battery_capacity_units": 10.0,
+      "operational_lifetime_s": 1800.0,
+      "measured_records": [
+        "run_3e4f1b11063946137d331396ad0bc99cf12d4a851b9fe879c3060b127da36cff_20261205T235743891181_0000.json"
+      ],
+      "found": true,
+      "path_length_steps": 89,
+      "path_cost": 90.0,
+      "expanded": 135,
+      "generated": 1440,
+      "repeated_expansions": 45,
+      "peak_frontier": 6,
+      "search_time_s": 0.007292799884453416,
+      "planner_median_s": 0.007549199799541384,
+      "planner_iqr_s": 0.0,
+      "simulated_travel_time_s": 35.59999999999994,
+      "stop_reason": "battery_depleted",
+      "achievable_coverage_percent": 2.947143619861185,
+      "raw_coverage_percent": 2.7117311849086265,
+      "coverage_denominator_cells": 10178,
+      "coverage_numerator_cells": 276,
+      "unreachable_cell_count": 0,
+      "structurally_uncoverable_cell_count": 813,
+      "battery_consumed_units": 9.97,
+      "lifetime_consumed_s": 35.600000000008095,
+      "steps": 89,
+      "timing_protocol": {
+        "seed": 17,
+        "warmup_seconds_discarded": null,
+        "repetitions": 1,
+        "samples_s": [
+          0.007549199799541384
+        ],
+        "median_s": 0.007549199799541384,
+        "q1_s": 0.007549199799541384,
+        "q3_s": 0.007549199799541384,
+        "iqr_s": 0.0,
+        "machine": {
+          "python": "3.12.10",
+          "os": "Windows-11-10.0.26200-SP0",
+          "cpu": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel"
+        },
+        "note": "single deterministic coverage mission; planner total over all target calls"
+      }
+    },
+    {
+      "case": "coverage_lifetime_limited",
+      "mode": "coverage",
+      "algorithm": "bfs",
+      "seed": 17,
+      "goal": null,
+      "battery_capacity_units": 1000.0,
+      "operational_lifetime_s": 120.0,
+      "measured_records": [
+        "run_8a072b8f883079619eccdf38a177da9a215e0d813b4886fa7e4a78be2c48f49b_20261205T235745067993_0000.json"
+      ],
+      "found": true,
+      "path_length_steps": 300,
+      "path_cost": 300.0,
+      "expanded": 1140,
+      "generated": 4391,
+      "repeated_expansions": 0,
+      "peak_frontier": 14,
+      "search_time_s": 0.024426400137599558,
+      "planner_median_s": 0.025477800256339833,
+      "planner_iqr_s": 0.0,
+      "simulated_travel_time_s": 120.00000000000063,
+      "stop_reason": "lifetime_expired",
+      "achievable_coverage_percent": 8.457020822210358,
+      "raw_coverage_percent": 7.781489487129102,
+      "coverage_denominator_cells": 10178,
+      "coverage_numerator_cells": 792,
+      "unreachable_cell_count": 20,
+      "structurally_uncoverable_cell_count": 813,
+      "battery_consumed_units": 30.840000000005602,
+      "lifetime_consumed_s": 120.0,
+      "steps": 300,
+      "timing_protocol": {
+        "seed": 17,
+        "warmup_seconds_discarded": null,
+        "repetitions": 1,
+        "samples_s": [
+          0.025477800256339833
+        ],
+        "median_s": 0.025477800256339833,
+        "q1_s": 0.025477800256339833,
+        "q3_s": 0.025477800256339833,
+        "iqr_s": 0.0,
+        "machine": {
+          "python": "3.12.10",
+          "os": "Windows-11-10.0.26200-SP0",
+          "cpu": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel"
+        },
+        "note": "single deterministic coverage mission; planner total over all target calls"
+      }
+    },
+    {
+      "case": "coverage_lifetime_limited",
+      "mode": "coverage",
+      "algorithm": "dfs",
+      "seed": 17,
+      "goal": null,
+      "battery_capacity_units": 1000.0,
+      "operational_lifetime_s": 120.0,
+      "measured_records": [
+        "run_d196b19f802f08cca3b0e8a31e443edd6e043d583ae572581cd7abe4be040537_20261205T235746183505_0000.json"
+      ],
+      "found": true,
+      "path_length_steps": 300,
+      "path_cost": 2198.0,
+      "expanded": 2620,
+      "generated": 9950,
+      "repeated_expansions": 0,
+      "peak_frontier": 1921,
+      "search_time_s": 0.05147090007085353,
+      "planner_median_s": 0.05196410007192753,
+      "planner_iqr_s": 0.0,
+      "simulated_travel_time_s": 120.00000000000063,
+      "stop_reason": "lifetime_expired",
+      "achievable_coverage_percent": 8.990923651895356,
+      "raw_coverage_percent": 8.272745136569071,
+      "coverage_denominator_cells": 10178,
+      "coverage_numerator_cells": 842,
+      "unreachable_cell_count": 0,
+      "structurally_uncoverable_cell_count": 813,
+      "battery_consumed_units": 31.840000000005034,
+      "lifetime_consumed_s": 120.0,
+      "steps": 300,
+      "timing_protocol": {
+        "seed": 17,
+        "warmup_seconds_discarded": null,
+        "repetitions": 1,
+        "samples_s": [
+          0.05196410007192753
+        ],
+        "median_s": 0.05196410007192753,
+        "q1_s": 0.05196410007192753,
+        "q3_s": 0.05196410007192753,
+        "iqr_s": 0.0,
+        "machine": {
+          "python": "3.12.10",
+          "os": "Windows-11-10.0.26200-SP0",
+          "cpu": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel"
+        },
+        "note": "single deterministic coverage mission; planner total over all target calls"
+      }
+    },
+    {
+      "case": "coverage_lifetime_limited",
+      "mode": "coverage",
+      "algorithm": "ucs",
+      "seed": 17,
+      "goal": null,
+      "battery_capacity_units": 1000.0,
+      "operational_lifetime_s": 120.0,
+      "measured_records": [
+        "run_64e0c56f86d2e5c0fe3260af4ce7043ea529cf0b088e4a708760342e91c14b73_20261205T235747470718_0000.json"
+      ],
+      "found": true,
+      "path_length_steps": 300,
+      "path_cost": 300.0,
+      "expanded": 1140,
+      "generated": 4391,
+      "repeated_expansions": 0,
+      "peak_frontier": 14,
+      "search_time_s": 0.02869079983793199,
+      "planner_median_s": 0.029798900126479566,
+      "planner_iqr_s": 0.0,
+      "simulated_travel_time_s": 120.00000000000063,
+      "stop_reason": "lifetime_expired",
+      "achievable_coverage_percent": 8.457020822210358,
+      "raw_coverage_percent": 7.781489487129102,
+      "coverage_denominator_cells": 10178,
+      "coverage_numerator_cells": 792,
+      "unreachable_cell_count": 20,
+      "structurally_uncoverable_cell_count": 813,
+      "battery_consumed_units": 30.840000000005602,
+      "lifetime_consumed_s": 120.0,
+      "steps": 300,
+      "timing_protocol": {
+        "seed": 17,
+        "warmup_seconds_discarded": null,
+        "repetitions": 1,
+        "samples_s": [
+          0.029798900126479566
+        ],
+        "median_s": 0.029798900126479566,
+        "q1_s": 0.029798900126479566,
+        "q3_s": 0.029798900126479566,
+        "iqr_s": 0.0,
+        "machine": {
+          "python": "3.12.10",
+          "os": "Windows-11-10.0.26200-SP0",
+          "cpu": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel"
+        },
+        "note": "single deterministic coverage mission; planner total over all target calls"
+      }
+    },
+    {
+      "case": "coverage_lifetime_limited",
+      "mode": "coverage",
+      "algorithm": "greedy",
+      "seed": 17,
+      "goal": null,
+      "battery_capacity_units": 1000.0,
+      "operational_lifetime_s": 120.0,
+      "measured_records": [
+        "run_8ca99d06398bb48290039135dc8e334854c6ccc1ee6d1f1a82b69e117ca2a39c_20261205T235748712998_0000.json"
+      ],
+      "found": true,
+      "path_length_steps": 300,
+      "path_cost": 300.0,
+      "expanded": 301,
+      "generated": 1153,
+      "repeated_expansions": 0,
+      "peak_frontier": 8,
+      "search_time_s": 0.011369099927833304,
+      "planner_median_s": 0.012424200045643374,
+      "planner_iqr_s": 0.0,
+      "simulated_travel_time_s": 120.00000000000063,
+      "stop_reason": "lifetime_expired",
+      "achievable_coverage_percent": 8.457020822210358,
+      "raw_coverage_percent": 7.781489487129102,
+      "coverage_denominator_cells": 10178,
+      "coverage_numerator_cells": 792,
+      "unreachable_cell_count": 20,
+      "structurally_uncoverable_cell_count": 813,
+      "battery_consumed_units": 30.840000000005602,
+      "lifetime_consumed_s": 120.0,
+      "steps": 300,
+      "timing_protocol": {
+        "seed": 17,
+        "warmup_seconds_discarded": null,
+        "repetitions": 1,
+        "samples_s": [
+          0.012424200045643374
+        ],
+        "median_s": 0.012424200045643374,
+        "q1_s": 0.012424200045643374,
+        "q3_s": 0.012424200045643374,
+        "iqr_s": 0.0,
+        "machine": {
+          "python": "3.12.10",
+          "os": "Windows-11-10.0.26200-SP0",
+          "cpu": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel"
+        },
+        "note": "single deterministic coverage mission; planner total over all target calls"
+      }
+    },
+    {
+      "case": "coverage_lifetime_limited",
+      "mode": "coverage",
+      "algorithm": "astar",
+      "seed": 17,
+      "goal": null,
+      "battery_capacity_units": 1000.0,
+      "operational_lifetime_s": 120.0,
+      "measured_records": [
+        "run_83417e3915354fb5ec0d23aa7bf2e76052b58ead7e50a774908a2a5b3c2758ac_20261205T235749968727_0000.json"
+      ],
+      "found": true,
+      "path_length_steps": 300,
+      "path_cost": 300.0,
+      "expanded": 301,
+      "generated": 1153,
+      "repeated_expansions": 0,
+      "peak_frontier": 8,
+      "search_time_s": 0.010959999985061586,
+      "planner_median_s": 0.011887700005900115,
+      "planner_iqr_s": 0.0,
+      "simulated_travel_time_s": 120.00000000000063,
+      "stop_reason": "lifetime_expired",
+      "achievable_coverage_percent": 8.457020822210358,
+      "raw_coverage_percent": 7.781489487129102,
+      "coverage_denominator_cells": 10178,
+      "coverage_numerator_cells": 792,
+      "unreachable_cell_count": 20,
+      "structurally_uncoverable_cell_count": 813,
+      "battery_consumed_units": 30.840000000005602,
+      "lifetime_consumed_s": 120.0,
+      "steps": 300,
+      "timing_protocol": {
+        "seed": 17,
+        "warmup_seconds_discarded": null,
+        "repetitions": 1,
+        "samples_s": [
+          0.011887700005900115
+        ],
+        "median_s": 0.011887700005900115,
+        "q1_s": 0.011887700005900115,
+        "q3_s": 0.011887700005900115,
+        "iqr_s": 0.0,
+        "machine": {
+          "python": "3.12.10",
+          "os": "Windows-11-10.0.26200-SP0",
+          "cpu": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel"
+        },
+        "note": "single deterministic coverage mission; planner total over all target calls"
+      }
+    },
+    {
+      "case": "coverage_lifetime_limited",
+      "mode": "coverage",
+      "algorithm": "iddfs",
+      "seed": 17,
+      "goal": null,
+      "battery_capacity_units": 1000.0,
+      "operational_lifetime_s": 120.0,
+      "measured_records": [
+        "run_8e31c2399147554839d4b363df568b678c8f86d63a2ac823fe91dd9d618bc67f_20261205T235751260749_0000.json"
+      ],
+      "found": true,
+      "path_length_steps": 300,
+      "path_cost": 300.0,
+      "expanded": 647,
+      "generated": 6859,
+      "repeated_expansions": 160,
+      "peak_frontier": 6,
+      "search_time_s": 0.03541950022918172,
+      "planner_median_s": 0.03649609992862679,
+      "planner_iqr_s": 0.0,
+      "simulated_travel_time_s": 120.00000000000063,
+      "stop_reason": "lifetime_expired",
+      "achievable_coverage_percent": 8.457020822210358,
+      "raw_coverage_percent": 7.781489487129102,
+      "coverage_denominator_cells": 10178,
+      "coverage_numerator_cells": 792,
+      "unreachable_cell_count": 20,
+      "structurally_uncoverable_cell_count": 813,
+      "battery_consumed_units": 30.840000000005602,
+      "lifetime_consumed_s": 120.0,
+      "steps": 300,
+      "timing_protocol": {
+        "seed": 17,
+        "warmup_seconds_discarded": null,
+        "repetitions": 1,
+        "samples_s": [
+          0.03649609992862679
+        ],
+        "median_s": 0.03649609992862679,
+        "q1_s": 0.03649609992862679,
+        "q3_s": 0.03649609992862679,
+        "iqr_s": 0.0,
+        "machine": {
+          "python": "3.12.10",
+          "os": "Windows-11-10.0.26200-SP0",
+          "cpu": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel"
+        },
+        "note": "single deterministic coverage mission; planner total over all target calls"
+      }
+    },
+    {
+      "case": "coverage_high_resource",
+      "mode": "coverage",
+      "algorithm": "bfs",
+      "seed": 17,
+      "goal": null,
+      "battery_capacity_units": 1000.0,
+      "operational_lifetime_s": 7200.0,
+      "measured_records": [
+        "run_a4bd5d9da9c53fa6a407d3ca304931049ae043e4e2cc46730157b78168bc56cf_20261205T235817107610_0000.json"
+      ],
+      "found": true,
+      "path_length_steps": 4592,
+      "path_cost": 4592.0,
+      "expanded": 36728,
+      "generated": 143611,
+      "repeated_expansions": 0,
+      "peak_frontier": 91,
+      "search_time_s": 0.8701913998229429,
+      "planner_median_s": 0.8925163991516456,
+      "planner_iqr_s": 0.0,
+      "simulated_travel_time_s": 1836.8000000001437,
+      "stop_reason": "no_reachable_target",
+      "achievable_coverage_percent": 96.07047517351842,
+      "raw_coverage_percent": 88.39654156022794,
+      "coverage_denominator_cells": 10178,
+      "coverage_numerator_cells": 8997,
+      "unreachable_cell_count": 421,
+      "structurally_uncoverable_cell_count": 813,
+      "battery_consumed_units": 409.5400000000825,
+      "lifetime_consumed_s": 1836.7999999983294,
+      "steps": 4592,
+      "timing_protocol": {
+        "seed": 17,
+        "warmup_seconds_discarded": null,
+        "repetitions": 1,
+        "samples_s": [
+          0.8925163991516456
+        ],
+        "median_s": 0.8925163991516456,
+        "q1_s": 0.8925163991516456,
+        "q3_s": 0.8925163991516456,
+        "iqr_s": 0.0,
+        "machine": {
+          "python": "3.12.10",
+          "os": "Windows-11-10.0.26200-SP0",
+          "cpu": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel"
+        },
+        "note": "single deterministic coverage mission; planner total over all target calls"
+      }
+    },
+    {
+      "case": "coverage_high_resource",
+      "mode": "coverage",
+      "algorithm": "dfs",
+      "seed": 17,
+      "goal": null,
+      "battery_capacity_units": 1000.0,
+      "operational_lifetime_s": 7200.0,
+      "measured_records": [
+        "run_1f21005cb1a12f798e6289b5534fc1f4e5273a4f685cf057141f9a07b246fe3f_20261205T235822988525_0000.json"
+      ],
+      "found": true,
+      "path_length_steps": 17612,
+      "path_cost": 17616.0,
+      "expanded": 29090,
+      "generated": 111548,
+      "repeated_expansions": 0,
+      "peak_frontier": 3622,
+      "search_time_s": 0.6886193000245839,
+      "planner_median_s": 0.690971499949228,
+      "planner_iqr_s": 0.0,
+      "simulated_travel_time_s": 7044.799999997975,
+      "stop_reason": "battery_depleted",
+      "achievable_coverage_percent": 63.74799786438868,
+      "raw_coverage_percent": 58.655924543132244,
+      "coverage_denominator_cells": 10178,
+      "coverage_numerator_cells": 5970,
+      "unreachable_cell_count": 1,
+      "structurally_uncoverable_cell_count": 813,
+      "battery_consumed_units": 999.9999999998794,
+      "lifetime_consumed_s": 7044.799999997833,
+      "steps": 17612,
+      "timing_protocol": {
+        "seed": 17,
+        "warmup_seconds_discarded": null,
+        "repetitions": 1,
+        "samples_s": [
+          0.690971499949228
+        ],
+        "median_s": 0.690971499949228,
+        "q1_s": 0.690971499949228,
+        "q3_s": 0.690971499949228,
+        "iqr_s": 0.0,
+        "machine": {
+          "python": "3.12.10",
+          "os": "Windows-11-10.0.26200-SP0",
+          "cpu": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel"
+        },
+        "note": "single deterministic coverage mission; planner total over all target calls"
+      }
+    },
+    {
+      "case": "coverage_high_resource",
+      "mode": "coverage",
+      "algorithm": "ucs",
+      "seed": 17,
+      "goal": null,
+      "battery_capacity_units": 1000.0,
+      "operational_lifetime_s": 7200.0,
+      "measured_records": [
+        "run_b75ac70449e6c8f5fa243ef48806761563ecd2f5269bff688d8fcb197731647c_20261205T235851935820_0000.json"
+      ],
+      "found": true,
+      "path_length_steps": 4592,
+      "path_cost": 4592.0,
+      "expanded": 36728,
+      "generated": 143611,
+      "repeated_expansions": 0,
+      "peak_frontier": 91,
+      "search_time_s": 0.9077640010218602,
+      "planner_median_s": 0.9309719988377765,
+      "planner_iqr_s": 0.0,
+      "simulated_travel_time_s": 1836.8000000001437,
+      "stop_reason": "no_reachable_target",
+      "achievable_coverage_percent": 96.07047517351842,
+      "raw_coverage_percent": 88.39654156022794,
+      "coverage_denominator_cells": 10178,
+      "coverage_numerator_cells": 8997,
+      "unreachable_cell_count": 421,
+      "structurally_uncoverable_cell_count": 813,
+      "battery_consumed_units": 409.5400000000825,
+      "lifetime_consumed_s": 1836.7999999983294,
+      "steps": 4592,
+      "timing_protocol": {
+        "seed": 17,
+        "warmup_seconds_discarded": null,
+        "repetitions": 1,
+        "samples_s": [
+          0.9309719988377765
+        ],
+        "median_s": 0.9309719988377765,
+        "q1_s": 0.9309719988377765,
+        "q3_s": 0.9309719988377765,
+        "iqr_s": 0.0,
+        "machine": {
+          "python": "3.12.10",
+          "os": "Windows-11-10.0.26200-SP0",
+          "cpu": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel"
+        },
+        "note": "single deterministic coverage mission; planner total over all target calls"
+      }
+    },
+    {
+      "case": "coverage_high_resource",
+      "mode": "coverage",
+      "algorithm": "greedy",
+      "seed": 17,
+      "goal": null,
+      "battery_capacity_units": 1000.0,
+      "operational_lifetime_s": 7200.0,
+      "measured_records": [
+        "run_482235cc31fe1c1d2caeacf0d649372a1131d14032b0be862a9ac71c7ac4e94f_20261205T235919422485_0000.json"
+      ],
+      "found": true,
+      "path_length_steps": 4646,
+      "path_cost": 4646.0,
+      "expanded": 5943,
+      "generated": 22879,
+      "repeated_expansions": 0,
+      "peak_frontier": 139,
+      "search_time_s": 0.24840670023695566,
+      "planner_median_s": 0.26997070014476776,
+      "planner_iqr_s": 0.0,
+      "simulated_travel_time_s": 1858.4000000001486,
+      "stop_reason": "no_reachable_target",
+      "achievable_coverage_percent": 96.56166577682862,
+      "raw_coverage_percent": 88.84849675771271,
+      "coverage_denominator_cells": 10178,
+      "coverage_numerator_cells": 9043,
+      "unreachable_cell_count": 418,
+      "structurally_uncoverable_cell_count": 813,
+      "battery_consumed_units": 413.16000000008364,
+      "lifetime_consumed_s": 1858.3999999983098,
+      "steps": 4646,
+      "timing_protocol": {
+        "seed": 17,
+        "warmup_seconds_discarded": null,
+        "repetitions": 1,
+        "samples_s": [
+          0.26997070014476776
+        ],
+        "median_s": 0.26997070014476776,
+        "q1_s": 0.26997070014476776,
+        "q3_s": 0.26997070014476776,
+        "iqr_s": 0.0,
+        "machine": {
+          "python": "3.12.10",
+          "os": "Windows-11-10.0.26200-SP0",
+          "cpu": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel"
+        },
+        "note": "single deterministic coverage mission; planner total over all target calls"
+      }
+    },
+    {
+      "case": "coverage_high_resource",
+      "mode": "coverage",
+      "algorithm": "astar",
+      "seed": 17,
+      "goal": null,
+      "battery_capacity_units": 1000.0,
+      "operational_lifetime_s": 7200.0,
+      "measured_records": [
+        "run_729e8af16af45d8c61957a4ea401086c2950c5eede9b9a48dda06371a85b2414_20261205T235946739226_0000.json"
+      ],
+      "found": true,
+      "path_length_steps": 4592,
+      "path_cost": 4592.0,
+      "expanded": 8396,
+      "generated": 32496,
+      "repeated_expansions": 0,
+      "peak_frontier": 787,
+      "search_time_s": 0.3099618004343938,
+      "planner_median_s": 0.33267799945315346,
+      "planner_iqr_s": 0.0,
+      "simulated_travel_time_s": 1836.8000000001437,
+      "stop_reason": "no_reachable_target",
+      "achievable_coverage_percent": 96.17725573945542,
+      "raw_coverage_percent": 88.49479269011594,
+      "coverage_denominator_cells": 10178,
+      "coverage_numerator_cells": 9007,
+      "unreachable_cell_count": 418,
+      "structurally_uncoverable_cell_count": 813,
+      "battery_consumed_units": 409.7400000000831,
+      "lifetime_consumed_s": 1836.7999999983294,
+      "steps": 4592,
+      "timing_protocol": {
+        "seed": 17,
+        "warmup_seconds_discarded": null,
+        "repetitions": 1,
+        "samples_s": [
+          0.33267799945315346
+        ],
+        "median_s": 0.33267799945315346,
+        "q1_s": 0.33267799945315346,
+        "q3_s": 0.33267799945315346,
+        "iqr_s": 0.0,
+        "machine": {
+          "python": "3.12.10",
+          "os": "Windows-11-10.0.26200-SP0",
+          "cpu": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel"
+        },
+        "note": "single deterministic coverage mission; planner total over all target calls"
+      }
+    },
+    {
+      "case": "coverage_high_resource",
+      "mode": "coverage",
+      "algorithm": "iddfs",
+      "seed": 17,
+      "goal": null,
+      "battery_capacity_units": 1000.0,
+      "operational_lifetime_s": 7200.0,
+      "measured_records": [
+        "run_66d2dbdc76bd44fe38278597457deee74463db6b9787b7e600dec0b8bb58fc92_20261206T000514131698_0000.json"
+      ],
+      "found": true,
+      "path_length_steps": 4030,
+      "path_cost": 4030.0,
+      "expanded": 7985627,
+      "generated": 34764319,
+      "repeated_expansions": 7788083,
+      "peak_frontier": 57,
+      "search_time_s": 283.9897791998228,
+      "planner_median_s": 284.04429109947523,
+      "planner_iqr_s": 0.0,
+      "simulated_travel_time_s": 1612.0000000000925,
+      "stop_reason": "no_reachable_target",
+      "achievable_coverage_percent": 91.04111051788574,
+      "raw_coverage_percent": 83.76891334250344,
+      "coverage_denominator_cells": 10178,
+      "coverage_numerator_cells": 8526,
+      "unreachable_cell_count": 915,
+      "structurally_uncoverable_cell_count": 813,
+      "battery_consumed_units": 372.02000000009,
+      "lifetime_consumed_s": 1611.999999998534,
+      "steps": 4030,
+      "timing_protocol": {
+        "seed": 17,
+        "warmup_seconds_discarded": null,
+        "repetitions": 1,
+        "samples_s": [
+          284.04429109947523
+        ],
+        "median_s": 284.04429109947523,
+        "q1_s": 284.04429109947523,
+        "q3_s": 284.04429109947523,
+        "iqr_s": 0.0,
+        "machine": {
+          "python": "3.12.10",
+          "os": "Windows-11-10.0.26200-SP0",
+          "cpu": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel"
+        },
+        "note": "single deterministic coverage mission; planner total over all target calls"
+      }
+    }
+  ],
+  "charts": [
+    "p2p_expanded.png",
+    "p2p_planner_time.png",
+    "coverage_by_profile.png"
+  ],
+  "tables": [
+    "tables/all_cases.csv",
+    "tables/point_to_point.csv",
+    "tables/coverage.csv"
+  ],
+  "files": [
+    {
+      "path": "run_04ff63ad4dc9997c0ec0114eb9454bbd7007911b02fe2af8204c224a4ce6e3dc_20261205T235731326286_0000.json",
+      "bytes": 230021,
+      "sha256": "04e7f14d29ff3c0052a0c5c702c069f085a0d8fff66fe229bc59c3241786604a"
+    },
+    {
+      "path": "run_04ff63ad4dc9997c0ec0114eb9454bbd7007911b02fe2af8204c224a4ce6e3dc_20261205T235731583145_0000.json",
+      "bytes": 230017,
+      "sha256": "fddf2a1096de0e40fe8a990c1fa671093685ed0369736376f529247bf1fa9899"
+    },
+    {
+      "path": "run_04ff63ad4dc9997c0ec0114eb9454bbd7007911b02fe2af8204c224a4ce6e3dc_20261205T235731786846_0000.json",
+      "bytes": 230019,
+      "sha256": "93a80395862a982f1f5eddb14012214e1668a9945eb11985dba7eb834ad67047"
+    },
+    {
+      "path": "run_04ff63ad4dc9997c0ec0114eb9454bbd7007911b02fe2af8204c224a4ce6e3dc_20261205T235731977802_0000.json",
+      "bytes": 230019,
+      "sha256": "127f3e05e00c5fbfe538b0bddb31c8229eb2d3d9bfd32b407462653476f90a3e"
+    },
+    {
+      "path": "run_04ff63ad4dc9997c0ec0114eb9454bbd7007911b02fe2af8204c224a4ce6e3dc_20261205T235732200248_0000.json",
+      "bytes": 230021,
+      "sha256": "b27cd8c2f75ece17e15fe8fdedfa9cb51925faa3ce5e64958704c6549e269e33"
+    },
+    {
+      "path": "run_1027d8e734595995121dfc1a7e38838982153b474ba036f6b74a7a3d9601bf4f_20261205T235732882102_0000.json",
+      "bytes": 232774,
+      "sha256": "49aba0fa8e865bdc42d32fe10e8b58bdab41da6865567802b3826e42fbf69ba0"
+    },
+    {
+      "path": "run_1027d8e734595995121dfc1a7e38838982153b474ba036f6b74a7a3d9601bf4f_20261205T235733095913_0000.json",
+      "bytes": 232774,
+      "sha256": "0bf7939a35e4ee999bd2b8a6c174769d6abde03e185946247b857aefde0b8f83"
+    },
+    {
+      "path": "run_1027d8e734595995121dfc1a7e38838982153b474ba036f6b74a7a3d9601bf4f_20261205T235733296013_0000.json",
+      "bytes": 232776,
+      "sha256": "b346a93501f9c161383efb502de7c81aac9dc7a53e3fec1f27c0dd94f23cf5d4"
+    },
+    {
+      "path": "run_1027d8e734595995121dfc1a7e38838982153b474ba036f6b74a7a3d9601bf4f_20261205T235733532229_0000.json",
+      "bytes": 232774,
+      "sha256": "5b23f18d209119ea3231e610effc87e1f58b2dacd85362308fe4ec0c4139a1a0"
+    },
+    {
+      "path": "run_1027d8e734595995121dfc1a7e38838982153b474ba036f6b74a7a3d9601bf4f_20261205T235733773757_0000.json",
+      "bytes": 232776,
+      "sha256": "0d891de2e6fb6e63c97ee0c8c93887798b07fd329f07c8df829df3c706ab8085"
+    },
+    {
+      "path": "run_1f21005cb1a12f798e6289b5534fc1f4e5273a4f685cf057141f9a07b246fe3f_20261205T235822988525_0000.json",
+      "bytes": 1965890,
+      "sha256": "d0540b79510fcc7ec820d7744993354cb58566921a5a33c0ba472f3198d7c3ef"
+    },
+    {
+      "path": "run_33cc775c3f17ef25d625e209921d143d652f883fa04d9b5fb9bc4fb84c16d555_20261205T235729223691_0000.json",
+      "bytes": 262371,
+      "sha256": "4d69511dfd93344c3ea74ca91240230015065d3a042fdc909967126567f9830d"
+    },
+    {
+      "path": "run_33cc775c3f17ef25d625e209921d143d652f883fa04d9b5fb9bc4fb84c16d555_20261205T235729524076_0000.json",
+      "bytes": 262371,
+      "sha256": "7b5fb115070a7d4cee10706876b5808ac94eb0dbab6afbd71f5e9df787eb1130"
+    },
+    {
+      "path": "run_33cc775c3f17ef25d625e209921d143d652f883fa04d9b5fb9bc4fb84c16d555_20261205T235729892980_0000.json",
+      "bytes": 262369,
+      "sha256": "6bc3b581c4c0d55eb839cf3a1c19fe8d8bb85120367a268c9dc01c2e93b052fa"
+    },
+    {
+      "path": "run_33cc775c3f17ef25d625e209921d143d652f883fa04d9b5fb9bc4fb84c16d555_20261205T235730200299_0000.json",
+      "bytes": 262371,
+      "sha256": "1323518eebee23860f2c0c2c07a0f469b2ab834d490e670c4758ee059a802e61"
+    },
+    {
+      "path": "run_33cc775c3f17ef25d625e209921d143d652f883fa04d9b5fb9bc4fb84c16d555_20261205T235730531337_0000.json",
+      "bytes": 262369,
+      "sha256": "945dc9208b9424d7e473e8c527097ee789c84f35e7b99272f43111dabddab986"
+    },
+    {
+      "path": "run_3e4f1b11063946137d331396ad0bc99cf12d4a851b9fe879c3060b127da36cff_20261205T235743891181_0000.json",
+      "bytes": 1327959,
+      "sha256": "eb44525a6745a4a440b3861623bdf29e66a445a24c4b265ce7fe4d227c6eeaa2"
+    },
+    {
+      "path": "run_482235cc31fe1c1d2caeacf0d649372a1131d14032b0be862a9ac71c7ac4e94f_20261205T235919422485_0000.json",
+      "bytes": 2691136,
+      "sha256": "e363754e8a8fd119e2edf32d3dcb511ab051e3a14dfb1d71abab68f4e37799ac"
+    },
+    {
+      "path": "run_63badc3e2f6a36e280fd00aaebf4395d1b00c195f0fb2b9f4cfb8581aaf2facc_20261205T235742964633_0000.json",
+      "bytes": 1327622,
+      "sha256": "ac86473d1d7f03644fa86a2eb761db52947375d23d33b1b06832294126bb84a3"
+    },
+    {
+      "path": "run_64e0c56f86d2e5c0fe3260af4ce7043ea529cf0b088e4a708760342e91c14b73_20261205T235747470718_0000.json",
+      "bytes": 1410451,
+      "sha256": "de84e9edeffc6d073c43153e4e7ecf558e2cccf12f36a70554ab0c75d16c715d"
+    },
+    {
+      "path": "run_66d2dbdc76bd44fe38278597457deee74463db6b9787b7e600dec0b8bb58fc92_20261206T000514131698_0000.json",
+      "bytes": 2901159,
+      "sha256": "094c04b616dc45600dfbffa7049bddff6bdcb054e36eac437595fb50aec86d0f"
+    },
+    {
+      "path": "run_729e8af16af45d8c61957a4ea401086c2950c5eede9b9a48dda06371a85b2414_20261205T235946739226_0000.json",
+      "bytes": 2704776,
+      "sha256": "3692c74e9de742f29fe36e764bb961c3336fa57679ffb54ad19cc12e2ae14f78"
+    },
+    {
+      "path": "run_832b6c76e649f4bbe8243d012978b9d3888a5c2b9bd05fbd8ce75efbd5f0a091_20261205T235739349423_0000.json",
+      "bytes": 1328590,
+      "sha256": "a39341a53ce04663d45d9143859f1185719af29075bd9e826464e6b18adec05c"
+    },
+    {
+      "path": "run_83417e3915354fb5ec0d23aa7bf2e76052b58ead7e50a774908a2a5b3c2758ac_20261205T235749968727_0000.json",
+      "bytes": 1404708,
+      "sha256": "32d86b1da9bfc1171f316fba290c7ad810961635f577d75ab8f46decdb0ed6f1"
+    },
+    {
+      "path": "run_88dee560ce0e130752815bc1d8d94aefcfbdac7d4737de505dc7810248a20042_20261205T235741148934_0000.json",
+      "bytes": 1328589,
+      "sha256": "dad8d144cb2c58f502aeba068fc8be507ac0221366d4cd64c9a435db0c7146c4"
+    },
+    {
+      "path": "run_8a072b8f883079619eccdf38a177da9a215e0d813b4886fa7e4a78be2c48f49b_20261205T235745067993_0000.json",
+      "bytes": 1410435,
+      "sha256": "4f8fc47c474dc2821fea1e9e0a362365c50bba093b80a8210db0d7c80345bb7e"
+    },
+    {
+      "path": "run_8ca99d06398bb48290039135dc8e334854c6ccc1ee6d1f1a82b69e117ca2a39c_20261205T235748712998_0000.json",
+      "bytes": 1404684,
+      "sha256": "6a1ec8edcbd9b8c58ec772ccadc1082406ee3bc2ddf73f971137a1f7df1ccb80"
+    },
+    {
+      "path": "run_8e31c2399147554839d4b363df568b678c8f86d63a2ac823fe91dd9d618bc67f_20261205T235751260749_0000.json",
+      "bytes": 1407150,
+      "sha256": "35345425721bcf8c275f3b5246ef3762561ecf50567edb4762bfe091bc253502"
+    },
+    {
+      "path": "run_907bfa81de4d7ac2a87e9c025ee8c38eb8542fb2f44988ab370aaddd81d46131_20261205T235722865536_0000.json",
+      "bytes": 262371,
+      "sha256": "b0f78e8958bab5b058b217f4eb4abf9d5738880b8ade14b2fea635a6e6b99bad"
+    },
+    {
+      "path": "run_907bfa81de4d7ac2a87e9c025ee8c38eb8542fb2f44988ab370aaddd81d46131_20261205T235723434226_0000.json",
+      "bytes": 262371,
+      "sha256": "1e52543edea22211a1cafea6f75f235466a385ddc1b30b62142a3b9b029e0168"
+    },
+    {
+      "path": "run_907bfa81de4d7ac2a87e9c025ee8c38eb8542fb2f44988ab370aaddd81d46131_20261205T235723757662_0000.json",
+      "bytes": 262371,
+      "sha256": "eec699cd8501f73f3f719807de421d128b2affdcfd976bb4c5d89c3fb200e62a"
+    },
+    {
+      "path": "run_907bfa81de4d7ac2a87e9c025ee8c38eb8542fb2f44988ab370aaddd81d46131_20261205T235724038293_0000.json",
+      "bytes": 262371,
+      "sha256": "e601acb4a37976f86dd937e44ec8ee90f84de4ee3a903860fdda1ad11d93417e"
+    },
+    {
+      "path": "run_907bfa81de4d7ac2a87e9c025ee8c38eb8542fb2f44988ab370aaddd81d46131_20261205T235724316046_0000.json",
+      "bytes": 262371,
+      "sha256": "5a37f36b04ffb11c0f7ee00e9dfb2a6881e8d62907a3cd9c83b142eff8a7b35a"
+    },
+    {
+      "path": "run_9ca533d2b44576434de31d7726e34a16873f8c38309265004e42aecd03a5dea9_20261205T235742010320_0000.json",
+      "bytes": 1327626,
+      "sha256": "272b40bf1500bc6aaf554133ebc80e990b60df53433a39af67203bdfe3e737e2"
+    },
+    {
+      "path": "run_9d196cf98db33c8311d7f6ef683fea8308f7233d613a6eb69262a1d0818c8c18_20261205T235740223124_0000.json",
+      "bytes": 1327626,
+      "sha256": "a4c78861ee719d1bb93c67de11bd6d789399d491b4a59aeaa6be34c7ece9b2a3"
+    },
+    {
+      "path": "run_9ee87e8ee9f4a51a0255478c00842772bd141823c9ffdca9840df5580231c040_20261205T235725371160_0000.json",
+      "bytes": 563469,
+      "sha256": "6075b04bbe545b1e6ceff0c6f4df357e9c1af62787e37b5d0f3a1febb492028b"
+    },
+    {
+      "path": "run_9ee87e8ee9f4a51a0255478c00842772bd141823c9ffdca9840df5580231c040_20261205T235725878950_0000.json",
+      "bytes": 563469,
+      "sha256": "7479834420729f6f26a5526bc7a9b4edf4acf00ed27fcd8a77faf10be4fd7314"
+    },
+    {
+      "path": "run_9ee87e8ee9f4a51a0255478c00842772bd141823c9ffdca9840df5580231c040_20261205T235726426058_0000.json",
+      "bytes": 563469,
+      "sha256": "58414ab68a9e894dd1d21ef6560ce457efe4ed5dbaf0b28379a2f3cb4a218995"
+    },
+    {
+      "path": "run_9ee87e8ee9f4a51a0255478c00842772bd141823c9ffdca9840df5580231c040_20261205T235726956799_0000.json",
+      "bytes": 563469,
+      "sha256": "f2954626042465cff8514a62b3df9eb1a95b713cbbbc86737972d4d1160c44b9"
+    },
+    {
+      "path": "run_9ee87e8ee9f4a51a0255478c00842772bd141823c9ffdca9840df5580231c040_20261205T235727485134_0000.json",
+      "bytes": 563471,
+      "sha256": "f0fa27cd579c857e9ff1efecf4dd3e73f1a45d7feff448c204f0429c2b9d5ff4"
+    },
+    {
+      "path": "run_a4bd5d9da9c53fa6a407d3ca304931049ae043e4e2cc46730157b78168bc56cf_20261205T235817107610_0000.json",
+      "bytes": 2786707,
+      "sha256": "4d82cadb60f62639aff61ec13299efb872fee81f30dec7e2e8b8fbdc0c709b15"
+    },
+    {
+      "path": "run_b75ac70449e6c8f5fa243ef48806761563ecd2f5269bff688d8fcb197731647c_20261205T235851935820_0000.json",
+      "bytes": 2786691,
+      "sha256": "c3ab9deb10bc0d6b51930a2314eaf49d42f73d3d73367e57f6424391dbb9233f"
+    },
+    {
+      "path": "run_d196b19f802f08cca3b0e8a31e443edd6e043d583ae572581cd7abe4be040537_20261205T235746183505_0000.json",
+      "bytes": 1382481,
+      "sha256": "6024a61b6674577ec2f5c03e41dd2175db4bcaff78ce6028e81f34a9933b5297"
+    },
+    {
+      "path": "run_eb11a7eded9bef5fd6c677b7e8e0c49c347c3d8d6840e812aa33d20601035869_20261205T235735302566_0000.json",
+      "bytes": 322079,
+      "sha256": "6a4a19d27d53641a8d6f389ed53df4c35126e440d32d4ecc24bfd2cde3fddc6f"
+    },
+    {
+      "path": "run_eb11a7eded9bef5fd6c677b7e8e0c49c347c3d8d6840e812aa33d20601035869_20261205T235735951229_0000.json",
+      "bytes": 322079,
+      "sha256": "effa35d750175c7f009dae18fc851920569cf044c74bc898fa0bea493f1dcd04"
+    },
+    {
+      "path": "run_eb11a7eded9bef5fd6c677b7e8e0c49c347c3d8d6840e812aa33d20601035869_20261205T235736640395_0000.json",
+      "bytes": 322079,
+      "sha256": "79e9c7f5f962a22a3c03874dd87698fe8b4124a417e03c25ec5b7dd38ad61c1f"
+    },
+    {
+      "path": "run_eb11a7eded9bef5fd6c677b7e8e0c49c347c3d8d6840e812aa33d20601035869_20261205T235737314438_0000.json",
+      "bytes": 322079,
+      "sha256": "3060004b2c7e3936bf282b9a5d63de419c9e37b6a29529d8ab3d4ff1190e87b0"
+    },
+    {
+      "path": "run_eb11a7eded9bef5fd6c677b7e8e0c49c347c3d8d6840e812aa33d20601035869_20261205T235737973836_0000.json",
+      "bytes": 322081,
+      "sha256": "35664e70586dc62795044cb9b766aab15cffbcac77e05605e98fcb52ad2d7e73"
+    },
+    {
+      "path": "run_04ff63ad4dc9997c0ec0114eb9454bbd7007911b02fe2af8204c224a4ce6e3dc_20261205T235731326286_0000.events.jsonl",
+      "bytes": 45519,
+      "sha256": "fd370d30b84b6c5ff5bc73d971fb2eccd4d0867bede75746600aa5201a01d0c8"
+    },
+    {
+      "path": "run_04ff63ad4dc9997c0ec0114eb9454bbd7007911b02fe2af8204c224a4ce6e3dc_20261205T235731583145_0000.events.jsonl",
+      "bytes": 45517,
+      "sha256": "71bc4b2d9c4aa783895e429578d03592cb6169a2818fd084e901542fb722abe8"
+    },
+    {
+      "path": "run_04ff63ad4dc9997c0ec0114eb9454bbd7007911b02fe2af8204c224a4ce6e3dc_20261205T235731786846_0000.events.jsonl",
+      "bytes": 45518,
+      "sha256": "bebc6aa9b90d308654460f6f9cc3c4ba2e360bc4da63a166e509fcf7c26f7206"
+    },
+    {
+      "path": "run_04ff63ad4dc9997c0ec0114eb9454bbd7007911b02fe2af8204c224a4ce6e3dc_20261205T235731977802_0000.events.jsonl",
+      "bytes": 45519,
+      "sha256": "a18b9711972f9ac7569456acdb80fca1b68f1922c5e88dbb0083defb546a6300"
+    },
+    {
+      "path": "run_04ff63ad4dc9997c0ec0114eb9454bbd7007911b02fe2af8204c224a4ce6e3dc_20261205T235732200248_0000.events.jsonl",
+      "bytes": 45520,
+      "sha256": "ee301c883171dad574801e776206e65317f9e0bc6c0bb0c22c92abf242460265"
+    },
+    {
+      "path": "run_1027d8e734595995121dfc1a7e38838982153b474ba036f6b74a7a3d9601bf4f_20261205T235732882102_0000.events.jsonl",
+      "bytes": 45518,
+      "sha256": "d4b793f4e723c6cd24e487305c7c7a8969bb5f5dd75cc7d53d26dea9d0e7526d"
+    },
+    {
+      "path": "run_1027d8e734595995121dfc1a7e38838982153b474ba036f6b74a7a3d9601bf4f_20261205T235733095913_0000.events.jsonl",
+      "bytes": 45517,
+      "sha256": "cc7c7e120315e344d05638de9d3a9ee0c81514953dc1c76602b3d82f878b88dc"
+    },
+    {
+      "path": "run_1027d8e734595995121dfc1a7e38838982153b474ba036f6b74a7a3d9601bf4f_20261205T235733296013_0000.events.jsonl",
+      "bytes": 45519,
+      "sha256": "3a1a6272d39cacb403fd9ecfd10d70db8eae7442639116ece3f7e73fa5d0025f"
+    },
+    {
+      "path": "run_1027d8e734595995121dfc1a7e38838982153b474ba036f6b74a7a3d9601bf4f_20261205T235733532229_0000.events.jsonl",
+      "bytes": 45518,
+      "sha256": "4cc74ae567bebef3a391da4522588446802048b3e9c3431393ab7bf50f7ab18f"
+    },
+    {
+      "path": "run_1027d8e734595995121dfc1a7e38838982153b474ba036f6b74a7a3d9601bf4f_20261205T235733773757_0000.events.jsonl",
+      "bytes": 45519,
+      "sha256": "13da3fb663591ca1ed91cd569139b37ce3079357233a74d7c7632c575e37cf35"
+    },
+    {
+      "path": "run_1f21005cb1a12f798e6289b5534fc1f4e5273a4f685cf057141f9a07b246fe3f_20261205T235822988525_0000.events.jsonl",
+      "bytes": 6571820,
+      "sha256": "f1831b2e0c260455de992061bc6bb144e4122d74e83a5180e2a7fcfdef87a602"
+    },
+    {
+      "path": "run_33cc775c3f17ef25d625e209921d143d652f883fa04d9b5fb9bc4fb84c16d555_20261205T235729223691_0000.events.jsonl",
+      "bytes": 45497,
+      "sha256": "43516221493dd4d992e59122e7ba36a5da6981e63f7e54c1e9466841259bb74d"
+    },
+    {
+      "path": "run_33cc775c3f17ef25d625e209921d143d652f883fa04d9b5fb9bc4fb84c16d555_20261205T235729524076_0000.events.jsonl",
+      "bytes": 45497,
+      "sha256": "d7e490ea5ecb3a1d65f1f11b639e482cdac514d8984dc36376568922b01596c5"
+    },
+    {
+      "path": "run_33cc775c3f17ef25d625e209921d143d652f883fa04d9b5fb9bc4fb84c16d555_20261205T235729892980_0000.events.jsonl",
+      "bytes": 45496,
+      "sha256": "9c401f8af0b54f0f221910a6267ff2ced181a4c939661f560d1dce4bb91c4327"
+    },
+    {
+      "path": "run_33cc775c3f17ef25d625e209921d143d652f883fa04d9b5fb9bc4fb84c16d555_20261205T235730200299_0000.events.jsonl",
+      "bytes": 45497,
+      "sha256": "76b030a1a5883529d701da805d083fb3f080995c56350e674230db380dec1957"
+    },
+    {
+      "path": "run_33cc775c3f17ef25d625e209921d143d652f883fa04d9b5fb9bc4fb84c16d555_20261205T235730531337_0000.events.jsonl",
+      "bytes": 45496,
+      "sha256": "4171c5fdfc2a7e5d914ba667ecdbd18170d333039562e9005754ae0b2675de9e"
+    },
+    {
+      "path": "run_3e4f1b11063946137d331396ad0bc99cf12d4a851b9fe879c3060b127da36cff_20261205T235743891181_0000.events.jsonl",
+      "bytes": 71185,
+      "sha256": "39d4e97ad3cc103fa5b7ed70a0bfe4edea44d289942a98464dcfc1a2455bc08a"
+    },
+    {
+      "path": "run_482235cc31fe1c1d2caeacf0d649372a1131d14032b0be862a9ac71c7ac4e94f_20261205T235919422485_0000.events.jsonl",
+      "bytes": 3761630,
+      "sha256": "75b1695e36b00421782b8bfc09a2a122388a5c83e8a6deed3254720d81eaf908"
+    },
+    {
+      "path": "run_63badc3e2f6a36e280fd00aaebf4395d1b00c195f0fb2b9f4cfb8581aaf2facc_20261205T235742964633_0000.events.jsonl",
+      "bytes": 71080,
+      "sha256": "5d861d784f38f7ed3d1035b36a1df25edb0886994ec41bb7400e6575eff954c7"
+    },
+    {
+      "path": "run_64e0c56f86d2e5c0fe3260af4ce7043ea529cf0b088e4a708760342e91c14b73_20261205T235747470718_0000.events.jsonl",
+      "bytes": 252045,
+      "sha256": "fb7a31ea0a9a9f166e31d861ac18f83a26fee322769d0492df8a219449ecfca5"
+    },
+    {
+      "path": "run_66d2dbdc76bd44fe38278597457deee74463db6b9787b7e600dec0b8bb58fc92_20261206T000514131698_0000.events.jsonl",
+      "bytes": 3852077,
+      "sha256": "2654c4193d115b18afe6df1609614e2f2a98ac34ed08578aa21c3f01f37c88da"
+    },
+    {
+      "path": "run_729e8af16af45d8c61957a4ea401086c2950c5eede9b9a48dda06371a85b2414_20261205T235946739226_0000.events.jsonl",
+      "bytes": 3739120,
+      "sha256": "c4d6c9e2877b6ebf26d83fa69e5fe0697b37cc36870daf49de0f71806a89dfb7"
+    },
+    {
+      "path": "run_832b6c76e649f4bbe8243d012978b9d3888a5c2b9bd05fbd8ce75efbd5f0a091_20261205T235739349423_0000.events.jsonl",
+      "bytes": 71197,
+      "sha256": "f37b7d4e8193108df3446bf63b8da65aa8fde6f2258edf3bc2d81f6672eb5604"
+    },
+    {
+      "path": "run_83417e3915354fb5ec0d23aa7bf2e76052b58ead7e50a774908a2a5b3c2758ac_20261205T235749968727_0000.events.jsonl",
+      "bytes": 251588,
+      "sha256": "520ab38a033571e00341603da0dd871a0735e3ba2c9f78e5b3bbaa02db145838"
+    },
+    {
+      "path": "run_88dee560ce0e130752815bc1d8d94aefcfbdac7d4737de505dc7810248a20042_20261205T235741148934_0000.events.jsonl",
+      "bytes": 71190,
+      "sha256": "73da4f9978bc0fa9969e12bdbfa98a338c055efd63cdaacbae9aa7927b56631a"
+    },
+    {
+      "path": "run_8a072b8f883079619eccdf38a177da9a215e0d813b4886fa7e4a78be2c48f49b_20261205T235745067993_0000.events.jsonl",
+      "bytes": 251998,
+      "sha256": "a106e4390d04defb57d9a27fa9b284d9f46dff39c5d633a018c369cbe2b3f44b"
+    },
+    {
+      "path": "run_8ca99d06398bb48290039135dc8e334854c6ccc1ee6d1f1a82b69e117ca2a39c_20261205T235748712998_0000.events.jsonl",
+      "bytes": 251575,
+      "sha256": "4e092ca0aa372b13d2a588b58e464e6f954529b82ea5f76beaa227fbd071340d"
+    },
+    {
+      "path": "run_8e31c2399147554839d4b363df568b678c8f86d63a2ac823fe91dd9d618bc67f_20261205T235751260749_0000.events.jsonl",
+      "bytes": 251913,
+      "sha256": "5b077436736f729e105ea3c2c77bb01232fad0cc97adee02ea27e4f835a0cb96"
+    },
+    {
+      "path": "run_907bfa81de4d7ac2a87e9c025ee8c38eb8542fb2f44988ab370aaddd81d46131_20261205T235722865536_0000.events.jsonl",
+      "bytes": 45497,
+      "sha256": "da7333f0dcc570d4561b150d431a5e6f8eb45dd4e8a030731ffb6ccd5b0aec73"
+    },
+    {
+      "path": "run_907bfa81de4d7ac2a87e9c025ee8c38eb8542fb2f44988ab370aaddd81d46131_20261205T235723434226_0000.events.jsonl",
+      "bytes": 45497,
+      "sha256": "f93d83f9a425f9a70c500ec11b8faae6f134b93eb5fad1818e95a7dff2ebd333"
+    },
+    {
+      "path": "run_907bfa81de4d7ac2a87e9c025ee8c38eb8542fb2f44988ab370aaddd81d46131_20261205T235723757662_0000.events.jsonl",
+      "bytes": 45497,
+      "sha256": "5c74f43025a3ce5bc451aa2be654e97a5fe1671c1fb32731e99dae89294ead76"
+    },
+    {
+      "path": "run_907bfa81de4d7ac2a87e9c025ee8c38eb8542fb2f44988ab370aaddd81d46131_20261205T235724038293_0000.events.jsonl",
+      "bytes": 45497,
+      "sha256": "599e8abbaee111ee339402510a48fd61241b7ac7e6380608163285fe78bf69e9"
+    },
+    {
+      "path": "run_907bfa81de4d7ac2a87e9c025ee8c38eb8542fb2f44988ab370aaddd81d46131_20261205T235724316046_0000.events.jsonl",
+      "bytes": 45497,
+      "sha256": "4e0364ddc9d003955cb7f52d2f184bf5f29c2e943ccc662c370efe9ceaaae93e"
+    },
+    {
+      "path": "run_9ca533d2b44576434de31d7726e34a16873f8c38309265004e42aecd03a5dea9_20261205T235742010320_0000.events.jsonl",
+      "bytes": 71082,
+      "sha256": "e179aa20d73a4e9065d0e87c58d0eb4ce3109b378a9f5258057ec78bd2de52a3"
+    },
+    {
+      "path": "run_9d196cf98db33c8311d7f6ef683fea8308f7233d613a6eb69262a1d0818c8c18_20261205T235740223124_0000.events.jsonl",
+      "bytes": 71085,
+      "sha256": "51e0bd9234d50b81f2a0990eedbc54dd2398dbb039b071746e2f579bb0ddc78a"
+    },
+    {
+      "path": "run_9ee87e8ee9f4a51a0255478c00842772bd141823c9ffdca9840df5580231c040_20261205T235725371160_0000.events.jsonl",
+      "bytes": 495628,
+      "sha256": "c19b806b8949b97739b4bd3616e406707f3cfc4997072ac596e7af95921df744"
+    },
+    {
+      "path": "run_9ee87e8ee9f4a51a0255478c00842772bd141823c9ffdca9840df5580231c040_20261205T235725878950_0000.events.jsonl",
+      "bytes": 495628,
+      "sha256": "245e4da6ede1098802006c89ff2d1c372deffc6f8f517dafce3ece86c11ad4f2"
+    },
+    {
+      "path": "run_9ee87e8ee9f4a51a0255478c00842772bd141823c9ffdca9840df5580231c040_20261205T235726426058_0000.events.jsonl",
+      "bytes": 495629,
+      "sha256": "f96d545e2a6e5608dfedfdd37c9160542d64d9b8d02e61316caa183f4da86e33"
+    },
+    {
+      "path": "run_9ee87e8ee9f4a51a0255478c00842772bd141823c9ffdca9840df5580231c040_20261205T235726956799_0000.events.jsonl",
+      "bytes": 495629,
+      "sha256": "3c18f18add4c75b481e1dedc9b806d89ef1eb54363a0bb4bf0f0706744cbd22d"
+    },
+    {
+      "path": "run_9ee87e8ee9f4a51a0255478c00842772bd141823c9ffdca9840df5580231c040_20261205T235727485134_0000.events.jsonl",
+      "bytes": 495630,
+      "sha256": "33eda3bf5e39865dee7e73a0cc8c4e785da4a4503a036d0a890cfc56e3a39965"
+    },
+    {
+      "path": "run_a4bd5d9da9c53fa6a407d3ca304931049ae043e4e2cc46730157b78168bc56cf_20261205T235817107610_0000.events.jsonl",
+      "bytes": 3746382,
+      "sha256": "27aa98ea4b15749be1e6eceee08bd1ae95b8fa1e209985c2d2d3f5cc42ff69fa"
+    },
+    {
+      "path": "run_b75ac70449e6c8f5fa243ef48806761563ecd2f5269bff688d8fcb197731647c_20261205T235851935820_0000.events.jsonl",
+      "bytes": 3746233,
+      "sha256": "2458f71756b506f0a10cffc2271baf4442853bd90ed0ed2c09677b3105112768"
+    },
+    {
+      "path": "run_d196b19f802f08cca3b0e8a31e443edd6e043d583ae572581cd7abe4be040537_20261205T235746183505_0000.events.jsonl",
+      "bytes": 177069,
+      "sha256": "4e708cddd29689b85cadd1c7dd5d1f679da284bfe3470988ce1b6962c9c29e7f"
+    },
+    {
+      "path": "run_eb11a7eded9bef5fd6c677b7e8e0c49c347c3d8d6840e812aa33d20601035869_20261205T235735302566_0000.events.jsonl",
+      "bytes": 560,
+      "sha256": "1aeb8c37c0c449cde246584bcbe5bbeba581bf802617c0fc9f865511225ca040"
+    },
+    {
+      "path": "run_eb11a7eded9bef5fd6c677b7e8e0c49c347c3d8d6840e812aa33d20601035869_20261205T235735951229_0000.events.jsonl",
+      "bytes": 560,
+      "sha256": "8b046a4935fdce79e819d3ec5738a460b081b4e44adaa7b96932ef03bea9ee2f"
+    },
+    {
+      "path": "run_eb11a7eded9bef5fd6c677b7e8e0c49c347c3d8d6840e812aa33d20601035869_20261205T235736640395_0000.events.jsonl",
+      "bytes": 559,
+      "sha256": "f937811e59bc6becb351fc908ff8ff4f84d9420ffa425b57ed74a87a60e3901b"
+    },
+    {
+      "path": "run_eb11a7eded9bef5fd6c677b7e8e0c49c347c3d8d6840e812aa33d20601035869_20261205T235737314438_0000.events.jsonl",
+      "bytes": 558,
+      "sha256": "eef370d6820d00bc02e6a116282dd632db0a23049563334505e002dc1c05fad4"
+    },
+    {
+      "path": "run_eb11a7eded9bef5fd6c677b7e8e0c49c347c3d8d6840e812aa33d20601035869_20261205T235737973836_0000.events.jsonl",
+      "bytes": 560,
+      "sha256": "78c42adc3b10d57585ebdce08db56da83ef35441081b98584ced13e8dd2c16c5"
+    },
+    {
+      "path": "runs.csv",
+      "bytes": 13736,
+      "sha256": "f396c9628982e61871bf359b496e5f7d0444925b23d40fd371da826d5cec6992"
+    }
+  ],
+  "notes": [
+    "Point-to-point cases discard one warm-up per case/algorithm and persist five measured records.",
+    "Coverage cases persist one deterministic record per case/algorithm; coverage is reported separately from point-to-point.",
+    "Wall-clock planner time is machine dependent and is not part of run identity.",
+    "Coverage percentages always accompany numerator and denominator counts."
+  ]
+}

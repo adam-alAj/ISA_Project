@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "name": "P10 final demonstration — department map v1",
+  "purpose": "Fixed demonstration scenario. Every expected value is taken from data/experiments/final/ and can be regenerated with scripts/run_final_experiments.py.",
+  "map": {
+    "bundle": "data/maps/department_v1",
+    "version": "1.0-draft",
+    "rows": 127,
+    "cols": 120,
+    "cell_m": 0.1,
+    "sha256": "c6194f282b1d472f4f055f3d0bafc848a73d21e8d1ec7663f9fa1a8fb54b0850"
+  },
+  "start": [118, 54],
+  "seed": 17,
+  "neighbour_order": ["up", "right", "down", "left"],
+  "runs": [
+    {
+      "id": "P2P-BFS-R7b",
+      "mode": "point_to_point",
+      "algorithm": "bfs",
+      "goal": [119, 110],
+      "goal_label": "R7b (deepest inner room)",
+      "robot": {
+        "diameter_m": 0.35,
+        "cleaning_width_m": 0.3,
+        "speed_m_per_s": 0.25,
+        "battery_capacity_units": 100.0,
+        "operational_lifetime_s": 1800.0,
+        "move_energy_units_per_step": 0.05,
+        "clean_energy_units_per_cell": 0.02,
+        "idle_energy_units_per_s": 0.001
+      },
+      "expected": {
+        "planned_steps": 93,
+        "executed_steps": 93,
+        "expanded": 5171,
+        "generated": 20309,
+        "peak_frontier": 87,
+        "stop_reason": "mission_complete",
+        "battery_consumed_units": 10.35,
+        "lifetime_consumed_s": 37.2,
+        "source_table": "reports/final/tables/point_to_point.csv"
+      }
+    },
+    {
+      "id": "COV-BFS-battery-limited",
+      "mode": "coverage",
+      "algorithm": "bfs",
+      "goal": null,
+      "robot": {
+        "diameter_m": 0.35,
+        "cleaning_width_m": 0.3,
+        "speed_m_per_s": 0.25,
+        "battery_capacity_units": 10.0,
+        "operational_lifetime_s": 1800.0,
+        "move_energy_units_per_step": 0.05,
+        "clean_energy_units_per_cell": 0.02,
+        "idle_energy_units_per_s": 0.001
+      },
+      "expected": {
+        "achievable_coverage_percent": 2.95,
+        "raw_coverage_percent": 2.71,
+        "achievable_denominator_cells": 9365,
+        "raw_denominator_cells": 10178,
+        "executed_steps": 89,
+        "battery_consumed_units": 9.97,
+        "stop_reason": "battery_depleted",
+        "source_table": "reports/final/tables/coverage.csv"
+      }
+    },
+    {
+      "id": "COV-BFS-lifetime-limited",
+      "mode": "coverage",
+      "algorithm": "bfs",
+      "goal": null,
+      "robot": {
+        "diameter_m": 0.35,
+        "cleaning_width_m": 0.3,
+        "speed_m_per_s": 0.25,
+        "battery_capacity_units": 1000.0,
+        "operational_lifetime_s": 120.0,
+        "move_energy_units_per_step": 0.05,
+        "clean_energy_units_per_cell": 0.02,
+        "idle_energy_units_per_s": 0.001
+      },
+      "expected": {
+        "achievable_coverage_percent": 8.46,
+        "raw_coverage_percent": 7.78,
+        "executed_steps": 300,
+        "lifetime_consumed_s": 120.0,
+        "stop_reason": "lifetime_expired",
+        "source_table": "reports/final/tables/coverage.csv"
+      }
+    },
+    {
+      "id": "COV-ASTAR-high-resource",
+      "mode": "coverage",
+      "algorithm": "astar",
+      "goal": null,
+      "robot": {
+        "diameter_m": 0.35,
+        "cleaning_width_m": 0.3,
+        "speed_m_per_s": 0.25,
+        "battery_capacity_units": 1000.0,
+        "operational_lifetime_s": 7200.0,
+        "move_energy_units_per_step": 0.05,
+        "clean_energy_units_per_cell": 0.02,
+        "idle_energy_units_per_s": 0.001
+      },
+      "expected": {
+        "achievable_coverage_percent": 96.18,
+        "raw_coverage_percent": 88.49,
+        "executed_steps": 4592,
+        "battery_consumed_units": 409.74,
+        "stop_reason": "no_reachable_target",
+        "interpretation": "Policy ceiling, not full coverage: 813 structurally uncoverable cells plus cells with no selectable robot-centre target remain. See docs/coverage_policy.md §3.",
+        "source_table": "reports/final/tables/coverage.csv"
+      }
+    }
+  ],
+  "notes": [
+    "Demo data only; the map is not a real building survey and contains no personal data.",
+    "The 3D view is removed under ADR-0022; only the 2D workflow is demonstrated.",
+    "Battery and lifetime are simulated model values, not appliance measurements."
+  ]
+}

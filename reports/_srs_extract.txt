@@ -1,0 +1,334 @@
+SMART VACUUM CLEANER
+Intelligent Search, Navigation & 3D Simulation
+PROJECT DESCRIPTION + SOFTWARE REQUIREMENTS SPECIFICATION (SRS)
+Course: Intelligence Systems
+Project Type: Software Simulation / Artificial Intelligence
+Version: 1.0  |  Status: Initial Baseline
+Prepared for: Academic Project Development
+This document defines the proposed scope and requirements. Actual building dimensions, map scale, start location and final operating parameters will be confirmed after the engineering drawing is inspected.
+Document Control
+Revision History
+Table of Contents
+Part A – Project Description
+1. Executive Summary
+2. Problem Statement and Motivation
+3. Project Objectives
+4. Scope and Boundaries
+5. Stakeholders and Users
+6. Proposed Technology Stack
+Part B – Software Requirements Specification
+7. Overall System Description
+8. Environment and Map Representation
+9. Robot Model and Operational Constraints
+10. Search Algorithms
+11. Cleaning Coverage Strategy
+12. Functional Requirements
+13. Non-Functional Requirements
+14. Data Requirements
+15. User Interface Requirements
+16. Reporting and Performance Metrics
+17. System Architecture and Modules
+18. Use Cases and Main Workflow
+19. Verification, Validation and Acceptance Criteria
+20. Assumptions, Constraints and Risks
+21. Development Phases and Deliverables
+22. Glossary
+23. References
+PART A – PROJECT DESCRIPTION
+1. Executive Summary
+Smart Vacuum Cleaner is an educational software simulation that demonstrates how classical Artificial Intelligence (AI) search algorithms behave in a realistic indoor environment. The system will take an engineering floor-plan drawing of the university’s Technology and Engineering Department, convert it into a structured digital map that Python can process, and simulate an autonomous vacuum-cleaning robot moving through accessible areas.
+The system will implement six search algorithms: Breadth-First Search (BFS), Depth-First Search (DFS), Uniform-Cost Search (UCS), Greedy Best-First Search, A* Search, and Iterative Deepening Depth-First Search (IDFS/IDDFS). Each algorithm will be evaluated under controlled and repeatable conditions. The simulator will record the robot’s route, explored states, execution time, path cost, battery consumption, remaining operational lifetime, and cleaning coverage.
+The project will provide a 2D map view and a 3D visualization of the robot moving through the modeled environment. It will also generate detailed reports and comparative charts to explain the behavior, strengths, limitations and measured performance of each algorithm.
+Important scope distinction: the six search algorithms solve navigation/search tasks. Complete floor coverage is a related but separate problem. The system will use a coverage controller that repeatedly selects uncleaned reachable target areas and invokes the selected search algorithm to plan a route to the next target. This avoids incorrectly claiming that a single point-to-point search algorithm, by itself, guarantees complete area coverage.
+2. Problem Statement and Motivation
+A paper or image-based floor plan is not directly usable by a path-search algorithm. The geometry must first be interpreted and represented in a machine-readable form that distinguishes traversable space from walls and other obstacles. After digitization, the robot’s movement can be modeled as a sequence of states and actions.
+The academic problem is to compare how different uninformed and informed search strategies explore and navigate the same environment, and how their choices affect route quality, computational effort, battery use and the amount of floor area cleaned before the robot’s limits are reached.
+The project makes abstract AI concepts observable: users can see which cells are explored, how the frontier changes, why a route is selected, when the robot backtracks, and why a mission succeeds or stops.
+3. Project Objectives
+Convert an engineering floor-plan drawing into a validated digital environment.
+Represent the environment as a grid and, where useful, as a graph of traversable states.
+Model a vacuum robot with a configurable starting position, battery capacity and operational lifetime.
+Implement BFS, DFS, UCS, Greedy Best-First, A* and IDFS/IDDFS.
+Visualize algorithm exploration, final paths, robot movement and cleaned areas in 2D.
+Provide a 3D representation of the floor layout and robot movement.
+Measure and compare algorithm performance using consistent test conditions.
+Generate a detailed run report with metrics, events, configuration and completion status.
+Support repeatable experiments so that the same configuration produces comparable results.
+4. Scope and Boundaries
+4.1 In Scope
+Importing a floor-plan image (PNG/JPG) and/or PDF page as the source drawing.
+Manual or semi-automatic calibration and tracing of walls, doors, rooms and traversable areas.
+Conversion into a discrete occupancy grid with a configurable cell size.
+Configuring the robot start cell, battery capacity, operational lifetime and movement/energy parameters.
+Running the six specified search algorithms on the same map and target definition.
+Recording explored nodes, route, path cost, execution time, energy use and coverage.
+Simulating cleaning and stopping when the mission completes or a resource limit is reached.
+2D visualization, 3D visualization and exportable run reports.
+Algorithm comparison using repeatable scenarios.
+4.2 Out of Scope for Initial Version
+Controlling a physical commercial vacuum cleaner or connecting to its proprietary firmware.
+Real-time sensor fusion, SLAM, lidar, camera-based localization or obstacle detection.
+Dynamic moving people, furniture changes and moving obstacles unless added as an extension.
+Multi-robot coordination, charging-station scheduling and automatic battery recharging.
+Guaranteed globally optimal coverage of every possible floor-plan geometry.
+Automatic architectural understanding of every drawing style without user verification.
+4.3 Potential Future Extensions
+Automatic wall/door detection using computer vision.
+Dynamic obstacles and replanning during movement.
+Multiple robots and task allocation.
+Charging station placement and return-to-dock behavior.
+Coverage-specific algorithms such as boustrophedon decomposition or spanning-tree coverage, evaluated separately from the six course search algorithms.
+5. Stakeholders and Users
+6. Proposed Technology Stack
+The proposed stack prioritizes a Python-centered implementation, transparent algorithm code and a manageable integration effort. Versions should be pinned in a requirements file after the development environment is tested.
+Integration note: PySide6 will be the main application shell. The 2D map and metrics can be embedded in the desktop UI. The Ursina 3D scene may run in a separate controlled simulation window/process if embedding proves unstable. This should be tested with a small prototype before committing to the final UI integration.
+6.1 Proposed Project Structure
+smart_vacuum_ai/
+├── assets/
+│   └── floor_plans/
+├── data/
+│   ├── maps/
+│   └── experiments/
+├── src/
+│   ├── app/                 # PySide6 application and screens
+│   ├── map_processing/     # image import, calibration, tracing
+│   ├── environment/        # occupancy grid, graph, transitions
+│   ├── robot/              # robot, battery, lifetime, movement
+│   ├── algorithms/         # bfs, dfs, ucs, greedy, astar, idfs
+│   ├── coverage/           # target selection and coverage control
+│   ├── simulation/         # simulation engine and event handling
+│   ├── visualization/      # 2D and 3D visualization
+│   ├── analytics/          # metrics and comparisons
+│   └── reporting/          # PDF/CSV report generation
+├── tests/
+├── reports/
+├── requirements.txt
+├── README.md
+└── main.py
+PART B – SOFTWARE REQUIREMENTS SPECIFICATION (SRS)
+7. Overall System Description
+7.1 Product Perspective
+The product is a standalone desktop simulation application. It is not a physical robot controller. It accepts a floor-plan drawing and user-confirmed map geometry, builds a traversability model, runs AI search experiments, simulates a robot and presents results.
+7.2 Product Functions
+Import and calibrate a floor-plan drawing.
+Create, edit and validate a digital occupancy grid.
+Configure the robot and simulation parameters.
+Select a search algorithm and target/coverage scenario.
+Execute, pause, resume and reset a simulation.
+Display the search process and robot movement in 2D and 3D.
+Record metrics and generate per-run and cross-algorithm reports.
+Save and reload maps, configurations and experiment results.
+7.3 User Classes
+7.4 Operating Environment
+Target OS: Windows 10/11 (primary development and demonstration target).
+Python runtime: Python 3.11 or 3.12 in a virtual environment.
+Recommended hardware: modern multi-core CPU, 8 GB RAM minimum; 16 GB recommended for smoother 3D visualization.
+A discrete GPU is not mandatory for the grid search engine; 3D performance depends on graphics hardware and scene complexity.
+The application should run locally without requiring a cloud service or paid API.
+7.5 Design and Implementation Constraints
+The six required search algorithms must be implemented and identifiable as separate modules.
+The same map, start state, goal/target definition and cost model must be used for fair comparisons.
+The floor-plan drawing must be calibrated and checked by a user before experiments are treated as valid.
+Robot movement must not cross blocked cells or pass through walls.
+The simulation must distinguish search expansion from physical robot movement.
+The project is a simulation; reported battery and lifetime values are model outputs, not measurements of a real appliance.
+8. Environment and Map Representation
+8.1 Source Drawing
+The input is an engineering drawing supplied as an image or PDF. The system shall preserve the original file as a reference and create a separate digital map. The drawing may contain dimensions, labels, walls, doors, room outlines and symbols.
+8.2 Map Calibration
+The user shall identify a known real-world distance or enter the drawing scale. The application shall use this calibration to map image coordinates to meters. If reliable dimensions are unavailable, the map may be modeled in abstract grid units, but reports must label units accordingly.
+8.3 Occupancy Grid
+The internal map should store occupancy separately from cleaning state. A cell can be FREE and CLEANED at the same time; cleaning must not change its physical traversability.
+8.4 Grid Resolution and Robot Footprint
+The cell size is a configurable modeling parameter. It should be selected after inspecting the drawing and considering the robot’s physical diameter and the narrowest passage. The robot must not be allowed to pass through a corridor narrower than its modeled footprint. A simple initial implementation may represent the robot as a point and conservatively inflate obstacles by the robot radius; a more advanced implementation may use footprint-aware collision checks.
+8.5 Graph Model
+Each traversable grid cell is a state (row, column). Valid transitions connect neighboring traversable cells. The initial implementation should use four-directional movement (up, down, left, right) to avoid diagonal corner-cutting and simplify distance and energy calculations. Eight-directional movement may be added only with explicit diagonal collision and cost rules.
+8.6 Map Validation
+The start cell must be traversable.
+Every target cell must be traversable.
+Doors and openings must connect the intended regions.
+The map must not contain accidental gaps through walls.
+Disconnected regions should be identified and reported.
+The user must be able to inspect the grid overlay before starting a run.
+9. Robot Model and Operational Constraints
+9.1 Robot State
+The robot state shall include at minimum: current grid position, heading/direction (if used), battery remaining, elapsed operating time, remaining operational lifetime, cleaned-cell set, movement status and mission status.
+9.2 Configurable Parameters
+9.3 Two Independent Limits
+Battery capacity and operational lifetime are separate constraints. Battery is an energy budget; operational lifetime is a maximum elapsed operating duration. A run may stop because either limit is reached first.
+9.4 Suggested Energy Model
+For the initial grid model, a transparent discrete energy model is recommended:
+Energy used = (movement steps × movement energy per step) + (cleaned cells × cleaning energy per cell) + (idle time × idle energy rate).
+Battery remaining = max(0, initial battery − energy used). The exact units and coefficients must be documented in each experiment. If time-based movement is used, movement time = traveled distance / movement speed.
+9.5 Robot Stop Conditions
+Mission completed: all required reachable target cells have been cleaned.
+Battery depleted: remaining battery reaches zero or falls below the minimum required for the next action.
+Operational lifetime expired: elapsed operating time reaches the configured limit.
+No reachable uncleaned target: the coverage controller cannot find another valid target.
+User stop: the operator manually stops the simulation.
+Simulation error: invalid state or unrecoverable execution failure.
+If a safety reserve is modeled, the robot should stop before consuming the energy required to reach a designated safe location. This is an optional extension and must be stated in the run configuration.
+10. Search Algorithms
+The application shall implement the following six algorithms. Algorithm implementations must expose a consistent interface so the simulation engine can invoke them and collect comparable search statistics.
+10.1 Common Algorithm Interface
+Each algorithm module should accept: map/graph, start state, goal state, transition-cost function, neighbor ordering, and (where applicable) heuristic function. It should return a structured result containing the path, success/failure status, expanded nodes, generated nodes, frontier/queue statistics where practical, path cost, execution time and termination reason.
+10.2 Heuristic
+For four-directional grid movement with uniform geometric step length, Manhattan distance is a suitable baseline heuristic: h(n) = |row_n − row_goal| + |col_n − col_goal|, optionally multiplied by the minimum step cost. The heuristic must be scaled consistently with the path-cost units. If movement costs differ by terrain or action, the heuristic must remain a lower bound for A* optimality claims.
+10.3 Neighbor Ordering and Reproducibility
+The order in which neighboring cells are considered can affect DFS, Greedy and tie-breaking behavior in other algorithms. The application shall define and record a deterministic neighbor order (for example: Up, Right, Down, Left). Tie-breaking rules must also be deterministic and documented.
+10.4 Search Versus Movement
+Search expansion is a computational operation and must not automatically consume robot battery or move the robot. Only the selected final route, when executed by the simulator, changes the robot position, elapsed time, energy and cleaned cells. This separation is essential for fair algorithm comparison.
+10.5 IDFS Naming
+The user-provided course label is IDFS. The implementation and report should clarify whether the instructor means Iterative Deepening Depth-First Search (commonly abbreviated IDDFS or IDS). This document assumes that standard algorithm. Confirm the course terminology before final implementation.
+11. Cleaning Coverage Strategy
+Point-to-point search finds a route from a start state to a goal state. It does not, by itself, define a complete floor-cleaning policy. The system shall therefore include a coverage controller that uses the selected search algorithm as a route planner.
+11.1 Proposed Coverage Loop
+Initialize the set of reachable, cleanable cells as uncleaned.
+Choose the next uncleaned target using a documented target-selection rule.
+Invoke the selected search algorithm from the robot’s current position to that target.
+If a path is found, execute it step by step and update time, battery and robot position.
+Mark the cells covered by the robot’s cleaning footprint as cleaned.
+Check mission completion and both resource limits.
+If the mission can continue, choose another target and repeat.
+If no reachable target remains, stop and report the remaining uncleaned cells.
+11.2 Target Selection Policy
+For the first version, use a consistent and deterministic target policy across all six algorithms. A recommended baseline is to select the nearest reachable uncleaned target by Manhattan distance, with a stable tie-break rule. The chosen search algorithm then plans the route to that target. To isolate the effect of the search algorithm, the target-selection policy must not change between algorithm runs.
+11.3 Coverage Metrics
+Coverage percentage = (number of cleaned reachable floor cells / total number of reachable cleanable floor cells) × 100. Walls, obstacles and unknown cells are excluded from the denominator. The report must state the denominator and the definition of a cleaned cell.
+11.4 Fairness Caveat
+The repeated-target strategy is a project-level coverage policy, not a proof of globally optimal coverage. The report must distinguish route-planning performance from coverage-policy performance. A separate coverage algorithm may be evaluated as a future extension.
+12. Functional Requirements
+Priority labels: MUST = essential for the first complete release; SHOULD = desirable; COULD = optional enhancement.
+13. Non-Functional Requirements
+14. Data Requirements
+14.1 Map Data
+Original source drawing path/name and file type.
+Map width and height in pixels and grid cells.
+Calibration scale and physical cell size, if available.
+Occupancy state for each cell.
+Start cell and any configured target cells.
+Room/door labels or optional region metadata.
+Map version and last-edited timestamp.
+14.2 Experiment Configuration
+Unique run identifier and timestamp.
+Map identifier/version.
+Selected algorithm and algorithm-specific settings.
+Start and goal/target-selection policy.
+Neighbor ordering and movement model.
+Heuristic name and cost scale, where applicable.
+Battery, lifetime, speed, energy and robot footprint parameters.
+14.3 Run Results
+Algorithm success/failure and termination reason.
+Path sequence and path cost/distance.
+Expanded and generated node counts.
+Peak frontier size, where collected.
+Search execution time.
+Robot movement time and total elapsed simulation time.
+Initial, consumed and remaining battery.
+Cleaned-cell count, reachable cleanable-cell count and coverage percentage.
+Uncleaned reachable cells and any unreachable regions.
+Event log and optional visualization snapshots.
+14.4 Data Persistence
+Map definitions and experiment results should be stored in a simple, documented format. JSON is suitable for map metadata and run configuration; CSV is suitable for tabular metrics. Large arrays may be stored in compressed NumPy formats if needed. The initial version does not require a database server.
+15. User Interface Requirements
+The interface should visually distinguish walls, free cells, unexplored cells, explored cells, final route, robot location and cleaned cells. A legend must be provided; color must not be the only way to communicate state.
+16. Reporting and Performance Metrics
+16.1 Per-Algorithm Report
+Each report shall include: experiment metadata; map and grid resolution; robot configuration; algorithm name and settings; start and goal/coverage policy; path or route result; explored/generated node counts; execution time; path length/cost; robot travel time; battery consumed/remaining; operational lifetime consumed/remaining; cleaned area and coverage percentage; termination reason; and a short factual interpretation of the observed behavior.
+16.2 Comparison Report
+The comparison report shall present all algorithms under the same map and scenario settings. It should include a table and charts for explored nodes, search execution time, path cost, energy consumption and coverage. It must not label an algorithm as universally best based on one metric.
+16.3 Metric Definitions
+16.4 Interpretation Rules
+BFS path optimality is measured in number of steps only when all transitions have equal cost.
+UCS and A* route optimality is measured against the configured non-negative path-cost model.
+Greedy Best-First is not assumed to return an optimal route.
+DFS route quality depends on neighbor order and is not generally optimal.
+IDFS may re-expand states across depth iterations; these repeated expansions should be reflected transparently in the chosen counter.
+Algorithm execution time must not include 3D rendering, user-interface updates or animation delays.
+17. System Architecture and Modules
+17.1 High-Level Data Flow
+Engineering drawing
+      ↓
+Map import + calibration + manual verification
+      ↓
+Digital occupancy grid / environment graph
+      ↓
+Robot configuration + experiment configuration
+      ↓
+Selected search algorithm (BFS / DFS / UCS / Greedy / A* / IDFS)
+      ↓
+Search result (explored states + route)
+      ↓
+Coverage controller + robot movement simulation
+      ↓
+2D / 3D visualization + event log
+      ↓
+Metrics + comparison dashboard + PDF/CSV report
+18. Use Cases and Main Workflow
+18.1 Use Case UC-01: Prepare a Map
+18.2 Use Case UC-02: Configure Robot and Experiment
+18.3 Use Case UC-03: Run Search and Simulation
+18.4 Use Case UC-04: Compare Algorithms
+19. Verification, Validation and Acceptance Criteria
+19.1 Unit Testing
+BFS returns a minimum-step path on small unweighted test grids.
+UCS returns the least-cost path on test graphs with non-negative unequal costs.
+A* returns an optimal path on test cases when the heuristic is admissible and the implementation supports the required graph assumptions.
+Greedy uses h(n) for priority and is not incorrectly evaluated as an optimal algorithm.
+DFS respects the documented neighbor order and avoids uncontrolled infinite revisiting.
+IDFS increases the depth limit and reports repeated expansions according to the documented counting convention.
+Battery and lifetime stop conditions are tested independently and together.
+Coverage percentage excludes walls, unknown cells and unreachable cells according to the stated denominator.
+19.2 Integration Testing
+A validated grid can be passed to every algorithm through the common interface.
+A returned path can be executed by the robot without crossing obstacles.
+Each executed movement updates position, elapsed time and energy correctly.
+Coverage state is reflected consistently in 2D visualization and reports.
+The 3D visualization follows the same route and map geometry as the 2D simulation.
+Saved experiment records can be loaded and compared.
+19.3 Acceptance Criteria
+19.4 Example Test Scenarios
+19.5 Performance Measurement Protocol
+For meaningful comparisons, run each algorithm on identical map versions and scenario configurations. Use the same start state, target policy, movement model, transition costs, heuristic definition and neighbor ordering. Repeat timing measurements several times and report either the median or clearly state the measurement method. Do not include visualization or animation time in search execution time. Preserve raw run data so results can be reproduced.
+20. Assumptions, Constraints and Risks
+21. Development Phases and Deliverables
+21.1 Suggested Demonstration Sequence
+Show the original engineering drawing and explain the map calibration.
+Show the converted occupancy grid and identify free cells, walls, doors and robot start.
+Configure battery capacity and operational lifetime separately.
+Run one point-to-point experiment to demonstrate the six algorithms’ search behavior.
+Run coverage mode and show how the selected algorithm is repeatedly used to reach uncleaned targets.
+Show 2D exploration and robot movement, then the corresponding 3D animation.
+Present the comparison table and explain trade-offs rather than declaring one universal winner.
+Export and open a sample run report.
+22. Glossary
+23. References
+The following authoritative documentation and academic resources are recommended for implementation and terminology. The final project report should cite the specific resources actually used.
+ISO/IEC/IEEE 29148 – Requirements engineering: https://www.iso.org/standard/72089.html
+Russell & Norvig – Artificial Intelligence: A Modern Approach (publisher page): https://aima.cs.berkeley.edu/
+Python Documentation: https://docs.python.org/3/
+OpenCV Documentation: https://docs.opencv.org/
+NumPy Documentation: https://numpy.org/doc/
+Shapely Documentation: https://shapely.readthedocs.io/
+PySide6 / Qt for Python Documentation: https://doc.qt.io/qtforpython-6/
+Ursina Engine Documentation: https://www.ursinaengine.org/
+Matplotlib Documentation: https://matplotlib.org/stable/
+Pandas Documentation: https://pandas.pydata.org/docs/
+pytest Documentation: https://docs.pytest.org/
+ReportLab Documentation: https://docs.reportlab.com/
+Appendix A – Decisions to Confirm After Inspecting the Actual Floor Plan
+Exact floor-plan dimensions and whether the drawing scale is reliable.
+Grid cell size and robot footprint / corridor clearance.
+Whether doors are modeled as permanently open, closed or user-configurable.
+Exact robot start location and whether there are one or multiple start scenarios.
+Whether cleaning is modeled as one cell per visit or by a physical-width footprint.
+Default battery, lifetime, movement speed and energy coefficients for the demonstration.
+Whether the instructor expects the term IDFS or IDDFS and the exact algorithm variant.
+Whether a seventh algorithm is ever required; this baseline intentionally specifies the six confirmed algorithms only.
+Appendix B – Key Academic Integrity and Interpretation Notes
+Do not claim that BFS, DFS, UCS, Greedy, A* or IDDFS alone guarantees full floor coverage. They are used as route/search planners inside a separately defined coverage loop.
+Do not compare path length alone when transition costs differ. Report both geometric distance and accumulated path cost.
+Do not include 3D rendering delay in algorithm execution time.
+Do not interpret simulated battery consumption as a real vacuum cleaner’s measured battery performance.
+State the map resolution, neighbor model, heuristic, cost function, tie-breaking and target-selection policy in experiment reports.
+If the map is manually traced, identify this as a human-assisted digitization step rather than claiming fully automatic floor-plan recognition.

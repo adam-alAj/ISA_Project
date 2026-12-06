@@ -1,0 +1,366 @@
+﻿# 3D removal inventory (pre-change)
+
+Date: 2026-11-12  
+Starting commit: `3663f4e06934197fe652741662b58128e1699c5a` (tag `pre-3d-removal`).  
+Search: `git grep -n -i -E "ursina|panda3d|three_d|3d|3-d|three.dimensional|self_test_3d|soak_3d|capture_3d|AC-06|FR-21|P7\\.|launch 3d|3d simulation"` plus `git ls-files` path-name search.
+
+The pre-change content search returned 1035 text matches in 211 tracked files. Exact 3d is intentionally broad: it matches the substring in every sha256 field, map .3-draft version, a dark-theme color #3DDC84, and image array dimension validation. These are classified as shared false positives and must not be changed. Binary original SRS/Roadmap documents also match the search; they are KEEP-HISTORY and are not edited.
+
+## Content-hit classification
+
+| Path | Matching lines | Classification | Reason / action |
+|---|---:|---|---|
+| `CONTRIBUTING.md` | 1 | EDIT | Shared file contains feature references; rewrite the wording or settings while preserving non-3D behavior. |
+| `data/experiments/run_0159877226f36e27afa9cf7ad14ea27c6502317d18b95ca783e265578ff94bd1_20261112T001622372611_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `data/experiments/run_079c7b94d7e80a64376adcc248712a7e8fce4b971c9755c9d79b36623b651338_20261112T005128828480_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `data/experiments/run_090fedcce9a99f0a658c512e4b2a6f61442b38b31b7c5ebb9d2d05128ce60709_20261112T002852928598_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `data/experiments/run_090fedcce9a99f0a658c512e4b2a6f61442b38b31b7c5ebb9d2d05128ce60709_20261112T003153043462_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `data/experiments/run_4dd46d9429096f9316b962b377372e17f9ab5712127880bce571a4642da4f82a_20261112T004733220606_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `data/experiments/run_4f126776d008c6c7057142519108fdb4078adfb50ef4b4eecd7d24abee2578c5_20261112T004248056881_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `data/experiments/run_57741d3b05520518210d2bbae0acc380895d33560ef0cee1ec120298608730a4_20261112T004858290553_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `data/experiments/run_57741d3b05520518210d2bbae0acc380895d33560ef0cee1ec120298608730a4_20261112T004944282180_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `data/experiments/run_8a624097f2e403890649cab9008e5bc27f5776bae837203853b9003c75924d02_20261112T002855141966_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `data/experiments/run_8a624097f2e403890649cab9008e5bc27f5776bae837203853b9003c75924d02_20261112T002906534037_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `data/experiments/run_8a624097f2e403890649cab9008e5bc27f5776bae837203853b9003c75924d02_20261112T003012984649_0000.json` | 2 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `data/experiments/run_8a624097f2e403890649cab9008e5bc27f5776bae837203853b9003c75924d02_20261112T003159761501_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `data/experiments/run_8a624097f2e403890649cab9008e5bc27f5776bae837203853b9003c75924d02_20261112T003231003676_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `data/experiments/run_8a624097f2e403890649cab9008e5bc27f5776bae837203853b9003c75924d02_20261112T003348768835_0000.json` | 2 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `data/experiments/run_91b3074248c01af7fd1b8c0afddb978c63320208adf107a4baa650f6ed49629b_20261112T002850906597_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `data/experiments/run_91b3074248c01af7fd1b8c0afddb978c63320208adf107a4baa650f6ed49629b_20261112T003146548951_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `data/experiments/run_96c47e9a2c5ed5aec452d92383f0b8ac927374dbf0113d3cf5cae80ef9d73096_20261112T001623901717_0000.json` | 3 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `data/experiments/run_97723b9d2062ea65fc27df127093a1cb9bddcbc6e4bb99d1c5f5c8cfddfd98a2_20261112T001624697708_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `data/experiments/run_97723b9d2062ea65fc27df127093a1cb9bddcbc6e4bb99d1c5f5c8cfddfd98a2_20261112T001631836056_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `data/experiments/run_97723b9d2062ea65fc27df127093a1cb9bddcbc6e4bb99d1c5f5c8cfddfd98a2_20261112T001724720158_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `data/experiments/run_bbff7bf7fe81d5c48c66d45c474b183639cb567a2fa7eeed8ff4bcbb631512d7_20261112T003848613186_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `data/experiments/run_c2e8b3ff60f589fd1a25612f3ae0bba281f75073cd0f49ad68f3c2e237e4f3f9_20261112T001623571443_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `data/experiments/run_ed1eeaca95cf5383ac4f52019c143eb9aacfd1d77b47d3b48f087a09a98e60ae_20261112T002853698284_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `data/experiments/run_ed1eeaca95cf5383ac4f52019c143eb9aacfd1d77b47d3b48f087a09a98e60ae_20261112T003156180340_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `data/experiments/run_f3e0d51005a59d7be41fda6768340f0b4fc1a9ad5b26997a17899c65ab46dac0_20261112T004529399469_0000.events.jsonl` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `data/experiments/run_f3e0d51005a59d7be41fda6768340f0b4fc1a9ad5b26997a17899c65ab46dac0_20261112T004529399469_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `data/experiments/runs.csv` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `data/maps/department_v0_3/department_map.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `DOCS/00_requirements_digest.md` | 3 | EDIT | Shared file contains feature references; rewrite the wording or settings while preserving non-3D behavior. |
+| `DOCS/00_Shared_Context_and_Rules.md` | 4 | EDIT | Shared file contains feature references; rewrite the wording or settings while preserving non-3D behavior. |
+| `DOCS/3d_demo_checklist.md` | 10 | REMOVE | Feature-only P7 design/checklist/implementation artifact; preserve findings in the removal ADR. |
+| `DOCS/3d_design.md` | 10 | REMOVE | Feature-only P7 design/checklist/implementation artifact; preserve findings in the removal ADR. |
+| `DOCS/adr/ADR-0006-three-d-integration.md` | 7 | KEEP-HISTORY | Historical decision/test evidence; rewrite current status and retain factual history. |
+| `DOCS/adr/README.md` | 1 | KEEP-HISTORY | Historical decision/test evidence; rewrite current status and retain factual history. |
+| `DOCS/brand/ui_audit.md` | 1 | EDIT | Shared file contains feature references; rewrite the wording or settings while preserving non-3D behavior. |
+| `DOCS/coding_standards.md` | 1 | EDIT | Shared file contains feature references; rewrite the wording or settings while preserving non-3D behavior. |
+| `DOCS/environment.md` | 1 | EDIT | Shared file contains feature references; rewrite the wording or settings while preserving non-3D behavior. |
+| `DOCS/environment_api.md` | 2 | EDIT | Shared file contains feature references; rewrite the wording or settings while preserving non-3D behavior. |
+| `DOCS/img/ui_after/contrast_dark_scale_1.0.csv` | 15 | EDIT | Generated UI contrast snapshot includes the removed launcher page; regenerate the report for seven pages. |
+| `DOCS/img/ui_after/contrast_dark_scale_1.0.json` | 30 | EDIT | Generated UI contrast snapshot includes the removed launcher page; regenerate the report for seven pages. |
+| `DOCS/img/ui_after/contrast_dark_scale_1.25.csv` | 15 | EDIT | Generated UI contrast snapshot includes the removed launcher page; regenerate the report for seven pages. |
+| `DOCS/img/ui_after/contrast_dark_scale_1.25.json` | 30 | EDIT | Generated UI contrast snapshot includes the removed launcher page; regenerate the report for seven pages. |
+| `DOCS/img/ui_after/contrast_dark_scale_1.5.csv` | 15 | EDIT | Generated UI contrast snapshot includes the removed launcher page; regenerate the report for seven pages. |
+| `DOCS/img/ui_after/contrast_dark_scale_1.5.json` | 30 | EDIT | Generated UI contrast snapshot includes the removed launcher page; regenerate the report for seven pages. |
+| `DOCS/img/ui_after/contrast_light_scale_1.0.csv` | 15 | EDIT | Generated UI contrast snapshot includes the removed launcher page; regenerate the report for seven pages. |
+| `DOCS/img/ui_after/contrast_light_scale_1.0.json` | 30 | EDIT | Generated UI contrast snapshot includes the removed launcher page; regenerate the report for seven pages. |
+| `DOCS/img/ui_after/contrast_light_scale_1.25.csv` | 15 | EDIT | Generated UI contrast snapshot includes the removed launcher page; regenerate the report for seven pages. |
+| `DOCS/img/ui_after/contrast_light_scale_1.25.json` | 30 | EDIT | Generated UI contrast snapshot includes the removed launcher page; regenerate the report for seven pages. |
+| `DOCS/img/ui_after/contrast_light_scale_1.5.csv` | 15 | EDIT | Generated UI contrast snapshot includes the removed launcher page; regenerate the report for seven pages. |
+| `DOCS/img/ui_after/contrast_light_scale_1.5.json` | 30 | EDIT | Generated UI contrast snapshot includes the removed launcher page; regenerate the report for seven pages. |
+| `DOCS/img/ui_before/contrast_dark_scale_1.0.csv` | 15 | EDIT | Generated UI contrast snapshot includes the removed launcher page; regenerate the report for seven pages. |
+| `DOCS/img/ui_before/contrast_dark_scale_1.0.json` | 30 | EDIT | Generated UI contrast snapshot includes the removed launcher page; regenerate the report for seven pages. |
+| `DOCS/img/ui_before/contrast_dark_scale_1.25.csv` | 15 | EDIT | Generated UI contrast snapshot includes the removed launcher page; regenerate the report for seven pages. |
+| `DOCS/img/ui_before/contrast_dark_scale_1.25.json` | 30 | EDIT | Generated UI contrast snapshot includes the removed launcher page; regenerate the report for seven pages. |
+| `DOCS/img/ui_before/contrast_dark_scale_1.5.csv` | 15 | EDIT | Generated UI contrast snapshot includes the removed launcher page; regenerate the report for seven pages. |
+| `DOCS/img/ui_before/contrast_dark_scale_1.5.json` | 30 | EDIT | Generated UI contrast snapshot includes the removed launcher page; regenerate the report for seven pages. |
+| `DOCS/img/ui_before/contrast_light_scale_1.0.csv` | 15 | EDIT | Generated UI contrast snapshot includes the removed launcher page; regenerate the report for seven pages. |
+| `DOCS/img/ui_before/contrast_light_scale_1.0.json` | 30 | EDIT | Generated UI contrast snapshot includes the removed launcher page; regenerate the report for seven pages. |
+| `DOCS/img/ui_before/contrast_light_scale_1.25.csv` | 15 | EDIT | Generated UI contrast snapshot includes the removed launcher page; regenerate the report for seven pages. |
+| `DOCS/img/ui_before/contrast_light_scale_1.25.json` | 30 | EDIT | Generated UI contrast snapshot includes the removed launcher page; regenerate the report for seven pages. |
+| `DOCS/img/ui_before/contrast_light_scale_1.5.csv` | 15 | EDIT | Generated UI contrast snapshot includes the removed launcher page; regenerate the report for seven pages. |
+| `DOCS/img/ui_before/contrast_light_scale_1.5.json` | 30 | EDIT | Generated UI contrast snapshot includes the removed launcher page; regenerate the report for seven pages. |
+| `DOCS/known_issues.md` | 1 | KEEP-HISTORY | Historical decision/test evidence; rewrite current status and retain factual history. |
+| `DOCS/smoke_test_results.md` | 1 | KEEP-HISTORY | Historical decision/test evidence; rewrite current status and retain factual history. |
+| `DOCS/task_board.csv` | 23 | EDIT | Shared file contains feature references; rewrite the wording or settings while preserving non-3D behavior. |
+| `DOCS/team_charter.md` | 3 | EDIT | Shared file contains feature references; rewrite the wording or settings while preserving non-3D behavior. |
+| `DOCS/three_d_feasibility.md` | 4 | REMOVE | Feature-only P7 design/checklist/implementation artifact; preserve findings in the removal ADR. |
+| `DOCS/traceability_matrix.csv` | 2 | EDIT | Shared file contains feature references; rewrite the wording or settings while preserving non-3D behavior. |
+| `DOCS/ui_design.md` | 2 | EDIT | Shared file contains feature references; rewrite the wording or settings while preserving non-3D behavior. |
+| `PROMPTS/01_P0_Project_Setup_and_Requirements_Baseline.md` | 8 | EDIT | Shared file contains feature references; rewrite the wording or settings while preserving non-3D behavior. |
+| `PROMPTS/03_P2_Map_Processing_and_Environment_Model.md` | 2 | EDIT | Shared file contains feature references; rewrite the wording or settings while preserving non-3D behavior. |
+| `PROMPTS/05_P4_Search_Algorithms_Engine.md` | 1 | EDIT | Shared file contains feature references; rewrite the wording or settings while preserving non-3D behavior. |
+| `PROMPTS/06_P5_Coverage_Controller_and_Simulation_Engine.md` | 1 | EDIT | Shared file contains feature references; rewrite the wording or settings while preserving non-3D behavior. |
+| `PROMPTS/07_P6_2D_Visualization_and_Desktop_UI.md` | 1 | EDIT | Shared file contains feature references; rewrite the wording or settings while preserving non-3D behavior. |
+| `PROMPTS/08_P7_3D_Environment_and_Robot_Animation.md` | 29 | KEEP-HISTORY | Move the prompt to docs/prompts_archive and prepend the descoping banner. |
+| `PROMPTS/09_P8_Analytics_Comparison_and_Reporting.md` | 1 | EDIT | Shared file contains feature references; rewrite the wording or settings while preserving non-3D behavior. |
+| `PROMPTS/10_P9_Integration_QA_and_Performance_Validation.md` | 1 | EDIT | Shared file contains feature references; rewrite the wording or settings while preserving non-3D behavior. |
+| `PROMPTS/11_P10_Documentation_Demo_and_Final_Delivery.md` | 3 | EDIT | Shared file contains feature references; rewrite the wording or settings while preserving non-3D behavior. |
+| `prototypes/ui_3d_feasibility/cycle_benchmark.py` | 2 | REMOVE | Feature-only renderer, protocol, test, script, prototype, or capture. |
+| `prototypes/ui_3d_feasibility/cycle_results.csv` | 10 | REMOVE | Feature-only renderer, protocol, test, script, prototype, or capture. |
+| `prototypes/ui_3d_feasibility/launcher.py` | 18 | REMOVE | Feature-only renderer, protocol, test, script, prototype, or capture. |
+| `prototypes/ui_3d_feasibility/README.md` | 2 | REMOVE | Feature-only renderer, protocol, test, script, prototype, or capture. |
+| `prototypes/ui_3d_feasibility/ursina_worker.py` | 6 | REMOVE | Feature-only renderer, protocol, test, script, prototype, or capture. |
+| `README.md` | 1 | EDIT | Shared file contains feature references; rewrite the wording or settings while preserving non-3D behavior. |
+| `reports/qa/p5_gate_result.md` | 2 | KEEP-HISTORY | Historical decision/test evidence; rewrite current status and retain factual history. |
+| `reports/qa/p6_gate_result.md` | 1 | KEEP-HISTORY | Historical decision/test evidence; rewrite current status and retain factual history. |
+| `reports/qa/p6_status.md` | 2 | KEEP-HISTORY | Historical decision/test evidence; rewrite current status and retain factual history. |
+| `reports/qa/p7_implementation_report.md` | 10 | REMOVE | Feature-only P7 design/checklist/implementation artifact; preserve findings in the removal ADR. |
+| `reports/sample/benchmarks/comparison_coverage.pdf` | 3 | SHARED — DO NOT TOUCH | Experiment/map records and stored reports; preserve raw experiment data. |
+| `reports/sample/benchmarks/comparison_point_to_point.pdf` | 1 | SHARED — DO NOT TOUCH | Experiment/map records and stored reports; preserve raw experiment data. |
+| `reports/sample/benchmarks/experiments/run_141d0f22b3a15216835505f05cad1210b130250cf29d90501b9e8e92332b925e_20261112T002237064520_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_141d0f22b3a15216835505f05cad1210b130250cf29d90501b9e8e92332b925e_20261112T002237097430_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_141d0f22b3a15216835505f05cad1210b130250cf29d90501b9e8e92332b925e_20261112T002237131541_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_141d0f22b3a15216835505f05cad1210b130250cf29d90501b9e8e92332b925e_20261112T002237156585_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_141d0f22b3a15216835505f05cad1210b130250cf29d90501b9e8e92332b925e_20261112T002237196153_0000.json` | 2 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_182294a5ce6ce50ca2c36ee7559374829230bb03a69b8ae0f5dcfbaa9a224937_20261112T002235897985_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_182294a5ce6ce50ca2c36ee7559374829230bb03a69b8ae0f5dcfbaa9a224937_20261112T002235930263_0000.json` | 2 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_182294a5ce6ce50ca2c36ee7559374829230bb03a69b8ae0f5dcfbaa9a224937_20261112T002235960165_0000.json` | 2 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_182294a5ce6ce50ca2c36ee7559374829230bb03a69b8ae0f5dcfbaa9a224937_20261112T002235997913_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_182294a5ce6ce50ca2c36ee7559374829230bb03a69b8ae0f5dcfbaa9a224937_20261112T002236014223_0000.json` | 2 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_6a1bc6f7c164a0a7fc060c20a14014f40e03c7208b386f7eee655e52d856961d_20261112T002235439126_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_6a1bc6f7c164a0a7fc060c20a14014f40e03c7208b386f7eee655e52d856961d_20261112T002235718223_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_6a1bc6f7c164a0a7fc060c20a14014f40e03c7208b386f7eee655e52d856961d_20261112T002235738912_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_6a1bc6f7c164a0a7fc060c20a14014f40e03c7208b386f7eee655e52d856961d_20261112T002235758184_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_6a1bc6f7c164a0a7fc060c20a14014f40e03c7208b386f7eee655e52d856961d_20261112T002235763863_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_72b0efa56c5265d9a40200e397e35769dd844441fc348d685f129135b0a795cf_20261112T002237764511_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_72b0efa56c5265d9a40200e397e35769dd844441fc348d685f129135b0a795cf_20261112T002237820336_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_72b0efa56c5265d9a40200e397e35769dd844441fc348d685f129135b0a795cf_20261112T002237870580_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_72b0efa56c5265d9a40200e397e35769dd844441fc348d685f129135b0a795cf_20261112T002237942315_0000.json` | 2 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_72b0efa56c5265d9a40200e397e35769dd844441fc348d685f129135b0a795cf_20261112T002238006053_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_74eb21ee56dff1a8920d4c3ebb256bc1bb1a9bd17b5a15de4a5a2b23725e6b4a_20261112T002238953735_0000.events.jsonl` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_74eb21ee56dff1a8920d4c3ebb256bc1bb1a9bd17b5a15de4a5a2b23725e6b4a_20261112T002238953735_0000.json` | 2 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_74eb21ee56dff1a8920d4c3ebb256bc1bb1a9bd17b5a15de4a5a2b23725e6b4a_20261112T002239042893_0000.events.jsonl` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_74eb21ee56dff1a8920d4c3ebb256bc1bb1a9bd17b5a15de4a5a2b23725e6b4a_20261112T002239042893_0000.json` | 2 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_74eb21ee56dff1a8920d4c3ebb256bc1bb1a9bd17b5a15de4a5a2b23725e6b4a_20261112T002239130891_0000.events.jsonl` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_74eb21ee56dff1a8920d4c3ebb256bc1bb1a9bd17b5a15de4a5a2b23725e6b4a_20261112T002239130891_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_74eb21ee56dff1a8920d4c3ebb256bc1bb1a9bd17b5a15de4a5a2b23725e6b4a_20261112T002239239791_0000.events.jsonl` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_74eb21ee56dff1a8920d4c3ebb256bc1bb1a9bd17b5a15de4a5a2b23725e6b4a_20261112T002239239791_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_74eb21ee56dff1a8920d4c3ebb256bc1bb1a9bd17b5a15de4a5a2b23725e6b4a_20261112T002239347926_0000.events.jsonl` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_74eb21ee56dff1a8920d4c3ebb256bc1bb1a9bd17b5a15de4a5a2b23725e6b4a_20261112T002239347926_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_778689cb2c2ea35a4978df95405d904ad9fdefe0c6ea566999fb673d08e33238_20261112T002237372799_0000.events.jsonl` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_778689cb2c2ea35a4978df95405d904ad9fdefe0c6ea566999fb673d08e33238_20261112T002237372799_0000.json` | 4 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_778689cb2c2ea35a4978df95405d904ad9fdefe0c6ea566999fb673d08e33238_20261112T002237409220_0000.events.jsonl` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_778689cb2c2ea35a4978df95405d904ad9fdefe0c6ea566999fb673d08e33238_20261112T002237409220_0000.json` | 3 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_778689cb2c2ea35a4978df95405d904ad9fdefe0c6ea566999fb673d08e33238_20261112T002237464492_0000.events.jsonl` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_778689cb2c2ea35a4978df95405d904ad9fdefe0c6ea566999fb673d08e33238_20261112T002237464492_0000.json` | 3 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_778689cb2c2ea35a4978df95405d904ad9fdefe0c6ea566999fb673d08e33238_20261112T002237533787_0000.events.jsonl` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_778689cb2c2ea35a4978df95405d904ad9fdefe0c6ea566999fb673d08e33238_20261112T002237533787_0000.json` | 3 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_778689cb2c2ea35a4978df95405d904ad9fdefe0c6ea566999fb673d08e33238_20261112T002237581823_0000.events.jsonl` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_778689cb2c2ea35a4978df95405d904ad9fdefe0c6ea566999fb673d08e33238_20261112T002237581823_0000.json` | 3 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_7a74c71ca606f45eab6be36463cab4a069f202341a62cee07db008002b5deb8c_20261112T002240297562_0000.events.jsonl` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_7a74c71ca606f45eab6be36463cab4a069f202341a62cee07db008002b5deb8c_20261112T002240297562_0000.json` | 2 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_7a74c71ca606f45eab6be36463cab4a069f202341a62cee07db008002b5deb8c_20261112T002240375615_0000.events.jsonl` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_7a74c71ca606f45eab6be36463cab4a069f202341a62cee07db008002b5deb8c_20261112T002240375615_0000.json` | 2 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_7a74c71ca606f45eab6be36463cab4a069f202341a62cee07db008002b5deb8c_20261112T002240413955_0000.events.jsonl` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_7a74c71ca606f45eab6be36463cab4a069f202341a62cee07db008002b5deb8c_20261112T002240413955_0000.json` | 2 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_7a74c71ca606f45eab6be36463cab4a069f202341a62cee07db008002b5deb8c_20261112T002240480615_0000.events.jsonl` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_7a74c71ca606f45eab6be36463cab4a069f202341a62cee07db008002b5deb8c_20261112T002240480615_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_7a74c71ca606f45eab6be36463cab4a069f202341a62cee07db008002b5deb8c_20261112T002240551306_0000.events.jsonl` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_7a74c71ca606f45eab6be36463cab4a069f202341a62cee07db008002b5deb8c_20261112T002240551306_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_bfa5603f99373d77d839e7a0f087bb531d562ce8e53d5f9aa780185ce36bc2e1_20261112T002239611217_0000.json` | 4 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_bfa5603f99373d77d839e7a0f087bb531d562ce8e53d5f9aa780185ce36bc2e1_20261112T002239700862_0000.json` | 4 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_bfa5603f99373d77d839e7a0f087bb531d562ce8e53d5f9aa780185ce36bc2e1_20261112T002239806545_0000.json` | 3 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_bfa5603f99373d77d839e7a0f087bb531d562ce8e53d5f9aa780185ce36bc2e1_20261112T002239947475_0000.json` | 3 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_bfa5603f99373d77d839e7a0f087bb531d562ce8e53d5f9aa780185ce36bc2e1_20261112T002240021100_0000.json` | 3 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_d3f317a221b6909083d81cc1666d75347d46e2b48671796091e3bb8d0671d293_20261112T002236147849_0000.json` | 4 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_d3f317a221b6909083d81cc1666d75347d46e2b48671796091e3bb8d0671d293_20261112T002236181369_0000.json` | 3 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_d3f317a221b6909083d81cc1666d75347d46e2b48671796091e3bb8d0671d293_20261112T002236214483_0000.json` | 3 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_d3f317a221b6909083d81cc1666d75347d46e2b48671796091e3bb8d0671d293_20261112T002236256057_0000.json` | 3 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_d3f317a221b6909083d81cc1666d75347d46e2b48671796091e3bb8d0671d293_20261112T002236293156_0000.json` | 3 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_e2b9ed6ebcadc86a91408ee3485ddde70033474a4cf5a589048fd05d8ed98da5_20261112T002236424442_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_e2b9ed6ebcadc86a91408ee3485ddde70033474a4cf5a589048fd05d8ed98da5_20261112T002236454116_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_e2b9ed6ebcadc86a91408ee3485ddde70033474a4cf5a589048fd05d8ed98da5_20261112T002236478884_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_e2b9ed6ebcadc86a91408ee3485ddde70033474a4cf5a589048fd05d8ed98da5_20261112T002236505871_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_e2b9ed6ebcadc86a91408ee3485ddde70033474a4cf5a589048fd05d8ed98da5_20261112T002236556368_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_e7e2e632b66587e6dafaf73b3c98876e69a973ef70ef347c7dd7d0d33c07797f_20261112T002238307995_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_e7e2e632b66587e6dafaf73b3c98876e69a973ef70ef347c7dd7d0d33c07797f_20261112T002238399312_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_e7e2e632b66587e6dafaf73b3c98876e69a973ef70ef347c7dd7d0d33c07797f_20261112T002238480704_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_e7e2e632b66587e6dafaf73b3c98876e69a973ef70ef347c7dd7d0d33c07797f_20261112T002238593865_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_e7e2e632b66587e6dafaf73b3c98876e69a973ef70ef347c7dd7d0d33c07797f_20261112T002238680565_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_fbda4b147721c215878c1bdd592d18a28716e88c696bcdcb6d2b9bd5b47ccf5c_20261112T002236781174_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_fbda4b147721c215878c1bdd592d18a28716e88c696bcdcb6d2b9bd5b47ccf5c_20261112T002236814584_0000.json` | 2 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_fbda4b147721c215878c1bdd592d18a28716e88c696bcdcb6d2b9bd5b47ccf5c_20261112T002236843590_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_fbda4b147721c215878c1bdd592d18a28716e88c696bcdcb6d2b9bd5b47ccf5c_20261112T002236874739_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/run_fbda4b147721c215878c1bdd592d18a28716e88c696bcdcb6d2b9bd5b47ccf5c_20261112T002236897936_0000.json` | 1 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/experiments/runs.csv` | 15 | SHARED — DO NOT TOUCH | False-positive substring in stored SHA-256 value or version 0.3-draft; run/map data is unchanged. |
+| `reports/sample/benchmarks/sample_point_to_point_bfs.pdf` | 2 | SHARED — DO NOT TOUCH | Experiment/map records and stored reports; preserve raw experiment data. |
+| `reports/sample/comparison_coverage.pdf` | 1 | SHARED — DO NOT TOUCH | Experiment/map records and stored reports; preserve raw experiment data. |
+| `reports/sample/comparison_point_to_point.pdf` | 1 | SHARED — DO NOT TOUCH | Experiment/map records and stored reports; preserve raw experiment data. |
+| `reports/sample/experiments/run_0762af09eceab9d957d50caf2206db4cbd24a5a5ddcb7f1d7f665118051d737d_20261112T002104180689_0000.events.jsonl` | 1 | SHARED — DO NOT TOUCH | Experiment/map records and stored reports; preserve raw experiment data. |
+| `reports/sample/experiments/run_0762af09eceab9d957d50caf2206db4cbd24a5a5ddcb7f1d7f665118051d737d_20261112T002104180689_0000.json` | 1 | SHARED — DO NOT TOUCH | Experiment/map records and stored reports; preserve raw experiment data. |
+| `reports/sample/experiments/run_0fb9433ed17b216945ad226d3a1590c3c911fe947530eca1f493267868efee11_20261112T002104286248_0000.json` | 1 | SHARED — DO NOT TOUCH | Experiment/map records and stored reports; preserve raw experiment data. |
+| `reports/sample/experiments/run_14b8055ee2fb4b321be41ed894cb2bd46f20af3583c15211bfa7c8ca374715b8_20261112T002104496724_0000.json` | 1 | SHARED — DO NOT TOUCH | Experiment/map records and stored reports; preserve raw experiment data. |
+| `reports/sample/experiments/run_33574c120227508f436005a963d210174c491b625484ad138bc5d737b5603e82_20261112T002104444660_0000.events.jsonl` | 1 | SHARED — DO NOT TOUCH | Experiment/map records and stored reports; preserve raw experiment data. |
+| `reports/sample/experiments/run_33574c120227508f436005a963d210174c491b625484ad138bc5d737b5603e82_20261112T002104444660_0000.json` | 3 | SHARED — DO NOT TOUCH | Experiment/map records and stored reports; preserve raw experiment data. |
+| `reports/sample/experiments/run_731208db7c203e0a397e17ac0fe6f448beb644ac12ac255d4116f415fbbaea99_20261112T002104000910_0000.json` | 1 | SHARED — DO NOT TOUCH | Experiment/map records and stored reports; preserve raw experiment data. |
+| `reports/sample/experiments/run_9d7ec6bb95f88bbf03f5225fc17b991c1c231f10a346acc935e6a9f0e2b8a1a0_20261112T002103570012_0000.json` | 2 | SHARED — DO NOT TOUCH | Experiment/map records and stored reports; preserve raw experiment data. |
+| `reports/sample/experiments/run_b07697df9e7fed8f4db9ef0ce97958dfc4cf933b32104af0f778babcb59ddc3a_20261112T002103865773_0000.json` | 1 | SHARED — DO NOT TOUCH | Experiment/map records and stored reports; preserve raw experiment data. |
+| `reports/sample/experiments/run_b1343fca1fd3d1d60280b84c8e92374aa0c469714eda4536641436252513b8da_20261112T002104568146_0000.events.jsonl` | 1 | SHARED — DO NOT TOUCH | Experiment/map records and stored reports; preserve raw experiment data. |
+| `reports/sample/experiments/run_b1343fca1fd3d1d60280b84c8e92374aa0c469714eda4536641436252513b8da_20261112T002104568146_0000.json` | 3 | SHARED — DO NOT TOUCH | Experiment/map records and stored reports; preserve raw experiment data. |
+| `reports/sample/experiments/run_c6bcdfac1ff78fb2038d82bac025d8ddbbc7ae53821878739a3637be5d45bb58_20261112T002104079928_0000.json` | 1 | SHARED — DO NOT TOUCH | Experiment/map records and stored reports; preserve raw experiment data. |
+| `reports/sample/experiments/run_ecbd4b50a4e27440df1a4cb6cfcc11eb5b579f29db25052fa0fc0fe2c9a7a1b1_20261112T002103930413_0000.json` | 1 | SHARED — DO NOT TOUCH | Experiment/map records and stored reports; preserve raw experiment data. |
+| `reports/sample/experiments/run_f6cd381abdb1da659a193b609535a6b9e60908c49cfc06410bc42e37ae9ae987_20261112T002104358493_0000.json` | 1 | SHARED — DO NOT TOUCH | Experiment/map records and stored reports; preserve raw experiment data. |
+| `reports/sample/experiments/run_fe5c369fbdf48025ee69fd97c3bd76d645188a7e587e83dff18c97ecf4bdc10c_20261112T002104131249_0000.json` | 3 | SHARED — DO NOT TOUCH | Experiment/map records and stored reports; preserve raw experiment data. |
+| `reports/sample/experiments/runs.csv` | 3 | SHARED — DO NOT TOUCH | Experiment/map records and stored reports; preserve raw experiment data. |
+| `reports/sample/sample_point_to_point_bfs.pdf` | 2 | SHARED — DO NOT TOUCH | Experiment/map records and stored reports; preserve raw experiment data. |
+| `requirements.txt` | 1 | EDIT | Shared file contains feature references; rewrite the wording or settings while preserving non-3D behavior. |
+| `scripts/capture_ui_screens.py` | 1 | EDIT | Shared file contains feature references; rewrite the wording or settings while preserving non-3D behavior. |
+| `scripts/check_core_ui_imports.py` | 1 | EDIT | Shared file contains feature references; rewrite the wording or settings while preserving non-3D behavior. |
+| `scripts/smoke_test.py` | 4 | EDIT | Shared file contains feature references; rewrite the wording or settings while preserving non-3D behavior. |
+| `scripts/three_d_self_test.py` | 6 | REMOVE | Feature-only renderer, protocol, test, script, prototype, or capture. |
+| `scripts/ui_screenshots.py` | 1 | EDIT | Shared file contains feature references; rewrite the wording or settings while preserving non-3D behavior. |
+| `src/app/main_window.py` | 40 | EDIT | Shared file contains feature references; rewrite the wording or settings while preserving non-3D behavior. |
+| `src/app/strings.py` | 1 | EDIT | Shared file contains feature references; rewrite the wording or settings while preserving non-3D behavior. |
+| `src/app/theme/map_palette.py` | 1 | EDIT | Shared file contains feature references; rewrite the wording or settings while preserving non-3D behavior. |
+| `src/app/theme/tokens.py` | 2 | SHARED — DO NOT TOUCH | Contains shared coordinate/image/theme logic; 3D match is a shared helper, array dimensionality, or color hex. |
+| `src/environment/coords.py` | 2 | SHARED — DO NOT TOUCH | Contains shared coordinate/image/theme logic; 3D match is a shared helper, array dimensionality, or color hex. |
+| `src/map_processing/overlay.py` | 1 | SHARED — DO NOT TOUCH | Contains shared coordinate/image/theme logic; 3D match is a shared helper, array dimensionality, or color hex. |
+| `src/map_processing/preprocess.py` | 1 | SHARED — DO NOT TOUCH | Contains shared coordinate/image/theme logic; 3D match is a shared helper, array dimensionality, or color hex. |
+| `src/visualization/README.md` | 1 | EDIT | Shared file contains feature references; rewrite the wording or settings while preserving non-3D behavior. |
+| `src/visualization/three_d/__init__.py` | 1 | REMOVE | Feature-only renderer, protocol, test, script, prototype, or capture. |
+| `src/visualization/three_d/client.py` | 14 | REMOVE | Feature-only renderer, protocol, test, script, prototype, or capture. |
+| `src/visualization/three_d/coords.py` | 1 | REMOVE | Feature-only renderer, protocol, test, script, prototype, or capture. |
+| `src/visualization/three_d/meshing.py` | 1 | REMOVE | Feature-only renderer, protocol, test, script, prototype, or capture. |
+| `src/visualization/three_d/player.py` | 7 | REMOVE | Feature-only renderer, protocol, test, script, prototype, or capture. |
+| `src/visualization/three_d/protocol.py` | 6 | REMOVE | Feature-only renderer, protocol, test, script, prototype, or capture. |
+| `src/visualization/three_d/worker.py` | 16 | REMOVE | Feature-only renderer, protocol, test, script, prototype, or capture. |
+| `tests/three_d/test_geometry.py` | 4 | REMOVE | Feature-only renderer, protocol, test, script, prototype, or capture. |
+| `tests/three_d/test_protocol.py` | 1 | REMOVE | Feature-only renderer, protocol, test, script, prototype, or capture. |
+| `tests/ui/test_p6_gate.py` | 1 | EDIT | Shared file contains feature references; rewrite the wording or settings while preserving non-3D behavior. |
+
+## File/folder-name hits
+
+The following tracked paths include `3d`, `three_d`, `p7`, or `ursina` in their names. The same classification rules above apply; explicit action is shown below.
+
+| Path | Classification | Action |
+|---|---|---|
+
+| `DOCS/3d_demo_checklist.md` | REMOVE | Feature-only asset/code/test/script/prototype; remove. |
+
+| `DOCS/3d_design.md` | REMOVE | Feature-only asset/code/test/script/prototype; remove. |
+
+| `DOCS/img/3d_simulation_launcher.png` | REMOVE | Feature-only asset/code/test/script/prototype; remove. |
+
+| `DOCS/img/three_d_scene.png` | REMOVE | Feature-only asset/code/test/script/prototype; remove. |
+
+| `DOCS/three_d_feasibility.md` | REMOVE | Feature-only asset/code/test/script/prototype; remove. |
+
+| `PROMPTS/08_P7_3D_Environment_and_Robot_Animation.md` | KEEP-HISTORY | Move into docs/prompts_archive with descoping banner. |
+
+| `data/experiments/run_96c47e9a2c5ed5aec452d92383f0b8ac927374dbf0113d3cf5cae80ef9d73096_20261112T001623901717_0000.events.jsonl` | SHARED — DO NOT TOUCH | Run record with false-positive sha256; preserve. |
+
+| `data/experiments/run_96c47e9a2c5ed5aec452d92383f0b8ac927374dbf0113d3cf5cae80ef9d73096_20261112T001623901717_0000.json` | SHARED — DO NOT TOUCH | Run record with false-positive sha256; preserve. |
+
+| `prototypes/ui_3d_feasibility/README.md` | REMOVE | Feature-only asset/code/test/script/prototype; remove. |
+
+| `prototypes/ui_3d_feasibility/cycle_benchmark.py` | REMOVE | Feature-only asset/code/test/script/prototype; remove. |
+
+| `prototypes/ui_3d_feasibility/cycle_results.csv` | REMOVE | Feature-only asset/code/test/script/prototype; remove. |
+
+| `prototypes/ui_3d_feasibility/launcher.py` | REMOVE | Feature-only asset/code/test/script/prototype; remove. |
+
+| `prototypes/ui_3d_feasibility/ursina_worker.py` | REMOVE | Feature-only asset/code/test/script/prototype; remove. |
+
+| `reports/qa/p7_implementation_report.md` | REMOVE | Feature-only asset/code/test/script/prototype; remove. |
+
+| `reports/sample/benchmarks/experiments/run_778689cb2c2ea35a4978df95405d904ad9fdefe0c6ea566999fb673d08e33238_20261112T002237372799_0000.events.jsonl` | SHARED — DO NOT TOUCH | Run record with false-positive sha256; preserve. |
+
+| `reports/sample/benchmarks/experiments/run_778689cb2c2ea35a4978df95405d904ad9fdefe0c6ea566999fb673d08e33238_20261112T002237372799_0000.json` | SHARED — DO NOT TOUCH | Run record with false-positive sha256; preserve. |
+
+| `reports/sample/benchmarks/experiments/run_778689cb2c2ea35a4978df95405d904ad9fdefe0c6ea566999fb673d08e33238_20261112T002237409220_0000.events.jsonl` | SHARED — DO NOT TOUCH | Run record with false-positive sha256; preserve. |
+
+| `reports/sample/benchmarks/experiments/run_778689cb2c2ea35a4978df95405d904ad9fdefe0c6ea566999fb673d08e33238_20261112T002237409220_0000.json` | SHARED — DO NOT TOUCH | Run record with false-positive sha256; preserve. |
+
+| `reports/sample/benchmarks/experiments/run_778689cb2c2ea35a4978df95405d904ad9fdefe0c6ea566999fb673d08e33238_20261112T002237464492_0000.events.jsonl` | SHARED — DO NOT TOUCH | Run record with false-positive sha256; preserve. |
+
+| `reports/sample/benchmarks/experiments/run_778689cb2c2ea35a4978df95405d904ad9fdefe0c6ea566999fb673d08e33238_20261112T002237464492_0000.json` | SHARED — DO NOT TOUCH | Run record with false-positive sha256; preserve. |
+
+| `reports/sample/benchmarks/experiments/run_778689cb2c2ea35a4978df95405d904ad9fdefe0c6ea566999fb673d08e33238_20261112T002237533787_0000.events.jsonl` | SHARED — DO NOT TOUCH | Run record with false-positive sha256; preserve. |
+
+| `reports/sample/benchmarks/experiments/run_778689cb2c2ea35a4978df95405d904ad9fdefe0c6ea566999fb673d08e33238_20261112T002237533787_0000.json` | SHARED — DO NOT TOUCH | Run record with false-positive sha256; preserve. |
+
+| `reports/sample/benchmarks/experiments/run_778689cb2c2ea35a4978df95405d904ad9fdefe0c6ea566999fb673d08e33238_20261112T002237581823_0000.events.jsonl` | SHARED — DO NOT TOUCH | Run record with false-positive sha256; preserve. |
+
+| `reports/sample/benchmarks/experiments/run_778689cb2c2ea35a4978df95405d904ad9fdefe0c6ea566999fb673d08e33238_20261112T002237581823_0000.json` | SHARED — DO NOT TOUCH | Run record with false-positive sha256; preserve. |
+
+| `reports/sample/benchmarks/experiments/run_bfa5603f99373d77d839e7a0f087bb531d562ce8e53d5f9aa780185ce36bc2e1_20261112T002239611217_0000.events.jsonl` | SHARED — DO NOT TOUCH | Run record with false-positive sha256; preserve. |
+
+| `reports/sample/benchmarks/experiments/run_bfa5603f99373d77d839e7a0f087bb531d562ce8e53d5f9aa780185ce36bc2e1_20261112T002239611217_0000.json` | SHARED — DO NOT TOUCH | Run record with false-positive sha256; preserve. |
+
+| `reports/sample/benchmarks/experiments/run_bfa5603f99373d77d839e7a0f087bb531d562ce8e53d5f9aa780185ce36bc2e1_20261112T002239700862_0000.events.jsonl` | SHARED — DO NOT TOUCH | Run record with false-positive sha256; preserve. |
+
+| `reports/sample/benchmarks/experiments/run_bfa5603f99373d77d839e7a0f087bb531d562ce8e53d5f9aa780185ce36bc2e1_20261112T002239700862_0000.json` | SHARED — DO NOT TOUCH | Run record with false-positive sha256; preserve. |
+
+| `reports/sample/benchmarks/experiments/run_bfa5603f99373d77d839e7a0f087bb531d562ce8e53d5f9aa780185ce36bc2e1_20261112T002239806545_0000.events.jsonl` | SHARED — DO NOT TOUCH | Run record with false-positive sha256; preserve. |
+
+| `reports/sample/benchmarks/experiments/run_bfa5603f99373d77d839e7a0f087bb531d562ce8e53d5f9aa780185ce36bc2e1_20261112T002239806545_0000.json` | SHARED — DO NOT TOUCH | Run record with false-positive sha256; preserve. |
+
+| `reports/sample/benchmarks/experiments/run_bfa5603f99373d77d839e7a0f087bb531d562ce8e53d5f9aa780185ce36bc2e1_20261112T002239947475_0000.events.jsonl` | SHARED — DO NOT TOUCH | Run record with false-positive sha256; preserve. |
+
+| `reports/sample/benchmarks/experiments/run_bfa5603f99373d77d839e7a0f087bb531d562ce8e53d5f9aa780185ce36bc2e1_20261112T002239947475_0000.json` | SHARED — DO NOT TOUCH | Run record with false-positive sha256; preserve. |
+
+| `reports/sample/benchmarks/experiments/run_bfa5603f99373d77d839e7a0f087bb531d562ce8e53d5f9aa780185ce36bc2e1_20261112T002240021100_0000.events.jsonl` | SHARED — DO NOT TOUCH | Run record with false-positive sha256; preserve. |
+
+| `reports/sample/benchmarks/experiments/run_bfa5603f99373d77d839e7a0f087bb531d562ce8e53d5f9aa780185ce36bc2e1_20261112T002240021100_0000.json` | SHARED — DO NOT TOUCH | Run record with false-positive sha256; preserve. |
+
+| `reports/sample/benchmarks/experiments/run_d3f317a221b6909083d81cc1666d75347d46e2b48671796091e3bb8d0671d293_20261112T002236147849_0000.events.jsonl` | SHARED — DO NOT TOUCH | Run record with false-positive sha256; preserve. |
+
+| `reports/sample/benchmarks/experiments/run_d3f317a221b6909083d81cc1666d75347d46e2b48671796091e3bb8d0671d293_20261112T002236147849_0000.json` | SHARED — DO NOT TOUCH | Run record with false-positive sha256; preserve. |
+
+| `reports/sample/benchmarks/experiments/run_d3f317a221b6909083d81cc1666d75347d46e2b48671796091e3bb8d0671d293_20261112T002236181369_0000.events.jsonl` | SHARED — DO NOT TOUCH | Run record with false-positive sha256; preserve. |
+
+| `reports/sample/benchmarks/experiments/run_d3f317a221b6909083d81cc1666d75347d46e2b48671796091e3bb8d0671d293_20261112T002236181369_0000.json` | SHARED — DO NOT TOUCH | Run record with false-positive sha256; preserve. |
+
+| `reports/sample/benchmarks/experiments/run_d3f317a221b6909083d81cc1666d75347d46e2b48671796091e3bb8d0671d293_20261112T002236214483_0000.events.jsonl` | SHARED — DO NOT TOUCH | Run record with false-positive sha256; preserve. |
+
+| `reports/sample/benchmarks/experiments/run_d3f317a221b6909083d81cc1666d75347d46e2b48671796091e3bb8d0671d293_20261112T002236214483_0000.json` | SHARED — DO NOT TOUCH | Run record with false-positive sha256; preserve. |
+
+| `reports/sample/benchmarks/experiments/run_d3f317a221b6909083d81cc1666d75347d46e2b48671796091e3bb8d0671d293_20261112T002236256057_0000.events.jsonl` | SHARED — DO NOT TOUCH | Run record with false-positive sha256; preserve. |
+
+| `reports/sample/benchmarks/experiments/run_d3f317a221b6909083d81cc1666d75347d46e2b48671796091e3bb8d0671d293_20261112T002236256057_0000.json` | SHARED — DO NOT TOUCH | Run record with false-positive sha256; preserve. |
+
+| `reports/sample/benchmarks/experiments/run_d3f317a221b6909083d81cc1666d75347d46e2b48671796091e3bb8d0671d293_20261112T002236293156_0000.events.jsonl` | SHARED — DO NOT TOUCH | Run record with false-positive sha256; preserve. |
+
+| `reports/sample/benchmarks/experiments/run_d3f317a221b6909083d81cc1666d75347d46e2b48671796091e3bb8d0671d293_20261112T002236293156_0000.json` | SHARED — DO NOT TOUCH | Run record with false-positive sha256; preserve. |
+
+| `reports/sample/experiments/run_33574c120227508f436005a963d210174c491b625484ad138bc5d737b5603e82_20261112T002104444660_0000.events.jsonl` | REMOVE | Feature-only asset/code/test/script/prototype; remove. |
+
+| `reports/sample/experiments/run_33574c120227508f436005a963d210174c491b625484ad138bc5d737b5603e82_20261112T002104444660_0000.json` | REMOVE | Feature-only asset/code/test/script/prototype; remove. |
+
+| `reports/sample/experiments/run_b1343fca1fd3d1d60280b84c8e92374aa0c469714eda4536641436252513b8da_20261112T002104568146_0000.events.jsonl` | REMOVE | Feature-only asset/code/test/script/prototype; remove. |
+
+| `reports/sample/experiments/run_b1343fca1fd3d1d60280b84c8e92374aa0c469714eda4536641436252513b8da_20261112T002104568146_0000.json` | REMOVE | Feature-only asset/code/test/script/prototype; remove. |
+
+| `reports/sample/experiments/run_fe5c369fbdf48025ee69fd97c3bd76d645188a7e587e83dff18c97ecf4bdc10c_20261112T002104131249_0000.events.jsonl` | REMOVE | Feature-only asset/code/test/script/prototype; remove. |
+
+| `reports/sample/experiments/run_fe5c369fbdf48025ee69fd97c3bd76d645188a7e587e83dff18c97ecf4bdc10c_20261112T002104131249_0000.json` | REMOVE | Feature-only asset/code/test/script/prototype; remove. |
+
+| `scripts/three_d_self_test.py` | REMOVE | Feature-only asset/code/test/script/prototype; remove. |
+
+| `src/visualization/simulation_3d.py` | REMOVE | Feature-only asset/code/test/script/prototype; remove. |
+
+| `src/visualization/three_d/__init__.py` | REMOVE | Feature-only asset/code/test/script/prototype; remove. |
+
+| `src/visualization/three_d/client.py` | REMOVE | Feature-only asset/code/test/script/prototype; remove. |
+
+| `src/visualization/three_d/coords.py` | REMOVE | Feature-only asset/code/test/script/prototype; remove. |
+
+| `src/visualization/three_d/meshing.py` | REMOVE | Feature-only asset/code/test/script/prototype; remove. |
+
+| `src/visualization/three_d/player.py` | REMOVE | Feature-only asset/code/test/script/prototype; remove. |
+
+| `src/visualization/three_d/protocol.py` | REMOVE | Feature-only asset/code/test/script/prototype; remove. |
+
+| `src/visualization/three_d/worker.py` | REMOVE | Feature-only asset/code/test/script/prototype; remove. |
+
+| `tests/three_d/__init__.py` | REMOVE | Feature-only asset/code/test/script/prototype; remove. |
+
+| `tests/three_d/test_geometry.py` | REMOVE | Feature-only asset/code/test/script/prototype; remove. |
+
+| `tests/three_d/test_protocol.py` | REMOVE | Feature-only asset/code/test/script/prototype; remove. |
+
+## Shared contracts explicitly preserved
+
+- Keep `src/environment/coords.py` metric/pixel/grid transforms and its public `cell_to_world` helper because `tests/test_p2_environment.py` exercises the shared transform contract; it has a non-3D import path. Preserve the event/snapshot classes and schemas exactly.
+- Keep map palettes and theme tokens; the substring `3D` in `#3DDC84` is a hexadecimal color value.
+- Keep NumPy image dimensionality validation (`image.ndim == 2 or 3`), map metadata version `0.3-draft`, and all experiment JSON/JSONL/CSV and sample benchmark source data.
+- Keep original SRS/Roadmap DOCX files unchanged. Reclassify only local traceability/task-board entries and record the deviation in the new ADR and deviation log.
+
+
+## Requirement-count control
+
+Traceability rows before this change: 50 total, 39 MUST and 10 SHOULD (remaining entries are other priorities/types). After this change: 50 total, 39 MUST and 10 SHOULD. AC-06 remains visibly MUST with status Descoped — pending instructor acknowledgement; it is not counted as passed or removed. FR-21 remains SHOULD with a descoped status. This preserves the original requirement priorities and makes the approval dependency visible.

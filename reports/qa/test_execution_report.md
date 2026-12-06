@@ -1,7 +1,21 @@
 # P9 test execution report
 
-Date: 2026-11-15. Raw user-provided PowerShell transcripts are retained in
-`reports/qa/evidence/`.
+Date: 2026-12-06 (current verification). Historical raw transcripts are retained
+in `reports/qa/evidence/`.
+
+## Current verification (2026-12-06)
+
+| Command | Result | Evidence |
+|---|---|---|
+| `python -m pytest -q` | 105 passed in 81.60 s | `reports/qa/p9_gate_verification_2026-12-06.md` |
+| targeted coverage (`src.environment`, `src.robot`, `src.algorithms`, `src.coverage`, `src.analytics`, fail-under 85) | 86 passed, 87.89% | same |
+| `ruff check src tests scripts` | All checks passed | same |
+| `python scripts/smoke_test.py` | 12/12 PASS | same |
+| `python scripts/verify_package.py` | PASS | same |
+| `python scripts/verify_final_dataset.py` | PASS (48 records, 97 files, 24 rows) | `data/experiments/final/final_manifest.json` |
+| Five responsiveness runs | 5/5 PASS, max gap 29.93 ms | `reports/qa/evidence/p9_responsiveness_2026-12-06.txt` |
+
+## Historical records (2026-11-15)
 
 ## Runs received
 

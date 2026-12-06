@@ -48,6 +48,34 @@ Safety reserve is recorded as a provisional configuration field defaulting to ze
 
 At a 0.10 m grid, speed 0.25 m/s and default energy coefficients, one eastward step takes `0.10 / 0.25 = 0.4 s`. A 0.30 m cleaning disc covers nine traversable cell centers in an open area. The action costs `0.05 + 9 × 0.02 = 0.23` units. From the defaults, battery becomes `99.77` units and lifetime becomes `1,799.6` seconds. `tests/robot/test_robot.py` encodes this example.
 
-## Freeze status
+## Verified behaviour (2026-12-06)
 
-P3 robot behavior is implemented against the documented P2 draft interface. The P2 API/map and this robot API remain unfrozen until the required tests run in Python 3.12 and the authorized reviewer signs the applicable freeze statements.
+The model above is implemented and exercised by the final dataset. From
+`data/experiments/final/` (case `p2p_deepest`, BFS, 0.10 m cells):
+
+- 93 cardinal steps cost `93 × 0.05 = 4.65` units of movement energy plus
+  `285 × 0.02 = 5.70` units for newly cleaned cells, leaving
+  `100 − 10.35 = 89.65` units; the recorded consumption is 10.35 units.
+- 93 steps at 0.25 m/s take `93 × 0.4 = 37.2` simulated seconds; the record
+  shows `lifetime_consumed_s = 37.2` and `lifetime_remaining_s = 1762.8`.
+- DFS's 1,179-step route consumes the full 100-unit battery at step 1,038 and
+  stops at the last valid cell, exactly as the atomic-action rule requires.
+
+Tests: `tests/robot/test_robot.py::test_worked_example_one_step_updates_position_cleaning_energy_and_time`
+encodes the one-step example; `test_resource_limits_are_independent_and_battery_precedes_lifetime`,
+`test_exact_boundary_step_executes_then_reports_both_limits`,
+`test_zero_initial_resource_stops_immediately`,
+`test_invalid_moves_are_atomic_and_reasoned` and
+`test_ten_thousand_seeded_move_attempts_preserve_invariants` cover the boundary
+and safety rules. Robot and stop-condition interfaces are frozen under ADR-0014
+and ADR-0017.
+
+## Caveats
+
+- Every coefficient is a documented simulation assumption. The default
+  capacity of 100 units is not a watt-hour figure, and simulated battery life
+  must not be presented as a prediction for a commercial vacuum.
+- There is no return-to-dock or safe-state behaviour; `safety_reserve_units`
+  defaults to 0 and is only recorded.
+- Optional turning time/energy are zero in all delivered runs.
+- The cleaning disc is a model of a 0.30 m width, not a measured brush path.

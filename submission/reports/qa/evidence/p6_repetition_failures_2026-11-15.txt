@@ -1,0 +1,3318 @@
+....................................................................... [ 75%]
+.......................                                                  [100%]
+95 passed in 105.64s (0:01:45)
+........................................................................ [ 91%]
+.......                                                                  [100%]
+=============================== tests coverage ================================
+______________ coverage: platform win32, python 3.12.10-final-0 _______________
+
+Name                                   Stmts   Miss  Cover   Missing
+--------------------------------------------------------------------
+src\algorithms\__init__.py                 4      0   100%
+src\algorithms\_common.py                 84      3    96%   19-21
+src\algorithms\astar.py                   49      6    88%   20, 23, 36, 40, 42, 47
+src\algorithms\bfs.py                     40      1    98%   31
+src\algorithms\dfs.py                     43      5    88%   18, 21, 30, 36, 53
+src\algorithms\greedy.py                  45      5    89%   20, 23, 34, 41, 55
+src\algorithms\heuristics.py              37     29    22%   13, 21-49
+src\algorithms\iddfs.py                   64      6    91%   24, 27, 40, 44, 47, 62
+src\algorithms\idfs.py                     3      3     0%   3-7
+src\algorithms\problem.py                 65      9    86%   31, 33, 48-49, 52, 62, 65, 87, 101
+src\algorithms\registry.py                19      1    95%   40
+src\algorithms\result.py                  45      4    91%   40, 42, 44, 46
+src\algorithms\ucs.py                     45      5    89%   20, 23, 33, 37, 42
+src\analytics\__init__.py                  0      0   100%
+src\analytics\benchmark.py                12      0   100%
+src\analytics\comparison.py               56      1    98%   27
+src\analytics\extract.py                   6      6     0%   3-21
+src\analytics\metrics.py                 107     18    83%   15, 24, 43, 45, 73-76, 110-118, 180, 182, 184
+src\analytics\records.py                 131     19    85%   23-29, 59-60, 66, 68-69, 140, 143, 147, 155, 159, 167-168
+src\analytics\report_generator.py          2      2     0%   2-11
+src\analytics\summary.py                  26      0   100%
+src\coverage\__init__.py                   3      0   100%
+src\coverage\cleanable.py                 38      2    95%   28, 37
+src\coverage\controller.py               118     19    84%   46-47, 49, 51-52, 54-55, 60, 65-68, 70-71, 89, 92, 113, 118-119
+src\coverage\target_policy.py             73      2    97%   55, 88
+src\environment\__init__.py                4      0   100%
+src\environment\cleaning_state.py         16      2    88%   13, 20
+src\environment\components.py             39      3    92%   11, 15, 32
+src\environment\coords.py                 31      2    94%   15, 39
+src\environment\environment.py             0      0   100%
+src\environment\graph.py                   4      4     0%   3-10
+src\environment\grid_builder.py            0      0   100%
+src\environment\grid_map.py               39      3    92%   24, 26, 47
+src\environment\inflation.py              20      1    95%   9
+src\environment\obstacle_detector.py       0      0   100%
+src\environment\validation.py             66      7    89%   37-38, 40, 43, 60, 70-71
+src\robot\__init__.py                      4      0   100%
+src\robot\battery.py                      26      7    73%   21, 26-28, 33, 39, 45
+src\robot\config.py                       61      8    87%   44, 48, 56, 58, 60, 73, 101-102
+src\robot\footprint.py                    37      3    92%   27, 36, 39
+src\robot\lifetime.py                     23      6    74%   20, 25-27, 32, 38
+src\robot\state.py                        36      3    92%   52, 54, 56
+src\robot\vacuum_robot.py                194     14    93%   83, 85, 156-157, 168, 170, 193, 218, 220, 222, 226, 248-249, 269
+--------------------------------------------------------------------
+TOTAL                                   1715    209    88%
+Coverage HTML written to dir reports/qa/coverage_html
+Required test coverage of 85% reached. Total coverage: 87.81%
+79 passed in 87.45s (0:01:27)
+P6 responsiveness repetition 1/5
+department_coverage_elapsed_s=14.102; ui_updates=286; ui_update_rate_hz=20.28; max_gui_timer_gap_ms=164.97; max_poll_ms=35.66; max_overlay_ms=32.94; max_foreground_ms=0.00; stop_reason=battery_depleted
+F
+================================== FAILURES ===================================
+______ test_p6_department_coverage_responsiveness_through_terminal_stop _______
+
+qtbot = <pytestqt.qtbot.QtBot object at 0x000002A6B8161670>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002A6B81616A0>
+
+    def test_p6_department_coverage_responsiveness_through_terminal_stop(qtbot, monkeypatch):
+        """Measure GUI stalls/update rate through a complete, resource-limited run."""
+        controller = AppController(data_root=ROOT / "data")
+        controller.load_department_map()
+        window = MainWindow(controller)
+        qtbot.addWidget(window)
+        window.show()
+        window.speed_slider.setValue(6)  # fastest presentation setting; capped at ~29.4 Hz
+        callback_times = []
+        poll_durations_ms = []
+        overlay_durations_ms = []
+        foreground_durations_ms = []
+        original_poll = window._poll_run
+        original_overlay = window.sim_canvas.set_overlay
+        original_foreground = MapCanvas.drawForeground
+    
+        def measured_poll():
+            poll_started = time.perf_counter()
+            callback_times.append(time.perf_counter())
+            try:
+                original_poll()
+            finally:
+                poll_durations_ms.append((time.perf_counter() - poll_started) * 1000)
+    
+        def measured_overlay(**kwargs):
+            overlay_started = time.perf_counter()
+            try:
+                return original_overlay(**kwargs)
+            finally:
+                overlay_durations_ms.append((time.perf_counter() - overlay_started) * 1000)
+    
+        def measured_foreground(canvas, painter, rect):
+            paint_started = time.perf_counter()
+            try:
+                return original_foreground(canvas, painter, rect)
+            finally:
+                foreground_durations_ms.append((time.perf_counter() - paint_started) * 1000)
+    
+        window._poll_run = measured_poll
+        window.sim_canvas.set_overlay = measured_overlay
+        monkeypatch.setattr(MapCanvas, "drawForeground", measured_foreground)
+        timer_times = []
+        timer = QTimer(window)
+        timer.setInterval(10)
+        timer.timeout.connect(lambda: timer_times.append(time.perf_counter()))
+        timer.start()
+        started = time.perf_counter()
+        window._start_run()
+        _wait_finished(qtbot, window, timeout=60_000)
+        elapsed = time.perf_counter() - started
+        timer.stop()
+        timer_gaps_ms = [(b-a)*1000 for a,b in zip(timer_times,timer_times[1:])]
+        update_rate_hz = len(callback_times) / elapsed
+        max_stall_ms = max(timer_gaps_ms, default=0.0)
+        print(f"department_coverage_elapsed_s={elapsed:.3f}; ui_updates={len(callback_times)}; "
+              f"ui_update_rate_hz={update_rate_hz:.2f}; max_gui_timer_gap_ms={max_stall_ms:.2f}; "
+              f"max_poll_ms={max(poll_durations_ms, default=0.0):.2f}; "
+              f"max_overlay_ms={max(overlay_durations_ms, default=0.0):.2f}; "
+              f"max_foreground_ms={max(foreground_durations_ms, default=0.0):.2f}; "
+              f"stop_reason={controller.run_result.stop_reason.value}")
+        assert controller.run_result is not None
+>       assert max_stall_ms < 100.0
+E       assert 164.9748000781983 < 100.0
+
+tests\ui\test_p6_gate.py:220: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/ui/test_p6_gate.py::test_p6_department_coverage_responsiveness_through_terminal_stop
+1 failed in 15.05s
+FAIL: P6 responsiveness repetition 1
+P6 responsiveness repetition 2/5
+department_coverage_elapsed_s=16.495; ui_updates=351; ui_update_rate_hz=21.28; max_gui_timer_gap_ms=64.81; max_poll_ms=24.83; max_overlay_ms=24.53; max_foreground_ms=0.00; stop_reason=battery_depleted
+.
+1 passed in 17.18s
+P6 responsiveness repetition 3/5
+department_coverage_elapsed_s=7.170; ui_updates=152; ui_update_rate_hz=21.20; max_gui_timer_gap_ms=67.99; max_poll_ms=29.67; max_overlay_ms=29.37; max_foreground_ms=0.00; stop_reason=battery_depleted
+.
+1 passed in 8.02s
+P6 responsiveness repetition 4/5
+department_coverage_elapsed_s=7.130; ui_updates=150; ui_update_rate_hz=21.04; max_gui_timer_gap_ms=91.64; max_poll_ms=21.30; max_overlay_ms=20.98; max_foreground_ms=0.00; stop_reason=battery_depleted
+.
+1 passed in 7.81s
+P6 responsiveness repetition 5/5
+department_coverage_elapsed_s=8.632; ui_updates=182; ui_update_rate_hz=21.08; max_gui_timer_gap_ms=107.56; max_poll_ms=43.84; max_overlay_ms=43.50; max_foreground_ms=0.00; stop_reason=battery_depleted
+F
+================================== FAILURES ===================================
+______ test_p6_department_coverage_responsiveness_through_terminal_stop _______
+
+qtbot = <pytestqt.qtbot.QtBot object at 0x000002A83C2317F0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000002A83C231820>
+
+    def test_p6_department_coverage_responsiveness_through_terminal_stop(qtbot, monkeypatch):
+        """Measure GUI stalls/update rate through a complete, resource-limited run."""
+        controller = AppController(data_root=ROOT / "data")
+        controller.load_department_map()
+        window = MainWindow(controller)
+        qtbot.addWidget(window)
+        window.show()
+        window.speed_slider.setValue(6)  # fastest presentation setting; capped at ~29.4 Hz
+        callback_times = []
+        poll_durations_ms = []
+        overlay_durations_ms = []
+        foreground_durations_ms = []
+        original_poll = window._poll_run
+        original_overlay = window.sim_canvas.set_overlay
+        original_foreground = MapCanvas.drawForeground
+    
+        def measured_poll():
+            poll_started = time.perf_counter()
+            callback_times.append(time.perf_counter())
+            try:
+                original_poll()
+            finally:
+                poll_durations_ms.append((time.perf_counter() - poll_started) * 1000)
+    
+        def measured_overlay(**kwargs):
+            overlay_started = time.perf_counter()
+            try:
+                return original_overlay(**kwargs)
+            finally:
+                overlay_durations_ms.append((time.perf_counter() - overlay_started) * 1000)
+    
+        def measured_foreground(canvas, painter, rect):
+            paint_started = time.perf_counter()
+            try:
+                return original_foreground(canvas, painter, rect)
+            finally:
+                foreground_durations_ms.append((time.perf_counter() - paint_started) * 1000)
+    
+        window._poll_run = measured_poll
+        window.sim_canvas.set_overlay = measured_overlay
+        monkeypatch.setattr(MapCanvas, "drawForeground", measured_foreground)
+        timer_times = []
+        timer = QTimer(window)
+        timer.setInterval(10)
+        timer.timeout.connect(lambda: timer_times.append(time.perf_counter()))
+        timer.start()
+        started = time.perf_counter()
+        window._start_run()
+        _wait_finished(qtbot, window, timeout=60_000)
+        elapsed = time.perf_counter() - started
+        timer.stop()
+        timer_gaps_ms = [(b-a)*1000 for a,b in zip(timer_times,timer_times[1:])]
+        update_rate_hz = len(callback_times) / elapsed
+        max_stall_ms = max(timer_gaps_ms, default=0.0)
+        print(f"department_coverage_elapsed_s={elapsed:.3f}; ui_updates={len(callback_times)}; "
+              f"ui_update_rate_hz={update_rate_hz:.2f}; max_gui_timer_gap_ms={max_stall_ms:.2f}; "
+              f"max_poll_ms={max(poll_durations_ms, default=0.0):.2f}; "
+              f"max_overlay_ms={max(overlay_durations_ms, default=0.0):.2f}; "
+              f"max_foreground_ms={max(foreground_durations_ms, default=0.0):.2f}; "
+              f"stop_reason={controller.run_result.stop_reason.value}")
+        assert controller.run_result is not None
+>       assert max_stall_ms < 100.0
+E       assert 107.55980014801025 < 100.0
+
+tests\ui\test_p6_gate.py:220: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/ui/test_p6_gate.py::test_p6_department_coverage_responsiveness_through_terminal_stop
+1 failed in 9.41s
+FAIL: P6 responsiveness repetition 5
+I001 [*] Import block is un-sorted or un-formatted
+ --> scripts\capture_ui_screens.py:2:1
+  |
+1 |   """Capture the seven retained desktop screens offscreen for P6 review artifacts."""
+2 | / from pathlib import Path
+3 | | import os
+4 | | import sys
+5 | | import tempfile
+  | |_______________^
+6 |
+7 |   ROOT = Path(__file__).resolve().parents[1]
+  |
+help: Organize imports
+  |
+1 | �"""Capture the seven retained desktop screens offscreen for P6 review artifacts."""
+  - from pathlib import Path
+2 | import os
+3 | import sys
+4 | import tempfile
+5 + from pathlib import Path
+6 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> scripts\capture_ui_screens.py:12:1
+   |
+10 |   os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+11 |
+12 | / from PySide6.QtWidgets import QApplication
+13 | | from src.app.app_controller import AppController
+14 | | from src.app.main_window import MainWindow
+15 | | from src.visualization.two_d.map_canvas import MapCanvas
+   | |________________________________________________________^
+help: Organize imports
+   |
+12 | from PySide6.QtWidgets import QApplication
+13 +
+14 | from src.app.app_controller import AppController
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> scripts\check_env.py:3:1
+  |
+1 |   """Validate the supported Python environment and the removed graphics runtime."""
+2 |
+3 | / from __future__ import annotations
+4 | |
+5 | | import importlib.metadata
+6 | | import sys
+  | |__________^
+help: Organize imports
+  |
+7 |
+  -
+8 | REQUIRED = (
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> scripts\generate_sample_reports.py:2:1
+  |
+1 |   """Generate reproducible P8 sample records and PDFs from real tiny-map runs."""
+2 | / from __future__ import annotations
+3 | |
+4 | | from pathlib import Path
+5 | | import sys
+6 | |
+7 | | import numpy as np
+  | |__________________^
+8 |
+9 |   ROOT = Path(__file__).resolve().parents[1]
+  |
+help: Organize imports
+  |
+3 |
+4 + import sys
+5 | from pathlib import Path
+  - import sys
+6 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> scripts\generate_sample_reports.py:12:1
+   |
+10 |   if str(ROOT) not in sys.path:
+11 |       sys.path.insert(0, str(ROOT))
+12 | / from src.analytics.records import load_run_record
+13 | | from src.analytics.benchmark import benchmark_repetitions
+14 | | from src.app.app_controller import AppController
+15 | | from src.reporting.report_generator import generate_comparison_pdf, generate_run_pdf
+   | |____________________________________________________________________________________^
+16 |   OUTPUT = ROOT / "reports" / "sample" / "benchmarks"
+17 |   ALGORITHMS = ("bfs", "dfs", "ucs", "greedy", "astar", "iddfs")
+   |
+help: Organize imports
+   |
+11 |     sys.path.insert(0, str(ROOT))
+12 + from src.analytics.benchmark import benchmark_repetitions
+13 | from src.analytics.records import load_run_record
+   - from src.analytics.benchmark import benchmark_repetitions
+14 | from src.app.app_controller import AppController
+15 | from src.reporting.report_generator import generate_comparison_pdf, generate_run_pdf
+16 +
+17 | OUTPUT = ROOT / "reports" / "sample" / "benchmarks"
+   |
+
+PLC0206 Extracting value from dictionary without calling `.items()`
+  --> scripts\generate_sample_reports.py:26:9
+   |
+24 |     grid = np.zeros((6, 6), dtype=np.uint8)
+25 |     grid[2, 2] = 1
+26 |     for mode in records:
+   |         ^^^^^^^^^^^^^^^
+27 |         for algorithm in ALGORITHMS:
+28 |             measured = 0
+   |
+  ::: scripts\generate_sample_reports.py:52:13
+   |
+50 |                 ("seed", "warmup_discarded", "warmup_seconds_discarded", "repetitions", "samples_s",
+51 |                  "median_s", "q1_s", "q3_s", "iqr_s", "machine")}
+52 |             records[mode].extend(load_run_record(path) for path in record_paths)
+   |             -------------
+53 |     (OUTPUT / "timing_protocol.json").write_text(__import__("json").dumps(timing, indent=2), encoding="utf-8")
+54 |     generate_run_pdf(records["point_to_point"][0], OUTPUT / "sample_point_to_point_bfs.pdf")
+   |
+help: Use `for mode, value in records.items()` instead
+
+B023 Function definition does not bind loop variable `algorithm`
+  --> scripts\generate_sample_reports.py:36:57
+   |
+34 |                 if not controller.set_start((0, 0)):
+35 |                     raise RuntimeError("sample map start rejected")
+36 |                 controller.algorithm, controller.mode = algorithm, mode
+   |                                                         ^^^^^^^^^
+37 |                 controller.experiment_seed = seed
+38 |                 if mode == "point_to_point" and not controller.set_goal((5, 5)):
+   |
+
+B023 Function definition does not bind loop variable `mode`
+  --> scripts\generate_sample_reports.py:36:68
+   |
+34 |                 if not controller.set_start((0, 0)):
+35 |                     raise RuntimeError("sample map start rejected")
+36 |                 controller.algorithm, controller.mode = algorithm, mode
+   |                                                                    ^^^^
+37 |                 controller.experiment_seed = seed
+38 |                 if mode == "point_to_point" and not controller.set_goal((5, 5)):
+   |
+
+B023 Function definition does not bind loop variable `mode`
+  --> scripts\generate_sample_reports.py:38:20
+   |
+36 |                 controller.algorithm, controller.mode = algorithm, mode
+37 |                 controller.experiment_seed = seed
+38 |                 if mode == "point_to_point" and not controller.set_goal((5, 5)):
+   |                    ^^^^
+39 |                     raise RuntimeError("sample goal rejected")
+40 |                 result = controller.run()
+   |
+
+B023 Function definition does not bind loop variable `mode`
+  --> scripts\generate_sample_reports.py:41:60
+   |
+39 |                     raise RuntimeError("sample goal rejected")
+40 |                 result = controller.run()
+41 |                 planner_time = (result.execution_time_s if mode == "point_to_point"
+   |                                                            ^^^^
+42 |                                 else result.planner_wall_time_s)
+43 |                 measured += 1
+   |
+
+B023 Function definition does not bind loop variable `record_paths`
+  --> scripts\generate_sample_reports.py:46:21
+   |
+44 |                 # Call one is the discarded warm-up. Persist only the five measured runs.
+45 |                 if measured > 1:
+46 |                     record_paths.append(controller.record_completed_run(result))
+   |                     ^^^^^^^^^^^^
+47 |                 return result, planner_time
+48 |             summary = benchmark_repetitions(run_once, repetitions=5, seed=17)
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> scripts\measure_map_frame.py:2:1
+  |
+1 |   """Measure fixed-size Qt map rendering latency on the 127x120 grid."""
+2 | / from pathlib import Path
+3 | | import os, sys, time, statistics
+  | |________________________________^
+4 |   os.environ.setdefault("QT_QPA_PLATFORM","offscreen")
+5 |   ROOT=Path(__file__).resolve().parents[1]; sys.path.insert(0,str(ROOT))
+  |
+help: Organize imports
+  |
+1 | """Measure fixed-size Qt map rendering latency on the 127x120 grid."""
+2 + import os
+3 + import statistics
+4 + import sys
+5 + import time
+6 | from pathlib import Path
+  - import os, sys, time, statistics
+7 +
+8 | os.environ.setdefault("QT_QPA_PLATFORM","offscreen")
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> scripts\measure_map_frame.py:6:1
+   |
+ 4 |   os.environ.setdefault("QT_QPA_PLATFORM","offscreen")
+ 5 |   ROOT=Path(__file__).resolve().parents[1]; sys.path.insert(0,str(ROOT))
+ 6 | / import numpy as np
+ 7 | | from PySide6.QtWidgets import QApplication
+ 8 | | from src.visualization.two_d.map_canvas import MapCanvas
+   | |________________________________________________________^
+ 9 |
+10 |   def main():
+   |
+help: Organize imports
+   |
+7  | from PySide6.QtWidgets import QApplication
+8  +
+9  | from src.visualization.two_d.map_canvas import MapCanvas
+10 |
+11 +
+12 | def main():
+   |
+
+F401 [*] `sys` imported but unused
+ --> scripts\smoke_test.py:7:8
+  |
+5 | import importlib.metadata
+6 | import os
+7 | import sys
+  |        ^^^
+8 | import tempfile
+9 | import traceback
+  |
+help: Remove unused import: `sys`
+  |
+6 | import os
+  - import sys
+7 | import tempfile
+  |
+
+UP035 [*] Import from `collections.abc` instead: `Callable`
+  --> scripts\smoke_test.py:11:1
+   |
+ 9 | import traceback
+10 | from pathlib import Path
+11 | from typing import Callable
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Import from `collections.abc`
+   |
+10 | from pathlib import Path
+   - from typing import Callable
+11 + from collections.abc import Callable
+12 |
+   |
+
+BLE001 Do not catch blind exception: `Exception`
+  --> scripts\smoke_test.py:18:12
+   |
+16 |     try:
+17 |         check()
+18 |     except Exception as exc:  # smoke test must continue to report every package
+   |            ^^^^^^^^^
+19 |         print(f"FAIL {name}: {type(exc).__name__}: {exc}")
+20 |         traceback.print_exc()
+   |
+
+UP035 [*] Import from `collections.abc` instead: `Iterable`
+  --> scripts\ui_screenshots.py:24:1
+   |
+22 | from dataclasses import dataclass
+23 | from pathlib import Path
+24 | from typing import Iterable
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+25 |
+26 | ROOT = Path(__file__).resolve().parents[1]
+   |
+help: Import from `collections.abc`
+   |
+23 | from pathlib import Path
+   - from typing import Iterable
+24 + from collections.abc import Iterable
+25 |
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> scripts\ui_screenshots.py:30:1
+   |
+28 |       sys.path.insert(0, str(ROOT))
+29 |
+30 | / from PySide6.QtCore import Qt
+31 | | from PySide6.QtGui import QColor, QGuiApplication
+32 | | from PySide6.QtWidgets import (
+33 | |     QApplication,
+34 | |     QAbstractButton,
+35 | |     QAbstractSpinBox,
+36 | |     QComboBox,
+37 | |     QLabel,
+38 | |     QLineEdit,
+39 | |     QListView,
+40 | |     QListWidget,
+41 | |     QTableView,
+42 | |     QWidget,
+43 | | )
+44 | |
+45 | | from src.app.app_controller import AppController
+46 | | from src.app.main_window import MainWindow
+   | |__________________________________________^
+help: Organize imports
+   |
+32 | from PySide6.QtWidgets import (
+   -     QApplication,
+33 |     QAbstractButton,
+34 |     QAbstractSpinBox,
+35 +     QApplication,
+36 |     QComboBox,
+--------------------------------------------------------------------------------
+46 | from src.app.main_window import MainWindow
+   -
+47 |
+   |
+
+RUF046 Value being cast to `int` is already an integer
+   --> scripts\ui_screenshots.py:119:19
+    |
+117 |     size_px = f.pixelSize()
+118 |     if size_px <= 0:
+119 |         size_px = int(round(f.pointSizeF() * 96.0 / 72.0)) if f.pointSizeF() > 0 else 0
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+120 |     boldish = f.weight() >= 700
+121 |     return size_px >= 24 or (boldish and size_px >= 18)
+    |
+help: Remove unnecessary `int` call
+    |
+118 |     if size_px <= 0:
+    -         size_px = int(round(f.pointSizeF() * 96.0 / 72.0)) if f.pointSizeF() > 0 else 0
+119 +         size_px = round(f.pointSizeF() * 96.0 / 72.0) if f.pointSizeF() > 0 else 0
+120 |     boldish = f.weight() >= 700
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+SIM114 [*] Combine `if` branches using logical `or` operator
+   --> scripts\ui_screenshots.py:135:13
+    |
+133 |               if not widget.isVisible():
+134 |                   continue
+135 | /             if isinstance(widget, QLabel):
+136 | |                 if not widget.text().strip():
+137 | |                     continue
+138 | |             elif isinstance(widget, QAbstractButton):
+139 | |                 if not widget.text().strip():
+140 | |                     continue
+    | |____________________________^
+141 |               elif isinstance(widget, QLineEdit):
+142 |                   if not (widget.text().strip() or widget.placeholderText().strip()):
+    |
+help: Combine `if` branches
+    |
+134 |                 continue
+    -             if isinstance(widget, QLabel):
+    -                 if not widget.text().strip():
+    -                     continue
+    -             elif isinstance(widget, QAbstractButton):
+135 +             if isinstance(widget, QLabel) or isinstance(widget, QAbstractButton):
+136 |                 if not widget.text().strip():
+    |
+
+SIM102 Use a single `if` statement instead of nested `if` statements
+   --> scripts\ui_screenshots.py:141:13
+    |
+139 |                   if not widget.text().strip():
+140 |                       continue
+141 | /             elif isinstance(widget, QLineEdit):
+142 | |                 if not (widget.text().strip() or widget.placeholderText().strip()):
+    | |___________________________________________________________________________________^
+143 |                       continue
+144 |               yield widget
+    |
+help: Combine `if` statements using `and`
+
+I001 [*] Import block is un-sorted or un-formatted
+   --> scripts\ui_screenshots.py:290:5
+    |
+289 | def build_before_after(before_root: Path, after_root: Path, out_root: Path) -> int:
+290 |     from PIL import Image, ImageOps, ImageDraw
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+291 |
+292 |     out_root.mkdir(parents=True, exist_ok=True)
+    |
+help: Organize imports
+    |
+289 | def build_before_after(before_root: Path, after_root: Path, out_root: Path) -> int:
+    -     from PIL import Image, ImageOps, ImageDraw
+290 +     from PIL import Image, ImageDraw, ImageOps
+291 |
+    |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> scripts\verify_package.py:3:1
+   |
+ 1 |   """Check package contents and imports for the retained 2D application."""
+ 2 |
+ 3 | / from __future__ import annotations
+ 4 | |
+ 5 | | import importlib.util
+ 6 | | from pathlib import Path
+ 7 | | import re
+ 8 | | import sys
+   | |__________^
+ 9 |
+10 |   ROOT = Path(__file__).resolve().parents[1]
+   |
+help: Organize imports
+  |
+5 | import importlib.util
+  - from pathlib import Path
+6 | import re
+7 | import sys
+8 + from pathlib import Path
+9 |
+  |
+
+FURB167 [*] Use of regular expression alias `re.I`
+  --> scripts\verify_package.py:20:90
+   |
+18 |         if path.exists():
+19 |             for item in path.rglob("*"):
+20 |                 if item.is_file() and re.search(r"(?:three_d|simulation_3d)", item.name, re.I):
+   |                                                                                          ^^^^
+21 |                     violations.append(f"removed module path remains: {item.relative_to(ROOT)}")
+22 |     for root in CODE:
+   |
+help: Replace with `re.IGNORECASE`
+   |
+19 |             for item in path.rglob("*"):
+   -                 if item.is_file() and re.search(r"(?:three_d|simulation_3d)", item.name, re.I):
+20 +                 if item.is_file() and re.search(r"(?:three_d|simulation_3d)", item.name, re.IGNORECASE):
+21 |                     violations.append(f"removed module path remains: {item.relative_to(ROOT)}")
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> src\algorithms\__init__.py:3:1
+  |
+1 |   """Pure point-to-point search algorithms and common interfaces."""
+2 |
+3 | / from .problem import SearchProblem
+4 | | from .result import SearchOptions, SearchResult, TerminationReason
+5 | | from .registry import REGISTRY, canonical_algorithm_id, get_algorithm
+  | |_____________________________________________________________________^
+6 |
+7 |   __all__ = ["REGISTRY", "SearchOptions", "SearchProblem", "SearchResult", "TerminationReason",
+  |
+help: Organize imports
+  |
+3 | from .problem import SearchProblem
+4 + from .registry import REGISTRY, canonical_algorithm_id, get_algorithm
+5 | from .result import SearchOptions, SearchResult, TerminationReason
+  - from .registry import REGISTRY, canonical_algorithm_id, get_algorithm
+6 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> src\algorithms\_common.py:3:1
+  |
+1 |   """Shared budget, trace, counters and path helpers for search implementations."""
+2 |
+3 | / from time import perf_counter
+4 | | from typing import Any, Generic, Hashable, Iterable, TypeVar
+5 | |
+6 | | from .problem import SearchProblem
+7 | | from .result import SearchOptions, SearchResult, TerminationReason
+  | |__________________________________________________________________^
+help: Organize imports
+  |
+8 |
+  -
+9 | NodeT = TypeVar("NodeT", bound=Hashable)
+  |
+
+UP035 [*] Import from `collections.abc` instead: `Hashable`, `Iterable`
+ --> src\algorithms\_common.py:4:1
+  |
+3 | from time import perf_counter
+4 | from typing import Any, Generic, Hashable, Iterable, TypeVar
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5 |
+6 | from .problem import SearchProblem
+  |
+help: Import from `collections.abc`
+  |
+3 | from time import perf_counter
+  - from typing import Any, Generic, Hashable, Iterable, TypeVar
+4 + from typing import Any, Generic, TypeVar
+5 + from collections.abc import Hashable, Iterable
+6 |
+  |
+
+RUF007 Prefer `itertools.pairwise()` over `zip()` when iterating over successive pairs
+   --> src\algorithms\_common.py:148:52
+    |
+146 |     """Sum transition costs along a completed path."""
+147 |     nodes = tuple(path)
+148 |     return sum(problem.step_cost(a, b) for a, b in zip(nodes, nodes[1:]))
+    |                                                    ^^^
+help: Replace `zip()` with `itertools.pairwise()`
+    |
+7   | from .result import SearchOptions, SearchResult, TerminationReason
+8   + import itertools
+9   |
+--------------------------------------------------------------------------------
+148 |     nodes = tuple(path)
+    -     return sum(problem.step_cost(a, b) for a, b in zip(nodes, nodes[1:]))
+149 +     return sum(problem.step_cost(a, b) for a, b in itertools.pairwise(nodes))
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> src\algorithms\astar.py:3:1
+  |
+1 |   """A* search with strict-improvement reopens and lazy stale-entry deletion."""
+2 |
+3 | / import heapq
+4 | | from itertools import count
+5 | | from typing import Hashable, TypeVar
+6 | |
+7 | | from ._common import SearchContext, endpoint_failure, path_cost, reconstruct, start_is_goal
+8 | | from .problem import SearchProblem
+9 | | from .result import SearchOptions, SearchResult, TerminationReason
+  | |__________________________________________________________________^
+help: Organize imports
+   |
+6  |
+   - from ._common import SearchContext, endpoint_failure, path_cost, reconstruct, start_is_goal
+7  + from ._common import (
+8  +     SearchContext,
+9  +     endpoint_failure,
+10 +     path_cost,
+11 +     reconstruct,
+12 +     start_is_goal,
+13 + )
+14 | from .problem import SearchProblem
+15 | from .result import SearchOptions, SearchResult, TerminationReason
+   -
+16 |
+   |
+
+UP035 [*] Import from `collections.abc` instead: `Hashable`
+ --> src\algorithms\astar.py:5:1
+  |
+3 | import heapq
+4 | from itertools import count
+5 | from typing import Hashable, TypeVar
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+6 |
+7 | from ._common import SearchContext, endpoint_failure, path_cost, reconstruct, start_is_goal
+  |
+help: Import from `collections.abc`
+  |
+4 | from itertools import count
+  - from typing import Hashable, TypeVar
+5 + from typing import TypeVar
+6 + from collections.abc import Hashable
+7 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> src\algorithms\bfs.py:3:1
+  |
+1 |   """Breadth-first search for minimum-step paths on unweighted graphs."""
+2 |
+3 | / from collections import deque
+4 | | from typing import Hashable, TypeVar
+5 | |
+6 | | from ._common import SearchContext, endpoint_failure, path_cost, reconstruct, start_is_goal
+7 | | from .problem import SearchProblem
+8 | | from .result import SearchOptions, SearchResult, TerminationReason
+  | |__________________________________________________________________^
+help: Organize imports
+   |
+5  |
+   - from ._common import SearchContext, endpoint_failure, path_cost, reconstruct, start_is_goal
+6  + from ._common import (
+7  +     SearchContext,
+8  +     endpoint_failure,
+9  +     path_cost,
+10 +     reconstruct,
+11 +     start_is_goal,
+12 + )
+13 | from .problem import SearchProblem
+14 | from .result import SearchOptions, SearchResult, TerminationReason
+   -
+15 |
+   |
+
+UP035 [*] Import from `collections.abc` instead: `Hashable`
+ --> src\algorithms\bfs.py:4:1
+  |
+3 | from collections import deque
+4 | from typing import Hashable, TypeVar
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5 |
+6 | from ._common import SearchContext, endpoint_failure, path_cost, reconstruct, start_is_goal
+  |
+help: Import from `collections.abc`
+  |
+3 | from collections import deque
+  - from typing import Hashable, TypeVar
+4 + from typing import TypeVar
+5 + from collections.abc import Hashable
+6 |
+  |
+
+UP035 [*] Import from `collections.abc` instead: `Hashable`
+ --> src\algorithms\dfs.py:3:1
+  |
+1 | """Iterative depth-first graph search with deterministic neighbor order."""
+2 |
+3 | from typing import Hashable, TypeVar
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4 |
+5 | from ._common import SearchContext, endpoint_failure, path_cost, reconstruct, start_is_goal
+  |
+help: Import from `collections.abc`
+  |
+2 |
+  - from typing import Hashable, TypeVar
+3 + from typing import TypeVar
+4 + from collections.abc import Hashable
+5 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> src\algorithms\dfs.py:3:1
+  |
+1 |   """Iterative depth-first graph search with deterministic neighbor order."""
+2 |
+3 | / from typing import Hashable, TypeVar
+4 | |
+5 | | from ._common import SearchContext, endpoint_failure, path_cost, reconstruct, start_is_goal
+6 | | from .problem import SearchProblem
+7 | | from .result import SearchOptions, SearchResult, TerminationReason
+  | |__________________________________________________________________^
+help: Organize imports
+   |
+4  |
+   - from ._common import SearchContext, endpoint_failure, path_cost, reconstruct, start_is_goal
+5  + from ._common import (
+6  +     SearchContext,
+7  +     endpoint_failure,
+8  +     path_cost,
+9  +     reconstruct,
+10 +     start_is_goal,
+11 + )
+12 | from .problem import SearchProblem
+13 | from .result import SearchOptions, SearchResult, TerminationReason
+   -
+14 |
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> src\algorithms\greedy.py:3:1
+  |
+1 |   """Greedy Best-First Search; complete on finite graphs, but not optimal."""
+2 |
+3 | / import heapq
+4 | | from itertools import count
+5 | | from typing import Hashable, TypeVar
+6 | |
+7 | | from ._common import SearchContext, endpoint_failure, path_cost, reconstruct, start_is_goal
+8 | | from .problem import SearchProblem
+9 | | from .result import SearchOptions, SearchResult, TerminationReason
+  | |__________________________________________________________________^
+help: Organize imports
+   |
+6  |
+   - from ._common import SearchContext, endpoint_failure, path_cost, reconstruct, start_is_goal
+7  + from ._common import (
+8  +     SearchContext,
+9  +     endpoint_failure,
+10 +     path_cost,
+11 +     reconstruct,
+12 +     start_is_goal,
+13 + )
+14 | from .problem import SearchProblem
+15 | from .result import SearchOptions, SearchResult, TerminationReason
+   -
+16 |
+   |
+
+UP035 [*] Import from `collections.abc` instead: `Hashable`
+ --> src\algorithms\greedy.py:5:1
+  |
+3 | import heapq
+4 | from itertools import count
+5 | from typing import Hashable, TypeVar
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+6 |
+7 | from ._common import SearchContext, endpoint_failure, path_cost, reconstruct, start_is_goal
+  |
+help: Import from `collections.abc`
+  |
+4 | from itertools import count
+  - from typing import Hashable, TypeVar
+5 + from typing import TypeVar
+6 + from collections.abc import Hashable
+7 |
+  |
+
+UP035 [*] Import from `collections.abc` instead: `Hashable`
+ --> src\algorithms\heuristics.py:5:1
+  |
+3 | import heapq
+4 | import math
+5 | from typing import Hashable
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+6 |
+7 | from .problem import SearchProblem
+  |
+help: Import from `collections.abc`
+  |
+4 | import math
+  - from typing import Hashable
+5 + from collections.abc import Hashable
+6 |
+  |
+
+UP035 [*] Import from `collections.abc` instead: `Hashable`
+ --> src\algorithms\iddfs.py:3:1
+  |
+1 | """Iterative Deepening DFS with per-iteration best-depth dominance pruning."""
+2 |
+3 | from typing import Hashable, TypeVar
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+4 |
+5 | from ._common import SearchContext, endpoint_failure, path_cost, start_is_goal
+  |
+help: Import from `collections.abc`
+  |
+2 |
+  - from typing import Hashable, TypeVar
+3 + from typing import TypeVar
+4 + from collections.abc import Hashable
+5 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> src\algorithms\iddfs.py:3:1
+  |
+1 |   """Iterative Deepening DFS with per-iteration best-depth dominance pruning."""
+2 |
+3 | / from typing import Hashable, TypeVar
+4 | |
+5 | | from ._common import SearchContext, endpoint_failure, path_cost, start_is_goal
+6 | | from .problem import SearchProblem
+7 | | from .result import SearchOptions, SearchResult, TerminationReason
+  | |__________________________________________________________________^
+help: Organize imports
+  |
+8 |
+  -
+9 | NodeT = TypeVar("NodeT", bound=Hashable)
+  |
+
+PERF402 Use `list` or `list.copy` to create a copy of a list
+  --> src\algorithms\iddfs.py:80:17
+   |
+78 |                     push_candidates.append((successor, candidate_g, path + (successor,)))
+79 |             for candidate in reversed(push_candidates):
+80 |                 stack.append(candidate)
+   |                 ^^^^^^^^^^^^^^^^^^^^^^^
+81 |             context.set_frontier(len(stack))
+   |
+
+RUF022 [*] `__all__` is not sorted
+ --> src\algorithms\idfs.py:7:11
+  |
+5 | idfs = iddfs
+6 |
+7 | __all__ = ["idfs", "iddfs"]
+  |           ^^^^^^^^^^^^^^^^^
+help: Apply an isort-style sorting to `__all__`
+  |
+6 |
+  - __all__ = ["idfs", "iddfs"]
+7 + __all__ = ["iddfs", "idfs"]
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> src\algorithms\problem.py:3:1
+  |
+1 |   """Search problem definition and GridMap adapter."""
+2 |
+3 | / from dataclasses import dataclass
+4 | | import math
+5 | | from typing import Callable, Generic, Hashable, Iterable, TypeVar
+6 | |
+7 | | import numpy as np
+8 | |
+9 | | from src.environment.grid_map import GridMap
+  | |____________________________________________^
+help: Organize imports
+   |
+2  |
+3  + import math
+4  | from dataclasses import dataclass
+   - import math
+5  | from typing import Callable, Generic, Hashable, Iterable, TypeVar
+--------------------------------------------------------------------------------
+9  | from src.environment.grid_map import GridMap
+   -
+10 |
+   |
+
+UP035 [*] Import from `collections.abc` instead: `Callable`, `Hashable`, `Iterable`
+ --> src\algorithms\problem.py:5:1
+  |
+3 | from dataclasses import dataclass
+4 | import math
+5 | from typing import Callable, Generic, Hashable, Iterable, TypeVar
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+6 |
+7 | import numpy as np
+  |
+help: Import from `collections.abc`
+  |
+4 | import math
+  - from typing import Callable, Generic, Hashable, Iterable, TypeVar
+5 + from typing import Generic, TypeVar
+6 + from collections.abc import Callable, Hashable, Iterable
+7 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> src\algorithms\result.py:3:1
+  |
+1 |   """Shared search result, budgets, termination reasons and trace schema."""
+2 |
+3 | / from dataclasses import dataclass
+4 | | from enum import Enum
+5 | | from typing import Any, Callable, Generic, Hashable, TypeVar
+  | |____________________________________________________________^
+help: Organize imports
+  |
+6 |
+  -
+7 | NodeT = TypeVar("NodeT", bound=Hashable)
+  |
+
+UP035 [*] Import from `collections.abc` instead: `Callable`, `Hashable`
+ --> src\algorithms\result.py:5:1
+  |
+3 | from dataclasses import dataclass
+4 | from enum import Enum
+5 | from typing import Any, Callable, Generic, Hashable, TypeVar
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Import from `collections.abc`
+  |
+4 | from enum import Enum
+  - from typing import Any, Callable, Generic, Hashable, TypeVar
+5 + from typing import Any, Generic, TypeVar
+6 + from collections.abc import Callable, Hashable
+7 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> src\algorithms\ucs.py:3:1
+  |
+1 |   """Uniform-cost search using a lazy-deletion min-heap."""
+2 |
+3 | / import heapq
+4 | | from itertools import count
+5 | | from typing import Hashable, TypeVar
+6 | |
+7 | | from ._common import SearchContext, endpoint_failure, path_cost, reconstruct, start_is_goal
+8 | | from .problem import SearchProblem
+9 | | from .result import SearchOptions, SearchResult, TerminationReason
+  | |__________________________________________________________________^
+help: Organize imports
+   |
+6  |
+   - from ._common import SearchContext, endpoint_failure, path_cost, reconstruct, start_is_goal
+7  + from ._common import (
+8  +     SearchContext,
+9  +     endpoint_failure,
+10 +     path_cost,
+11 +     reconstruct,
+12 +     start_is_goal,
+13 + )
+14 | from .problem import SearchProblem
+15 | from .result import SearchOptions, SearchResult, TerminationReason
+   -
+16 |
+   |
+
+UP035 [*] Import from `collections.abc` instead: `Hashable`
+ --> src\algorithms\ucs.py:5:1
+  |
+3 | import heapq
+4 | from itertools import count
+5 | from typing import Hashable, TypeVar
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+6 |
+7 | from ._common import SearchContext, endpoint_failure, path_cost, reconstruct, start_is_goal
+  |
+help: Import from `collections.abc`
+  |
+4 | from itertools import count
+  - from typing import Hashable, TypeVar
+5 + from typing import TypeVar
+6 + from collections.abc import Hashable
+7 |
+  |
+
+UP035 [*] Import from `collections.abc` instead: `Callable`
+ --> src\analytics\benchmark.py:4:1
+  |
+2 | from __future__ import annotations
+3 |
+4 | from typing import Callable
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5 |
+6 | from .metrics import summarize_timings
+  |
+help: Import from `collections.abc`
+  |
+3 |
+  - from typing import Callable
+4 + from collections.abc import Callable
+5 |
+  |
+
+RUF059 Unpacked variable `warmup_result` is never used
+  --> src\analytics\benchmark.py:19:5
+   |
+17 |     if repetitions < 5:
+18 |         raise ValueError("P8 timing protocol requires at least five measured repetitions")
+19 |     warmup_result, warmup_seconds = run_once(seed)
+   |     ^^^^^^^^^^^^^
+20 |     measured = [run_once(seed) for _ in range(repetitions)]
+21 |     durations = [float(seconds) for _, seconds in measured]
+   |
+help: Prefix it with an underscore or any other dummy variable pattern
+   |
+18 |         raise ValueError("P8 timing protocol requires at least five measured repetitions")
+   -     warmup_result, warmup_seconds = run_once(seed)
+19 +     _warmup_result, warmup_seconds = run_once(seed)
+20 |     measured = [run_once(seed) for _ in range(repetitions)]
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+UP035 [*] Import from `collections.abc` instead: `Iterable`
+ --> src\analytics\extract.py:5:1
+  |
+3 | from __future__ import annotations
+4 |
+5 | from typing import Any, Iterable
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+6 |
+7 | from .metrics import extract_metrics
+  |
+help: Import from `collections.abc`
+  |
+4 |
+  - from typing import Any, Iterable
+5 + from typing import Any
+6 + from collections.abc import Iterable
+7 |
+  |
+
+F401 [*] `enum.Enum` imported but unused
+ --> src\analytics\metrics.py:6:18
+  |
+5 | from dataclasses import asdict, is_dataclass
+6 | from enum import Enum
+  |                  ^^^^
+7 | from typing import Any, Iterable
+  |
+help: Remove unused import: `enum.Enum`
+  |
+5 | from dataclasses import asdict, is_dataclass
+  - from enum import Enum
+6 | from typing import Any, Iterable
+  |
+
+UP035 [*] Import from `collections.abc` instead: `Iterable`
+ --> src\analytics\metrics.py:7:1
+  |
+5 | from dataclasses import asdict, is_dataclass
+6 | from enum import Enum
+7 | from typing import Any, Iterable
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Import from `collections.abc`
+  |
+6 | from enum import Enum
+  - from typing import Any, Iterable
+7 + from typing import Any
+8 + from collections.abc import Iterable
+9 |
+  |
+
+F401 [*] `sys` imported but unused
+  --> src\analytics\records.py:9:8
+   |
+ 7 | import os
+ 8 | import platform
+ 9 | import sys
+   |        ^^^
+10 | from datetime import datetime, timezone
+11 | from pathlib import Path
+   |
+help: Remove unused import: `sys`
+  |
+8 | import platform
+  - import sys
+9 | from datetime import datetime, timezone
+  |
+
+UP035 [*] Import from `collections.abc` instead: `Iterable`
+  --> src\analytics\records.py:12:1
+   |
+10 | from datetime import datetime, timezone
+11 | from pathlib import Path
+12 | from typing import Any, Iterable
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+13 |
+14 | from src.simulation.events import SCHEMA_VERSION
+   |
+help: Import from `collections.abc`
+   |
+11 | from pathlib import Path
+   - from typing import Any, Iterable
+12 + from typing import Any
+13 + from collections.abc import Iterable
+14 |
+   |
+
+UP017 [*] Use `datetime.UTC` alias
+  --> src\analytics\records.py:80:56
+   |
+78 |     record = dict(record)
+79 |     run_id = record["run_id"]
+80 |     stamp = str(record.get("created_utc", datetime.now(timezone.utc).isoformat()))
+   |                                                        ^^^^^^^^^^^^
+81 |     suffix = stamp.replace(":", "").replace("-", "").replace("+", "_").replace(".", "")
+82 |     base_suffix = suffix
+   |
+help: Convert to `datetime.UTC` alias
+   |
+9  | import sys
+   - from datetime import datetime, timezone
+10 + from datetime import datetime, timezone, UTC
+11 | from pathlib import Path
+--------------------------------------------------------------------------------
+79 |     run_id = record["run_id"]
+   -     stamp = str(record.get("created_utc", datetime.now(timezone.utc).isoformat()))
+80 +     stamp = str(record.get("created_utc", datetime.now(UTC).isoformat()))
+81 |     suffix = stamp.replace(":", "").replace("-", "").replace("+", "_").replace(".", "")
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> src\analytics\report_generator.py:2:1
+   |
+ 1 |   """Compatibility exports; report generation lives in :mod:`src.reporting`."""
+ 2 | / from src.reporting.report_generator import (
+ 3 | |     CSV_COLUMNS,
+ 4 | |     factual_interpretation,
+ 5 | |     export_metrics_csv,
+ 6 | |     generate_comparison_pdf,
+ 7 | |     generate_run_pdf,
+ 8 | |     guard_interpretation,
+ 9 | | )
+   | |_^
+10 |
+11 |   __all__ = ["CSV_COLUMNS", "factual_interpretation", "export_metrics_csv",
+   |
+help: Organize imports
+  |
+3 |     CSV_COLUMNS,
+4 +     export_metrics_csv,
+5 |     factual_interpretation,
+  -     export_metrics_csv,
+6 |     generate_comparison_pdf,
+  |
+
+RUF022 [*] `__all__` is not sorted
+  --> src\analytics\report_generator.py:11:11
+   |
+ 9 |   )
+10 |
+11 |   __all__ = ["CSV_COLUMNS", "factual_interpretation", "export_metrics_csv",
+   |  ___________^
+12 | |            "generate_comparison_pdf", "generate_run_pdf", "guard_interpretation"]
+   | |_________________________________________________________________________________^
+help: Apply an isort-style sorting to `__all__`
+   |
+10 |
+   - __all__ = ["CSV_COLUMNS", "factual_interpretation", "export_metrics_csv",
+   -            "generate_comparison_pdf", "generate_run_pdf", "guard_interpretation"]
+11 + __all__ = [
+12 +     "CSV_COLUMNS",
+13 +     "export_metrics_csv",
+14 +     "factual_interpretation",
+15 +     "generate_comparison_pdf",
+16 +     "generate_run_pdf",
+17 +     "guard_interpretation",
+18 + ]
+   |
+
+UP037 [*] Remove quotes from type annotation
+  --> src\analytics\summary.py:25:43
+   |
+24 |     @classmethod
+25 |     def from_record(cls, record: dict) -> "RunSummary":
+   |                                           ^^^^^^^^^^^^
+26 |         metrics = record.get("metrics", {})
+27 |         return cls(record["run_id"], record["experiment"]["mode"], record["experiment"]["algorithm"],
+   |
+help: Remove quotes
+   |
+24 |     @classmethod
+   -     def from_record(cls, record: dict) -> "RunSummary":
+25 +     def from_record(cls, record: dict) -> RunSummary:
+26 |         metrics = record.get("metrics", {})
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> src\app\app.py:3:1
+  |
+1 |   """Application entry point for the Smart Vacuum desktop UI."""
+2 |
+3 | / from __future__ import annotations
+4 | |
+5 | | import argparse
+6 | | import sys
+7 | | from PySide6.QtWidgets import QApplication
+8 | |
+9 | | from src.app.main_window import MainWindow
+  | |__________________________________________^
+help: Organize imports
+  |
+6 | import sys
+7 +
+8 | from PySide6.QtWidgets import QApplication
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> src\app\app_controller.py:2:1
+   |
+ 1 |   """Application-level state and actions; views delegate here instead of to domain code."""
+ 2 | / from __future__ import annotations
+ 3 | |
+ 4 | | import json
+ 5 | | import threading
+ 6 | | import time
+ 7 | | import uuid
+ 8 | | from dataclasses import asdict
+ 9 | | from datetime import datetime, timezone
+10 | | from collections import deque
+11 | | from pathlib import Path
+12 | |
+13 | | import numpy as np
+14 | | from PySide6.QtCore import QObject, Signal
+15 | |
+16 | | from src.algorithms.registry import REGISTRY
+17 | | from src.algorithms.result import SearchOptions
+18 | | from src.coverage.cleanable import build_cleanable_cells
+19 | | from src.coverage.controller import CoverageController
+20 | | from src.coverage.target_policy import NearestUncleanedPolicy
+21 | | from src.environment.grid_map import GridMap
+22 | | from src.environment.validation import validate_map
+23 | | from src.map_processing.constants import CellState
+24 | | from src.map_processing.map_io import load_map
+25 | | from src.robot.config import RobotConfig
+26 | | from src.robot.vacuum_robot import Robot
+27 | | from src.simulation.modes import CoverageMission, PointToPointMission
+28 | | from src.simulation.simulation_engine import SimulationEngine
+29 | | from src.analytics.metrics import extract_metrics
+30 | | from src.analytics.records import machine_info, map_sha256, save_run_record, software_versions, stable_run_id
+   | |_____________________________________________________________________________________________________________^
+help: Organize imports
+   |
+7  | import uuid
+8  + from collections import deque
+9  | from dataclasses import asdict
+10 | from datetime import datetime, timezone
+   - from collections import deque
+11 | from pathlib import Path
+--------------------------------------------------------------------------------
+17 | from src.algorithms.result import SearchOptions
+18 + from src.analytics.metrics import extract_metrics
+19 + from src.analytics.records import (
+20 +     machine_info,
+21 +     map_sha256,
+22 +     save_run_record,
+23 +     software_versions,
+24 +     stable_run_id,
+25 + )
+26 | from src.coverage.cleanable import build_cleanable_cells
+--------------------------------------------------------------------------------
+36 | from src.simulation.simulation_engine import SimulationEngine
+   - from src.analytics.metrics import extract_metrics
+   - from src.analytics.records import machine_info, map_sha256, save_run_record, software_versions, stable_run_id
+37 |
+   |
+
+UP017 [*] Use `datetime.UTC` alias
+   --> src\app\app_controller.py:295:53
+    |
+293 |         records=[row for row in records if str(row.get("path","")).casefold()!=normalized]
+294 |         records.insert(0,{"path":str(path.resolve()),"version":self.map_version,
+295 |                           "opened_utc":datetime.now(timezone.utc).isoformat()})
+    |                                                     ^^^^^^^^^^^^
+296 |         self.recent_maps_path.write_text(json.dumps(records[:10],indent=2),encoding="utf-8")
+    |
+help: Convert to `datetime.UTC` alias
+    |
+8   | from dataclasses import asdict
+    - from datetime import datetime, timezone
+9   + from datetime import datetime, timezone, UTC
+10  | from collections import deque
+--------------------------------------------------------------------------------
+294 |         records.insert(0,{"path":str(path.resolve()),"version":self.map_version,
+    -                           "opened_utc":datetime.now(timezone.utc).isoformat()})
+295 +                           "opened_utc":datetime.now(UTC).isoformat()})
+296 |         self.recent_maps_path.write_text(json.dumps(records[:10],indent=2),encoding="utf-8")
+    |
+
+UP017 [*] Use `datetime.UTC` alias
+   --> src\app\app_controller.py:355:41
+    |
+353 |         record = {"schema_version": 1, "kind": "run_record",
+354 |             "run_id": stable_run_id(grid_hash, experiment, self.algorithm, policy, self.experiment_seed),
+355 |             "created_utc": datetime.now(timezone.utc).isoformat(),
+    |                                         ^^^^^^^^^^^^
+356 |             "project": {"name": "Smart Vacuum", "version": "0.1.0", **machine_info(),
+357 |                         "software": software_versions()},
+    |
+help: Convert to `datetime.UTC` alias
+    |
+8   | from dataclasses import asdict
+    - from datetime import datetime, timezone
+9   + from datetime import datetime, timezone, UTC
+10  | from collections import deque
+--------------------------------------------------------------------------------
+354 |             "run_id": stable_run_id(grid_hash, experiment, self.algorithm, policy, self.experiment_seed),
+    -             "created_utc": datetime.now(timezone.utc).isoformat(),
+355 +             "created_utc": datetime.now(UTC).isoformat(),
+356 |             "project": {"name": "Smart Vacuum", "version": "0.1.0", **machine_info(),
+    |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> src\app\config.py:3:1
+  |
+1 |   """Resolve user-scoped Smart Vacuum configuration and data directories."""
+2 |
+3 | / from __future__ import annotations
+4 | |
+5 | | import os
+6 | | import json
+7 | | from dataclasses import dataclass
+8 | | from pathlib import Path
+  | |________________________^
+help: Organize imports
+  |
+4 |
+5 + import json
+6 | import os
+  - import json
+7 | from dataclasses import dataclass
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> src\app\main_window.py:2:1
+   |
+ 1 |   """Main Qt desktop shell, pages and worker-driven simulation controls."""
+ 2 | / from __future__ import annotations
+ 3 | |
+ 4 | | import csv
+ 5 | | import json
+ 6 | | from pathlib import Path
+ 7 | |
+ 8 | | from PySide6.QtCore import Qt, QTimer, Signal
+ 9 | | from PySide6.QtGui import QIcon, QKeySequence, QShortcut
+10 | | from PySide6.QtWidgets import (
+11 | |     QApplication,
+12 | |     QComboBox, QDoubleSpinBox, QFileDialog, QFormLayout, QFrame, QHBoxLayout,
+13 | |     QLabel, QListWidget, QMainWindow, QMessageBox, QPushButton,
+14 | |     QProgressBar, QSlider, QStackedWidget, QTabWidget, QListWidgetItem,
+15 | |     QVBoxLayout, QWidget,
+16 | | )
+17 | |
+18 | | from src.algorithms.registry import REGISTRY
+19 | | from src.app.app_controller import AppController
+20 | | from src.app.config import UiSettings, load_ui_settings, save_ui_settings
+21 | | from src.app.simulation_worker import SimulationWorker
+22 | | from src.app.theme import apply_theme
+23 | | from src.app import strings as T
+24 | | from src.map_processing.constants import CellState
+25 | | from src.app.widgets import Banner, Card, MetricTile, PageHeader, StatusChip
+26 | | from src.robot.config import RobotConfig
+27 | | from src.visualization.two_d.map_canvas import MapCanvas
+   | |________________________________________________________^
+help: Organize imports
+   |
+11 |     QApplication,
+   -     QComboBox, QDoubleSpinBox, QFileDialog, QFormLayout, QFrame, QHBoxLayout,
+   -     QLabel, QListWidget, QMainWindow, QMessageBox, QPushButton,
+   -     QProgressBar, QSlider, QStackedWidget, QTabWidget, QListWidgetItem,
+   -     QVBoxLayout, QWidget,
+12 +     QComboBox,
+13 +     QDoubleSpinBox,
+14 +     QFileDialog,
+15 +     QFormLayout,
+16 +     QFrame,
+17 +     QHBoxLayout,
+18 +     QLabel,
+19 +     QListWidget,
+20 +     QListWidgetItem,
+21 +     QMainWindow,
+22 +     QMessageBox,
+23 +     QProgressBar,
+24 +     QPushButton,
+25 +     QSlider,
+26 +     QStackedWidget,
+27 +     QTabWidget,
+28 +     QVBoxLayout,
+29 +     QWidget,
+30 | )
+31 |
+32 | from src.algorithms.registry import REGISTRY
+33 + from src.app import strings as T
+34 | from src.app.app_controller import AppController
+35 | from src.app.config import UiSettings, load_ui_settings, save_ui_settings
+36 | from src.app.simulation_worker import SimulationWorker
+37 | from src.app.theme import apply_theme
+   - from src.app import strings as T
+   - from src.map_processing.constants import CellState
+38 | from src.app.widgets import Banner, Card, MetricTile, PageHeader, StatusChip
+39 + from src.map_processing.constants import CellState
+40 | from src.robot.config import RobotConfig
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> src\app\main_window.py:49:9
+   |
+48 |     def paintEvent(self, event):
+49 |         from PySide6.QtGui import QPainter, QPen, QColor
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+50 |         painter = QPainter(self)
+51 |         painter.fillRect(self.rect(), self.palette().color(self.backgroundRole()))
+   |
+help: Organize imports
+   |
+48 |     def paintEvent(self, event):
+   -         from PySide6.QtGui import QPainter, QPen, QColor
+49 +         from PySide6.QtGui import QColor, QPainter, QPen
+50 |         painter = QPainter(self)
+   |
+
+F401 [*] `PySide6.QtGui.QColor` imported but unused
+  --> src\app\main_window.py:49:51
+   |
+48 |     def paintEvent(self, event):
+49 |         from PySide6.QtGui import QPainter, QPen, QColor
+   |                                                   ^^^^^^
+50 |         painter = QPainter(self)
+51 |         painter.fillRect(self.rect(), self.palette().color(self.backgroundRole()))
+   |
+help: Remove unused import: `PySide6.QtGui.QColor`
+   |
+48 |     def paintEvent(self, event):
+   -         from PySide6.QtGui import QPainter, QPen, QColor
+49 +         from PySide6.QtGui import QPainter, QPen
+50 |         painter = QPainter(self)
+   |
+
+BLE001 Do not catch blind exception: `Exception`
+   --> src\app\main_window.py:410:16
+    |
+408 |     def _load_department(self):
+409 |         try: self.controller.load_department_map()
+410 |         except Exception as exc: QMessageBox.critical(self,"Map load failed",str(exc))
+    |                ^^^^^^^^^
+411 |
+412 |     def _open_map(self):
+    |
+
+BLE001 Do not catch blind exception: `Exception`
+   --> src\app\main_window.py:416:20
+    |
+414 |         if path:
+415 |             try:self.controller.load_map(path)
+416 |             except Exception as exc:QMessageBox.critical(self,"Map load failed",str(exc))
+    |                    ^^^^^^^^^
+417 |
+418 |     def _apply_robot_config(self):
+    |
+
+BLE001 Do not catch blind exception: `Exception`
+   --> src\app\main_window.py:423:16
+    |
+421 |             old=self.controller.robot_config
+422 |             self.controller.set_robot_config(**{**old.__dict__,**values})
+423 |         except Exception as exc: QMessageBox.warning(self,"Invalid robot configuration",str(exc))
+    |                ^^^^^^^^^
+424 |
+425 |     def _preset(self,battery=None,lifetime=None):
+    |
+
+BLE001 Do not catch blind exception: `Exception`
+   --> src\app\main_window.py:444:16
+    |
+442 |             self._worker.record_failed.connect(lambda message: self.statusBar().showMessage(f"Run finished; record save failed: {mess…
+443 |             self._worker.start(); self.timer.start(); self.hud['status'].setText("Running"); self._set_controls(True)
+444 |         except Exception as exc: QMessageBox.warning(self,"Cannot start run",str(exc))
+    |                ^^^^^^^^^
+445 |
+446 |     def _poll_run(self):
+    |
+
+BLE001 Do not catch blind exception: `Exception`
+   --> src\app\main_window.py:569:20
+    |
+567 |         if path:
+568 |             try:self.controller.save_experiment(path); self._refresh(); self.statusBar().showMessage(f"Saved {path}")
+569 |             except Exception as exc:QMessageBox.warning(self,"Save failed",str(exc))
+    |                    ^^^^^^^^^
+570 |
+571 |     def _load_config(self):
+    |
+
+BLE001 Do not catch blind exception: `Exception`
+   --> src\app\main_window.py:578:16
+    |
+576 |             self._sync_configuration_widgets()
+577 |             self.statusBar().showMessage(f"Loaded {path}")
+578 |         except Exception as exc:QMessageBox.warning(self,"Load failed",str(exc))
+    |                ^^^^^^^^^
+579 |
+580 |     def _open_recent(self, item):
+    |
+
+BLE001 Do not catch blind exception: `Exception`
+   --> src\app\main_window.py:592:16
+    |
+590 |                 self.results_text.setText("\n".join(f"{key.replace('_',' ').title()}: {document.get(key, 'â€”')}" for key in fields))
+591 |                 self.nav.setCurrentRow(6)
+592 |         except Exception as exc:QMessageBox.warning(self,"Open recent item failed",str(exc))
+    |                ^^^^^^^^^
+593 |
+594 |     def _open_recent_map(self,item):
+    |
+
+BLE001 Do not catch blind exception: `Exception`
+   --> src\app\main_window.py:596:16
+    |
+594 |     def _open_recent_map(self,item):
+595 |         try:self.controller.load_map(Path(item.data(Qt.ItemDataRole.UserRole)))
+596 |         except Exception as exc:QMessageBox.warning(self,"Open recent map failed",str(exc))
+    |                ^^^^^^^^^
+597 |
+598 |     def _sync_configuration_widgets(self):
+    |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> src\app\simulation_worker.py:2:1
+  |
+1 |   """QThread wrapper that keeps planning and simulation off the GUI thread."""
+2 | / from PySide6.QtCore import QThread, Signal
+3 | | import sys
+  | |__________^
+help: Organize imports
+  |
+1 | """QThread wrapper that keeps planning and simulation off the GUI thread."""
+  - from PySide6.QtCore import QThread, Signal
+2 | import sys
+3 |
+4 + from PySide6.QtCore import QThread, Signal
+5 +
+6 |
+  |
+
+BLE001 Do not catch blind exception: `Exception`
+  --> src\app\simulation_worker.py:26:20
+   |
+24 |                 path = self.controller.record_completed_run(result)
+25 |                 self.record_saved.emit(str(path))
+26 |             except Exception as exc:
+   |                    ^^^^^^^^^
+27 |                 self.record_failed.emit(f"{type(exc).__name__}: {exc}")
+28 |             self.finished_result.emit(result)
+   |
+
+BLE001 Do not catch blind exception: `Exception`
+  --> src\app\simulation_worker.py:29:16
+   |
+27 |                 self.record_failed.emit(f"{type(exc).__name__}: {exc}")
+28 |             self.finished_result.emit(result)
+29 |         except Exception as exc:
+   |                ^^^^^^^^^
+30 |             self.failed.emit(f"{type(exc).__name__}: {exc}")
+31 |         finally:
+   |
+
+RUF022 [*] `__all__` is not sorted
+ --> src\app\theme\__init__.py:6:11
+  |
+4 | from .tokens import TOKENS, ThemeTokens
+5 |
+6 | __all__ = ["apply_theme", "build_palette", "TOKENS", "ThemeTokens"]
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Apply an isort-style sorting to `__all__`
+  |
+5 |
+  - __all__ = ["apply_theme", "build_palette", "TOKENS", "ThemeTokens"]
+6 + __all__ = ["TOKENS", "ThemeTokens", "apply_theme", "build_palette"]
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> src\app\theme\engine.py:3:1
+   |
+ 1 |   """Theme application engine for palette + stylesheet + title bar sync."""
+ 2 |
+ 3 | / from __future__ import annotations
+ 4 | |
+ 5 | | import ctypes
+ 6 | | import platform
+ 7 | | from pathlib import Path
+ 8 | |
+ 9 | | from PySide6.QtCore import Qt
+10 | | from PySide6.QtGui import QColor, QFontDatabase, QPalette, QGuiApplication
+11 | | from PySide6.QtWidgets import QApplication
+12 | |
+13 | | from src.app.theme.stylesheet import build_stylesheet
+14 | | from src.app.theme.tokens import TOKENS, ThemeTokens
+   | |____________________________________________________^
+help: Organize imports
+   |
+9  | from PySide6.QtCore import Qt
+   - from PySide6.QtGui import QColor, QFontDatabase, QPalette, QGuiApplication
+10 + from PySide6.QtGui import QColor, QFontDatabase, QGuiApplication, QPalette
+11 | from PySide6.QtWidgets import QApplication
+   |
+
+BLE001 Do not catch blind exception: `Exception`
+  --> src\app\theme\engine.py:94:12
+   |
+92 |             ctypes.sizeof(value),
+93 |         )
+94 |     except Exception:
+   |            ^^^^^^^^^
+95 |         return
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> src\app\widgets\__init__.py:1:1
+  |
+1 | from .components import Banner, Card, EmptyState, MetricTile, PageHeader, SectionTitle, StatusChip
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2 |
+3 | __all__ = [
+  |
+help: Organize imports
+   |
+   - from .components import Banner, Card, EmptyState, MetricTile, PageHeader, SectionTitle, StatusChip
+1  + from .components import (
+2  +     Banner,
+3  +     Card,
+4  +     EmptyState,
+5  +     MetricTile,
+6  +     PageHeader,
+7  +     SectionTitle,
+8  +     StatusChip,
+9  + )
+10 |
+   |
+
+RUF012 Mutable default value for class attribute
+  --> src\app\widgets\components.py:51:20
+   |
+50 |   class StatusChip(QFrame):
+51 |       STATE_LABELS = {
+   |  ____________________^
+52 | |         "idle": "Idle",
+53 | |         "running": "Running",
+54 | |         "paused": "Paused",
+55 | |         "stopped": "Stopped",
+56 | |         "error": "Error",
+57 | |         "complete": "Complete",
+58 | |     }
+   | |_____^
+59 |
+60 |       def __init__(self, state: str = "idle", parent=None):
+   |
+help: Consider initializing in `__init__` or annotating with `typing.ClassVar`
+
+RUF022 [*] `__all__` is not sorted
+ --> src\coverage\__init__.py:6:11
+  |
+4 | from .target_policy import NearestUncleanedPolicy
+5 |
+6 | __all__ = ["CleanableCells", "build_cleanable_cells", "NearestUncleanedPolicy"]
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Apply an isort-style sorting to `__all__`
+  |
+5 |
+  - __all__ = ["CleanableCells", "build_cleanable_cells", "NearestUncleanedPolicy"]
+6 + __all__ = ["CleanableCells", "NearestUncleanedPolicy", "build_cleanable_cells"]
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> src\coverage\cleanable.py:2:1
+  |
+1 |   """Raw-grid cleanability and footprint-achievability accounting."""
+2 | / from dataclasses import dataclass
+3 | | from collections import deque
+4 | |
+5 | | from src.environment.grid_map import GridMap
+  | |____________________________________________^
+6 |
+7 |   Cell = tuple[int, int]
+  |
+help: Organize imports
+  |
+1 | """Raw-grid cleanability and footprint-achievability accounting."""
+2 + from collections import deque
+3 | from dataclasses import dataclass
+  - from collections import deque
+4 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> src\coverage\controller.py:2:1
+   |
+ 1 |   """Algorithm-independent coverage loop."""
+ 2 | / from dataclasses import dataclass
+ 3 | | from dataclasses import asdict
+ 4 | | from hashlib import sha256
+ 5 | | import json
+ 6 | | import time
+ 7 | | import threading
+ 8 | | from pathlib import Path
+ 9 | |
+10 | | from src.algorithms.problem import SearchProblem
+11 | | from src.robot.state import StopReason
+12 | | from src.simulation.events import EventLog, SimulationSnapshot, search_result_metrics
+13 | | from src.simulation.executor import RouteExecutor
+   | |_________________________________________________^
+help: Organize imports
+  |
+1 | """Algorithm-independent coverage loop."""
+  - from dataclasses import dataclass
+  - from dataclasses import asdict
+  - from hashlib import sha256
+2 | import json
+  - import time
+3 | import threading
+4 + import time
+5 + from dataclasses import asdict, dataclass
+6 + from hashlib import sha256
+7 | from pathlib import Path
+  |
+
+B023 Function definition does not bind loop variable `original_neighbors`
+   --> src\coverage\controller.py:105:42
+    |
+103 |             original_neighbors = problem.neighbors_fn
+104 |             problem = SearchProblem(problem.start, problem.goal,
+105 |                 lambda cell: (n for n in original_neighbors(cell) if navigable[n]), problem.step_cost_fn,
+    |                                          ^^^^^^^^^^^^^^^^^^
+106 |                 problem.heuristic_fn, lambda c: self.robot.grid_map.is_traversable(c) and bool(navigable[c]),
+107 |                 tuple(c for c in problem.all_nodes if navigable[c]), problem.min_step_cost)
+    |
+
+B023 Function definition does not bind loop variable `navigable`
+   --> src\coverage\controller.py:105:70
+    |
+103 |             original_neighbors = problem.neighbors_fn
+104 |             problem = SearchProblem(problem.start, problem.goal,
+105 |                 lambda cell: (n for n in original_neighbors(cell) if navigable[n]), problem.step_cost_fn,
+    |                                                                      ^^^^^^^^^
+106 |                 problem.heuristic_fn, lambda c: self.robot.grid_map.is_traversable(c) and bool(navigable[c]),
+107 |                 tuple(c for c in problem.all_nodes if navigable[c]), problem.min_step_cost)
+    |
+
+B023 Function definition does not bind loop variable `navigable`
+   --> src\coverage\controller.py:106:96
+    |
+104 |             problem = SearchProblem(problem.start, problem.goal,
+105 |                 lambda cell: (n for n in original_neighbors(cell) if navigable[n]), problem.step_cost_fn,
+106 |                 problem.heuristic_fn, lambda c: self.robot.grid_map.is_traversable(c) and bool(navigable[c]),
+    |                                                                                                ^^^^^^^^^
+107 |                 tuple(c for c in problem.all_nodes if navigable[c]), problem.min_step_cost)
+108 |             before = self.robot.snapshot()
+    |
+
+UP035 [*] Import from `collections.abc` instead: `Sequence`
+ --> src\environment\coords.py:8:1
+  |
+6 | """
+7 |
+8 | from typing import Sequence
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+9 | import math
+  |
+help: Import from `collections.abc`
+  |
+7 |
+  - from typing import Sequence
+8 + from collections.abc import Sequence
+9 | import math
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> src\environment\coords.py:8:1
+  |
+6 |   """
+7 |
+8 | / from typing import Sequence
+9 | | import math
+  | |___________^
+help: Organize imports
+   |
+7  |
+8  + import math
+9  | from typing import Sequence
+   - import math
+10 |
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> src\environment\grid_map.py:3:1
+  |
+1 |   """Immutable-ish occupancy map API for simulation and search consumers."""
+2 |
+3 | / from dataclasses import dataclass, field
+4 | | from typing import Any, Iterator
+5 | |
+6 | | import numpy as np
+7 | |
+8 | | from src.map_processing.constants import CellState, NEIGHBOR_OFFSETS, TRAVERSABLE_STATES
+9 | | from .inflation import navigable_mask
+  | |_____________________________________^
+help: Organize imports
+   |
+7  |
+   - from src.map_processing.constants import CellState, NEIGHBOR_OFFSETS, TRAVERSABLE_STATES
+8  + from src.map_processing.constants import NEIGHBOR_OFFSETS, TRAVERSABLE_STATES, CellState
+9  +
+10 | from .inflation import navigable_mask
+   |
+
+UP035 [*] Import from `collections.abc` instead: `Iterator`
+ --> src\environment\grid_map.py:4:1
+  |
+3 | from dataclasses import dataclass, field
+4 | from typing import Any, Iterator
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5 |
+6 | import numpy as np
+  |
+help: Import from `collections.abc`
+  |
+3 | from dataclasses import dataclass, field
+  - from typing import Any, Iterator
+4 + from typing import Any
+5 + from collections.abc import Iterator
+6 |
+  |
+
+UP035 [*] Import from `collections.abc` instead: `Iterable`
+ --> src\environment\validation.py:4:1
+  |
+3 | from dataclasses import dataclass
+4 | from typing import Iterable
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5 |
+6 | from .grid_map import GridMap
+  |
+help: Import from `collections.abc`
+  |
+3 | from dataclasses import dataclass
+  - from typing import Iterable
+4 + from collections.abc import Iterable
+5 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> src\map_processing\build_department_map_v03.py:3:1
+   |
+ 1 |   """Build the v0.3 traced map through the reusable declarative P2 rasterizer."""
+ 2 |
+ 3 | / from __future__ import annotations
+ 4 | |
+ 5 | | import json
+ 6 | | from pathlib import Path
+ 7 | |
+ 8 | | import numpy as np
+ 9 | |
+10 | | from src.map_processing.rasterizer import rasterize
+11 | | from src.map_processing.spec_loader import load_spec
+12 | | from src.visualization.map_preview import render_map_preview
+   | |____________________________________________________________^
+help: Organize imports
+   |
+13 |
+   -
+14 | ROOT = Path(__file__).resolve().parents[2]
+   |
+
+UP035 [*] Import from `collections.abc` instead: `Sequence`
+ --> src\map_processing\calibration.py:4:1
+  |
+3 | from dataclasses import dataclass
+4 | from typing import Sequence
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5 |
+6 | import numpy as np
+  |
+help: Import from `collections.abc`
+  |
+3 | from dataclasses import dataclass
+  - from typing import Sequence
+4 + from collections.abc import Sequence
+5 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> src\map_processing\importer.py:3:1
+  |
+1 |   """Image import helpers. Source files are read without modifying them."""
+2 |
+3 | / from pathlib import Path
+4 | |
+5 | | import numpy as np
+  | |__________________^
+help: Organize imports
+  |
+6 |
+  -
+7 | SUPPORTED_IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg"}
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> src\map_processing\legacy_build_map.py:7:1
+   |
+ 5 |   to fix any mistake, then re-run.
+ 6 |   """
+ 7 | / import json
+ 8 | | from pathlib import Path
+ 9 | | from collections import deque
+10 | | import numpy as np
+11 | | import matplotlib
+   | |_________________^
+12 |   matplotlib.use("Agg")
+13 |   import matplotlib.pyplot as plt
+   |
+help: Organize imports
+   |
+7  | import json
+8  + from collections import deque
+9  | from pathlib import Path
+   - from collections import deque
+10 +
+11 + import matplotlib
+12 | import numpy as np
+   - import matplotlib
+13 +
+14 | matplotlib.use("Agg")
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> src\map_processing\map_io.py:3:1
+   |
+ 1 |   """Atomic map bundle persistence with a versioned JSON metadata schema."""
+ 2 |
+ 3 | / import hashlib
+ 4 | | from io import BytesIO
+ 5 | | import json
+ 6 | | import os
+ 7 | | import zipfile
+ 8 | | from datetime import datetime, timezone
+ 9 | | from pathlib import Path
+10 | | from typing import Any
+11 | |
+12 | | import numpy as np
+13 | |
+14 | | from .constants import MAP_SCHEMA_VERSION
+   | |_________________________________________^
+help: Organize imports
+  |
+3 | import hashlib
+  - from io import BytesIO
+4 | import json
+5 | import os
+6 | import zipfile
+7 | from datetime import datetime, timezone
+8 + from io import BytesIO
+9 | from pathlib import Path
+  |
+
+UP017 [*] Use `datetime.UTC` alias
+  --> src\map_processing\map_io.py:38:39
+   |
+36 |         "grid_shape": list(grid.shape),
+37 |         "spec_sha256": spec_hash,
+38 |         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+   |                                       ^^^^^^^^^^^^
+39 |     })
+40 |     json_path, npz_path = target / "map.json", target / "grid.npz"
+   |
+help: Convert to `datetime.UTC` alias
+   |
+7  | import zipfile
+   - from datetime import datetime, timezone
+8  + from datetime import datetime, timezone, UTC
+9  | from pathlib import Path
+--------------------------------------------------------------------------------
+37 |         "spec_sha256": spec_hash,
+   -         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+38 +         "timestamp_utc": datetime.now(UTC).isoformat(),
+39 |     })
+   |
+
+UP035 [*] Import from `collections.abc` instead: `Iterable`
+ --> src\map_processing\rasterizer.py:4:1
+  |
+3 | from dataclasses import dataclass
+4 | from typing import Any, Iterable
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+5 |
+6 | import numpy as np
+  |
+help: Import from `collections.abc`
+  |
+3 | from dataclasses import dataclass
+  - from typing import Any, Iterable
+4 + from typing import Any
+5 + from collections.abc import Iterable
+6 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> src\reporting\report_generator.py:2:1
+   |
+ 1 |   """Reproducible CSV, charts, and PDF reports rendered only from stored records."""
+ 2 | / from __future__ import annotations
+ 3 | |
+ 4 | | import csv
+ 5 | | import io
+ 6 | | import json
+ 7 | | import re
+ 8 | | from pathlib import Path
+ 9 | | from typing import Iterable
+10 | |
+11 | | from reportlab.lib import colors
+12 | | from reportlab.lib.pagesizes import letter, landscape
+13 | | from reportlab.lib.styles import getSampleStyleSheet
+14 | | from reportlab.platypus import (Image, PageBreak, Paragraph, SimpleDocTemplate, Spacer,
+15 | |                                 Table, TableStyle)
+16 | |
+17 | | from src.analytics.comparison import comparison_rows
+18 | | from src.app.theme.map_palette import ALGORITHM_COLORS
+   | |______________________________________________________^
+19 |   UNQUALIFIED_SUPERLATIVES = re.compile(r"\b(best|worst|always|universally)\b", re.IGNORECASE)
+20 |   MANDATORY_CAVEATS = (
+   |
+help: Organize imports
+   |
+11 | from reportlab.lib import colors
+   - from reportlab.lib.pagesizes import letter, landscape
+12 + from reportlab.lib.pagesizes import landscape, letter
+13 | from reportlab.lib.styles import getSampleStyleSheet
+   - from reportlab.platypus import (Image, PageBreak, Paragraph, SimpleDocTemplate, Spacer,
+   -                                 Table, TableStyle)
+14 + from reportlab.platypus import (
+15 +     Image,
+16 +     PageBreak,
+17 +     Paragraph,
+18 +     SimpleDocTemplate,
+19 +     Spacer,
+20 +     Table,
+21 +     TableStyle,
+22 + )
+23 |
+24 | from src.analytics.comparison import comparison_rows
+25 | from src.app.theme.map_palette import ALGORITHM_COLORS
+26 +
+27 | UNQUALIFIED_SUPERLATIVES = re.compile(r"\b(best|worst|always|universally)\b", re.IGNORECASE)
+   |
+
+F401 [*] `io` imported but unused
+ --> src\reporting\report_generator.py:5:8
+  |
+4 | import csv
+5 | import io
+  |        ^^
+6 | import json
+7 | import re
+  |
+help: Remove unused import: `io`
+  |
+4 | import csv
+  - import io
+5 | import json
+  |
+
+UP035 [*] Import from `collections.abc` instead: `Iterable`
+  --> src\reporting\report_generator.py:9:1
+   |
+ 7 | import re
+ 8 | from pathlib import Path
+ 9 | from typing import Iterable
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+10 |
+11 | from reportlab.lib import colors
+   |
+help: Import from `collections.abc`
+   |
+8  | from pathlib import Path
+   - from typing import Iterable
+9  + from collections.abc import Iterable
+10 |
+   |
+
+RUF022 [*] `__all__` is not sorted
+ --> src\robot\__init__.py:7:11
+  |
+5 | from .vacuum_robot import Robot, StepResult
+6 |
+7 | __all__ = ["Heading", "Robot", "RobotConfig", "RobotState", "RobotStatus", "StopReason", "StepResult"]
+  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Apply an isort-style sorting to `__all__`
+  |
+6 |
+  - __all__ = ["Heading", "Robot", "RobotConfig", "RobotState", "RobotStatus", "StopReason", "StepResult"]
+7 + __all__ = ["Heading", "Robot", "RobotConfig", "RobotState", "RobotStatus", "StepResult", "StopReason"]
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> src\robot\battery.py:3:1
+  |
+1 |   """Independent battery capacity and consumption accounting."""
+2 |
+3 | / from dataclasses import dataclass
+4 | | import math
+  | |___________^
+help: Organize imports
+  |
+2 |
+  - from dataclasses import dataclass
+3 | import math
+  -
+4 + from dataclasses import dataclass
+5 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> src\robot\config.py:3:1
+  |
+1 |   """Validated robot model parameters; all values are simulation assumptions."""
+2 |
+3 | / from dataclasses import dataclass
+4 | | import json
+5 | | import math
+6 | | from pathlib import Path
+7 | | from typing import Any
+  | |______________________^
+help: Organize imports
+  |
+2 |
+  - from dataclasses import dataclass
+3 | import json
+4 | import math
+5 + from dataclasses import dataclass
+6 | from pathlib import Path
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> src\robot\footprint.py:3:1
+  |
+1 |   """Robot collision and clearance checks against the P2 navigable mask."""
+2 |
+3 | / from dataclasses import dataclass
+4 | | import math
+5 | |
+6 | | import numpy as np
+7 | |
+8 | | from src.environment.grid_map import GridMap
+  | |____________________________________________^
+help: Organize imports
+  |
+2 |
+3 + import math
+4 | from dataclasses import dataclass
+  - import math
+5 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> src\robot\lifetime.py:3:1
+  |
+1 |   """Operational lifetime budget, independent from battery energy."""
+2 |
+3 | / from dataclasses import dataclass
+4 | | import math
+5 | |
+6 | | from .battery import RESOURCE_TOLERANCE
+  | |_______________________________________^
+help: Organize imports
+  |
+2 |
+3 + import math
+4 | from dataclasses import dataclass
+  - import math
+5 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> src\robot\state.py:3:1
+  |
+1 |   """Immutable robot state and mission termination enums."""
+2 |
+3 | / from dataclasses import dataclass
+4 | | from enum import Enum
+5 | | import math
+  | |___________^
+help: Organize imports
+  |
+2 |
+3 + import math
+4 | from dataclasses import dataclass
+5 | from enum import Enum
+  - import math
+6 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> src\robot\vacuum_robot.py:3:1
+   |
+ 1 |   """Atomic, deterministic vacuum robot simulation independent of UI and search."""
+ 2 |
+ 3 | / from dataclasses import dataclass, replace
+ 4 | | from enum import Enum
+ 5 | | import math
+ 6 | | from typing import Iterable
+ 7 | |
+ 8 | | import numpy as np
+ 9 | |
+10 | | from src.environment.cleaning_state import CleaningState
+11 | | from src.environment.grid_map import GridMap
+12 | | from .battery import Battery, RESOURCE_TOLERANCE
+13 | | from .config import RobotConfig
+14 | | from .footprint import ClearanceReport, RobotFootprint
+15 | | from .lifetime import Lifetime
+16 | | from .state import Heading, RobotState, RobotStatus, StopReason
+   | |_______________________________________________________________^
+help: Organize imports
+   |
+2  |
+3  + import math
+4  | from dataclasses import dataclass, replace
+5  | from enum import Enum
+   - import math
+6  | from typing import Iterable
+--------------------------------------------------------------------------------
+11 | from src.environment.grid_map import GridMap
+   - from .battery import Battery, RESOURCE_TOLERANCE
+12 +
+13 + from .battery import RESOURCE_TOLERANCE, Battery
+14 | from .config import RobotConfig
+   |
+
+UP035 [*] Import from `collections.abc` instead: `Iterable`
+ --> src\robot\vacuum_robot.py:6:1
+  |
+4 | from enum import Enum
+5 | import math
+6 | from typing import Iterable
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+7 |
+8 | import numpy as np
+  |
+help: Import from `collections.abc`
+  |
+5 | import math
+  - from typing import Iterable
+6 + from collections.abc import Iterable
+7 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> src\simulation\events.py:2:1
+   |
+ 1 |   """Versioned, JSON-serializable simulation event and snapshot schemas."""
+ 2 | / from dataclasses import dataclass, asdict
+ 3 | | from collections import deque
+ 4 | | from typing import Any
+ 5 | | import json
+ 6 | | from pathlib import Path
+ 7 | | import threading
+ 8 | | import queue
+   | |____________^
+ 9 |
+10 |   SCHEMA_VERSION = 1
+   |
+help: Organize imports
+  |
+1 | """Versioned, JSON-serializable simulation event and snapshot schemas."""
+  - from dataclasses import dataclass, asdict
+2 + import json
+3 + import queue
+4 + import threading
+5 | from collections import deque
+  - from typing import Any
+  - import json
+6 + from dataclasses import asdict, dataclass
+7 | from pathlib import Path
+  - import threading
+  - import queue
+8 + from typing import Any
+9 |
+  |
+
+BLE001 Do not catch blind exception: `BaseException`
+  --> src\simulation\events.py:53:16
+   |
+51 |         try:
+52 |             stream = self.sink_path.open("w", encoding="utf-8", buffering=65536, newline="\n")
+53 |         except BaseException as exc:
+   |                ^^^^^^^^^^^^^
+54 |             self._sink_error = exc
+55 |         while True:
+   |
+
+BLE001 Do not catch blind exception: `BaseException`
+  --> src\simulation\events.py:63:28
+   |
+61 |                     try:
+62 |                         stream.write(event.to_json() + "\n")
+63 |                     except BaseException as exc:
+   |                            ^^^^^^^^^^^^^
+64 |                         self._sink_error = exc
+65 |             finally:
+   |
+
+BLE001 Do not catch blind exception: `BaseException`
+  --> src\simulation\events.py:70:20
+   |
+68 |             try:
+69 |                 stream.close()
+70 |             except BaseException as exc:
+   |                    ^^^^^^^^^^^^^
+71 |                 self._sink_error = self._sink_error or exc
+72 |     def emit(self, event_type, t_sim, **payload):
+   |
+
+S110 `try`-`except`-`pass` detected, consider logging the exception
+   --> src\simulation\events.py:104:9
+    |
+102 |           try:
+103 |               self.close()
+104 | /         except Exception:
+105 | |             pass
+    | |________________^
+
+BLE001 Do not catch blind exception: `Exception`
+   --> src\simulation\events.py:104:16
+    |
+102 |         try:
+103 |             self.close()
+104 |         except Exception:
+    |                ^^^^^^^^^
+105 |             pass
+    |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> src\simulation\executor.py:2:1
+  |
+1 | """Route executor; all movement goes through Robot.step."""
+2 | from src.robot.state import StopReason
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3 |
+4 | class RouteExecutor:
+  |
+help: Organize imports
+  |
+3 |
+4 +
+5 | class RouteExecutor:
+  |
+
+F401 [*] `src.robot.state.StopReason` imported but unused
+ --> src\simulation\executor.py:2:29
+  |
+1 | """Route executor; all movement goes through Robot.step."""
+2 | from src.robot.state import StopReason
+  |                             ^^^^^^^^^^
+3 |
+4 | class RouteExecutor:
+  |
+help: Remove unused import: `src.robot.state.StopReason`
+  |
+1 | """Route executor; all movement goes through Robot.step."""
+  - from src.robot.state import StopReason
+2 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> src\simulation\simulation_engine.py:2:1
+  |
+1 | """Shared simulation facade for separated mission modes."""
+2 | from src.simulation.modes import CoverageMission, PointToPointMission
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+3 |
+4 | class SimulationEngine:
+  |
+help: Organize imports
+  |
+3 |
+4 +
+5 | class SimulationEngine:
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> src\simulation\simulation_engine.py:14:9
+   |
+12 |   …     if mission.start != self.robot.state.position:
+13 |   …         raise ValueError("mission start must equal the robot's current position")
+14 | / …     from src.algorithms.problem import SearchProblem
+15 | | …     from src.simulation.events import EventLog, search_result_metrics
+16 | | …     from src.simulation.executor import RouteExecutor
+17 | | …     from time import perf_counter
+   | |___________________________________^
+18 |   …     events = EventLog(sink_path=self.event_sink_path); events.emit("RunStarted", self.robot.state.elapsed_time_s, mode="point_to_p…
+19 |   …     base = SearchProblem.from_grid_map(self.robot.grid_map, mission.start, mission.goal)
+   |
+help: Organize imports
+   |
+13 |             raise ValueError("mission start must equal the robot's current position")
+14 +         from time import perf_counter
+15 +
+16 |         from src.algorithms.problem import SearchProblem
+17 |         from src.simulation.events import EventLog, search_result_metrics
+18 |         from src.simulation.executor import RouteExecutor
+   -         from time import perf_counter
+19 |         events = EventLog(sink_path=self.event_sink_path); events.emit("RunStarted", self.robot.state.elapsed_time_s, mode="point_to_point")
+   |
+
+UP035 [*] Import from `collections.abc` instead: `Mapping`
+ --> src\visualization\map_preview.py:4:1
+  |
+3 | from pathlib import Path
+4 | from typing import Mapping
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^
+5 |
+6 | import numpy as np
+  |
+help: Import from `collections.abc`
+  |
+3 | from pathlib import Path
+  - from typing import Mapping
+4 + from collections.abc import Mapping
+5 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> src\visualization\two_d\map_canvas.py:2:1
+   |
+ 1 |   """Accessible, HiDPI-aware QGraphicsView map with simulation overlays."""
+ 2 | / from __future__ import annotations
+ 3 | |
+ 4 | | import numpy as np
+ 5 | | from PySide6.QtCore import QPoint, QPointF, QRectF, Qt, Signal
+ 6 | | from PySide6.QtGui import QColor, QFont, QImage, QPainter, QPen, QPolygonF
+ 7 | | from PySide6.QtWidgets import QGraphicsScene, QGraphicsView
+ 8 | | from src.app.theme.map_palette import CANVAS_COLORS, MAP_STATES, OCCUPANCY_TO_STATE
+   | |___________________________________________________________________________________^
+ 9 |
+10 |   PALETTE = {index: QColor(MAP_STATES[state]["color"]) for index, state in OCCUPANCY_TO_STATE.items()}
+   |
+help: Organize imports
+  |
+7 | from PySide6.QtWidgets import QGraphicsScene, QGraphicsView
+8 +
+9 | from src.app.theme.map_palette import CANVAS_COLORS, MAP_STATES, OCCUPANCY_TO_STATE
+  |
+
+C401 Unnecessary generator (rewrite as a set comprehension)
+  --> src\visualization\two_d\map_canvas.py:85:26
+   |
+83 |                 painter.end(); self.cleaned=np.array(new_cleaned,copy=True); changed_any = True
+84 |         if explored is not None:
+85 |             new_explored=set(tuple(cell) for cell in list(explored)[-3000:])
+   |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+86 |             if new_explored != self.explored and not self._explored_image.isNull():
+87 |                 removed=self.explored-new_explored; added=new_explored-self.explored
+   |
+help: Rewrite as a set comprehension
+   |
+84 |         if explored is not None:
+   -             new_explored=set(tuple(cell) for cell in list(explored)[-3000:])
+85 +             new_explored={tuple(cell) for cell in list(explored)[-3000:]}
+86 |             if new_explored != self.explored and not self._explored_image.isNull():
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+C401 Unnecessary generator (rewrite as a set comprehension)
+  --> src\visualization\two_d\map_canvas.py:96:26
+   |
+94 |                 painter.end(); self.explored=new_explored; changed_any = True
+95 |         if frontier is not None:
+96 |             new_frontier=set(tuple(cell) for cell in list(frontier)[-2000:])
+   |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+97 |             if new_frontier != self.frontier and not self._frontier_image.isNull():
+98 |                 removed = self.frontier - new_frontier
+   |
+help: Rewrite as a set comprehension
+   |
+95 |         if frontier is not None:
+   -             new_frontier=set(tuple(cell) for cell in list(frontier)[-2000:])
+96 +             new_frontier={tuple(cell) for cell in list(frontier)[-2000:]}
+97 |             if new_frontier != self.frontier and not self._frontier_image.isNull():
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> tests\algorithms\test_search.py:3:1
+   |
+ 1 |   """Reference and regression tests for the pure search engine."""
+ 2 |
+ 3 | / import json
+ 4 | | import random
+ 5 | |
+ 6 | | import numpy as np
+ 7 | |
+ 8 | | from src.algorithms import REGISTRY, SearchOptions, SearchProblem, TerminationReason, get_algorithm
+ 9 | | from src.algorithms.heuristics import manhattan
+10 | | from src.environment.grid_map import GridMap
+   | |____________________________________________^
+help: Organize imports
+   |
+7  |
+   - from src.algorithms import REGISTRY, SearchOptions, SearchProblem, TerminationReason, get_algorithm
+8  + from src.algorithms import (
+9  +     REGISTRY,
+10 +     SearchOptions,
+11 +     SearchProblem,
+12 +     TerminationReason,
+13 +     get_algorithm,
+14 + )
+15 | from src.algorithms.heuristics import manhattan
+   |
+
+F401 [*] `random` imported but unused
+ --> tests\algorithms\test_search.py:4:8
+  |
+3 | import json
+4 | import random
+  |        ^^^^^^
+5 |
+6 | import numpy as np
+  |
+help: Remove unused import: `random`
+  |
+3 | import json
+  - import random
+4 |
+  |
+
+F401 [*] `src.algorithms.heuristics.manhattan` imported but unused
+  --> tests\algorithms\test_search.py:9:39
+   |
+ 8 | from src.algorithms import REGISTRY, SearchOptions, SearchProblem, TerminationReason, get_algorithm
+ 9 | from src.algorithms.heuristics import manhattan
+   |                                       ^^^^^^^^^
+10 | from src.environment.grid_map import GridMap
+   |
+help: Remove unused import: `src.algorithms.heuristics.manhattan`
+  |
+8 | from src.algorithms import REGISTRY, SearchOptions, SearchProblem, TerminationReason, get_algorithm
+  - from src.algorithms.heuristics import manhattan
+9 | from src.environment.grid_map import GridMap
+  |
+
+PERF102 When using only the values of a dict use the `values()` method
+  --> tests\algorithms\test_search.py:41:25
+   |
+39 |     assert get_algorithm("idfs") is get_algorithm("iddfs")
+40 |     problem = grid_problem([[0, 0, 0], [0, 0, 0], [0, 0, 0]], (1, 1), (0, 1))
+41 |     for name, search in REGISTRY.items():
+   |                         ^^^^^^^^^^^^^^
+42 |         result = search(problem, SearchOptions(collect_trace=True))
+43 |         assert result.found and result.path[0] == problem.start and result.path[-1] == problem.goal
+   |
+help: Replace `.items()` with `.values()`
+   |
+40 |     problem = grid_problem([[0, 0, 0], [0, 0, 0], [0, 0, 0]], (1, 1), (0, 1))
+   -     for name, search in REGISTRY.items():
+41 +     for search in REGISTRY.values():
+42 |         result = search(problem, SearchOptions(collect_trace=True))
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> tests\analytics\test_app_records.py:1:1
+  |
+1 | / import numpy as np
+2 | |
+3 | | from src.app.app_controller import AppController
+4 | | from src.analytics.records import load_run_record
+  | |_________________________________________________^
+help: Organize imports
+  |
+2 |
+3 + from src.analytics.records import load_run_record
+4 | from src.app.app_controller import AppController
+  - from src.analytics.records import load_run_record
+5 |
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> tests\analytics\test_p8_analytics.py:1:1
+   |
+ 1 | / import csv
+ 2 | | import json
+ 3 | |
+ 4 | | import pytest
+ 5 | |
+ 6 | | from src.analytics.comparison import IncomparableRuns, comparison_rows
+ 7 | | from src.analytics.metrics import summarize_timings, extract_metrics
+ 8 | | from src.analytics.benchmark import benchmark_repetitions
+ 9 | | from src.analytics.records import load_run_record, save_run_record, stable_run_id
+10 | | from src.analytics.summary import RunSummary
+11 | | from src.reporting.report_generator import export_metrics_csv, factual_interpretation, guard_interpretation
+   | |___________________________________________________________________________________________________________^
+help: Organize imports
+   |
+5  |
+   - from src.analytics.comparison import IncomparableRuns, comparison_rows
+   - from src.analytics.metrics import summarize_timings, extract_metrics
+6  | from src.analytics.benchmark import benchmark_repetitions
+7  + from src.analytics.comparison import IncomparableRuns, comparison_rows
+8  + from src.analytics.metrics import extract_metrics, summarize_timings
+9  | from src.analytics.records import load_run_record, save_run_record, stable_run_id
+10 | from src.analytics.summary import RunSummary
+   - from src.reporting.report_generator import export_metrics_csv, factual_interpretation, guard_interpretation
+11 + from src.reporting.report_generator import (
+12 +     export_metrics_csv,
+13 +     factual_interpretation,
+14 +     guard_interpretation,
+15 + )
+16 |
+   |
+
+F401 [*] `json` imported but unused
+ --> tests\analytics\test_p8_analytics.py:2:8
+  |
+1 | import csv
+2 | import json
+  |        ^^^^
+3 |
+4 | import pytest
+  |
+help: Remove unused import: `json`
+  |
+1 | import csv
+  - import json
+2 |
+  |
+
+C405 Unnecessary tuple literal (rewrite as a set literal)
+   --> tests\analytics\test_p8_analytics.py:114:12
+    |
+112 |     assert benchmark["repetitions"] == 5
+113 |     assert benchmark["median_s"] == .4
+114 |     assert set(("cpu", "python", "os")) <= benchmark["machine"].keys()
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+115 |     with pytest.raises(ValueError, match="five"):
+116 |         benchmark_repetitions(run, repetitions=4)
+    |
+help: Rewrite as a set literal
+    |
+113 |     assert benchmark["median_s"] == .4
+    -     assert set(("cpu", "python", "os")) <= benchmark["machine"].keys()
+114 +     assert {"cpu", "python", "os"} <= benchmark["machine"].keys()
+115 |     with pytest.raises(ValueError, match="five"):
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> tests\coverage\test_p5_gate.py:2:1
+   |
+ 1 |   """Acceptance evidence checks invoked by scripts/run_p5_gate.*."""
+ 2 | / import tracemalloc
+ 3 | | from time import perf_counter
+ 4 | | from pathlib import Path
+ 5 | | from collections import deque
+ 6 | |
+ 7 | | import numpy as np
+ 8 | | import pytest
+ 9 | |
+10 | | from src.algorithms.registry import REGISTRY
+11 | | from src.algorithms.problem import SearchProblem
+12 | | from src.algorithms.result import SearchOptions
+13 | | from src.coverage.cleanable import build_cleanable_cells
+14 | | from src.coverage.controller import CoverageController
+15 | | from src.coverage.target_policy import NearestUncleanedPolicy
+16 | | from src.environment.grid_map import GridMap
+17 | | from src.robot.config import RobotConfig
+18 | | from src.robot.vacuum_robot import Robot
+19 | | from src.simulation.events import replay_actions, EventLog, SimulationSnapshot
+20 | | from src.simulation.executor import RouteExecutor
+21 | | from src.map_processing.constants import CellState as S
+   | |_______________________________________________________^
+22 |
+23 |   ALGORITHMS = tuple(REGISTRY)
+   |
+help: Organize imports
+   |
+2  | import tracemalloc
+   - from time import perf_counter
+   - from pathlib import Path
+3  | from collections import deque
+4  + from pathlib import Path
+5  + from time import perf_counter
+6  |
+7  | import numpy as np
+8  | import pytest
+9  |
+10 + from src.algorithms.problem import SearchProblem
+11 | from src.algorithms.registry import REGISTRY
+   - from src.algorithms.problem import SearchProblem
+12 | from src.algorithms.result import SearchOptions
+--------------------------------------------------------------------------------
+16 | from src.environment.grid_map import GridMap
+17 + from src.map_processing.constants import CellState as S
+18 | from src.robot.config import RobotConfig
+19 | from src.robot.vacuum_robot import Robot
+   - from src.simulation.events import replay_actions, EventLog, SimulationSnapshot
+20 + from src.simulation.events import EventLog, SimulationSnapshot, replay_actions
+21 | from src.simulation.executor import RouteExecutor
+   - from src.map_processing.constants import CellState as S
+22 |
+   |
+
+B023 Function definition does not bind loop variable `base`
+  --> tests\coverage\test_p5_gate.py:65:38
+   |
+63 |         nav = robot.footprint.navigable
+64 |         problem = SearchProblem(base.start, base.goal,
+65 |             lambda cell: (n for n in base.neighbors(cell) if nav[n]), base.step_cost_fn,
+   |                                      ^^^^
+66 |             base.heuristic_fn, lambda c: grid.is_traversable(c) and bool(nav[c]),
+67 |             tuple(c for c in base.all_nodes if nav[c]), base.min_step_cost)
+   |
+
+B023 Function definition does not bind loop variable `nav`
+  --> tests\coverage\test_p5_gate.py:65:62
+   |
+63 |         nav = robot.footprint.navigable
+64 |         problem = SearchProblem(base.start, base.goal,
+65 |             lambda cell: (n for n in base.neighbors(cell) if nav[n]), base.step_cost_fn,
+   |                                                              ^^^
+66 |             base.heuristic_fn, lambda c: grid.is_traversable(c) and bool(nav[c]),
+67 |             tuple(c for c in base.all_nodes if nav[c]), base.min_step_cost)
+   |
+
+B023 Function definition does not bind loop variable `grid`
+  --> tests\coverage\test_p5_gate.py:66:42
+   |
+64 |         problem = SearchProblem(base.start, base.goal,
+65 |             lambda cell: (n for n in base.neighbors(cell) if nav[n]), base.step_cost_fn,
+66 |             base.heuristic_fn, lambda c: grid.is_traversable(c) and bool(nav[c]),
+   |                                          ^^^^
+67 |             tuple(c for c in base.all_nodes if nav[c]), base.min_step_cost)
+68 |         result = REGISTRY["bfs"](problem)
+   |
+
+B023 Function definition does not bind loop variable `nav`
+  --> tests\coverage\test_p5_gate.py:66:74
+   |
+64 |         problem = SearchProblem(base.start, base.goal,
+65 |             lambda cell: (n for n in base.neighbors(cell) if nav[n]), base.step_cost_fn,
+66 |             base.heuristic_fn, lambda c: grid.is_traversable(c) and bool(nav[c]),
+   |                                                                          ^^^
+67 |             tuple(c for c in base.all_nodes if nav[c]), base.min_step_cost)
+68 |         result = REGISTRY["bfs"](problem)
+   |
+
+PERF102 When using only the values of a dict use the `values()` method
+  --> tests\coverage\test_p5_gate.py:79:26
+   |
+77 | def test_planning_preserves_robot_snapshot_for_each_algorithm():
+78 |     grid, robot, _ = _small()
+79 |     for name, planner in REGISTRY.items():
+   |                          ^^^^^^^^^^^^^^
+80 |         before = robot.snapshot()
+81 |         planner(SearchProblem.from_grid_map(grid, robot.state.position, (0, 0)))
+   |
+help: Replace `.items()` with `.values()`
+   |
+78 |     grid, robot, _ = _small()
+   -     for name, planner in REGISTRY.items():
+79 +     for planner in REGISTRY.values():
+80 |         before = robot.snapshot()
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> tests\reporting\test_report_generation.py:1:1
+  |
+1 | / import csv
+2 | |
+3 | | import pytest
+4 | | from pypdf import PdfReader
+5 | |
+6 | | from src.analytics.records import stable_run_id
+7 | | from src.reporting.report_generator import (export_metrics_csv, generate_comparison_pdf,
+8 | |                                              generate_run_pdf)
+  | |______________________________________________________________^
+help: Organize imports
+   |
+6  | from src.analytics.records import stable_run_id
+   - from src.reporting.report_generator import (export_metrics_csv, generate_comparison_pdf,
+   -                                              generate_run_pdf)
+7  + from src.reporting.report_generator import (
+8  +     export_metrics_csv,
+9  +     generate_comparison_pdf,
+10 +     generate_run_pdf,
+11 + )
+12 |
+   |
+
+F401 [*] `pytest` imported but unused
+ --> tests\reporting\test_report_generation.py:3:8
+  |
+1 | import csv
+2 |
+3 | import pytest
+  |        ^^^^^^
+4 | from pypdf import PdfReader
+  |
+help: Remove unused import: `pytest`
+  |
+2 |
+  - import pytest
+3 | from pypdf import PdfReader
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> tests\robot\test_robot.py:3:1
+   |
+ 1 |   """Deterministic tests for atomic robot movement and resource limits."""
+ 2 |
+ 3 | / from __future__ import annotations
+ 4 | |
+ 5 | | from dataclasses import asdict, replace
+ 6 | | import json
+ 7 | | import random
+ 8 | | from pathlib import Path
+ 9 | |
+10 | | import numpy as np
+11 | | import pytest
+12 | |
+13 | | from src.environment.components import reachable_from
+14 | | from src.environment.grid_map import GridMap
+15 | | from src.map_processing.constants import CellState as S
+16 | | from src.robot.config import RobotConfig
+17 | | from src.robot.state import RobotStatus, StopReason
+18 | | from src.robot.vacuum_robot import MoveReason, Robot
+   | |____________________________________________________^
+help: Organize imports
+   |
+4  |
+   - from dataclasses import asdict, replace
+5  | import json
+6  | import random
+7  + from dataclasses import asdict, replace
+8  | from pathlib import Path
+--------------------------------------------------------------------------------
+18 | from src.robot.vacuum_robot import MoveReason, Robot
+   -
+19 |
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> tests\test_p2_environment.py:3:1
+   |
+ 1 |   """P2 map processing and environment contract tests."""
+ 2 |
+ 3 | / from __future__ import annotations
+ 4 | |
+ 5 | | import hashlib
+ 6 | | import io
+ 7 | | import json
+ 8 | | from pathlib import Path
+ 9 | |
+10 | | import numpy as np
+11 | | import pytest
+12 | |
+13 | | from src.environment.cleaning_state import CleaningState
+14 | | from src.environment.components import connected_components, reachable_from
+15 | | from src.environment.coords import cell_to_meters, cell_to_pixel_center, cell_to_world, meters_to_cell, pixel_to_cell
+16 | | from src.environment.grid_map import GridMap
+17 | | from src.environment.validation import validate_cells, validate_map
+18 | | from src.map_processing.calibration import calibrate_least_squares, calibrate_two_points
+19 | | from src.map_processing.constants import CellState as S
+20 | | from src.map_processing.map_io import load_map, save_map
+21 | | from src.map_processing.preprocess import preprocess_image
+22 | | from src.map_processing.rasterizer import MapEditor, rasterize
+23 | | from src.map_processing.spec_loader import load_spec
+24 | | from tests.maps import synthetic
+   | |________________________________^
+help: Organize imports
+   |
+14 | from src.environment.components import connected_components, reachable_from
+   - from src.environment.coords import cell_to_meters, cell_to_pixel_center, cell_to_world, meters_to_cell, pixel_to_cell
+15 + from src.environment.coords import (
+16 +     cell_to_meters,
+17 +     cell_to_pixel_center,
+18 +     cell_to_world,
+19 +     meters_to_cell,
+20 +     pixel_to_cell,
+21 + )
+22 | from src.environment.grid_map import GridMap
+--------------------------------------------------------------------------------
+30 | from tests.maps import synthetic
+   -
+31 |
+   |
+
+PLR0133 Two constants compared in a comparison, consider replacing `"Smart Vacuum" in "Smart Vacuum Cleaner simulation skeleton"`
+ --> tests\test_placeholder.py:6:12
+  |
+4 | def test_project_skeleton_exists() -> None:
+5 |     """The P0 repository skeleton is represented by a stable project name."""
+6 |     assert "Smart Vacuum" in "Smart Vacuum Cleaner simulation skeleton"
+  |            ^^^^^^^^^^^^^^
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> tests\test_visualization_descoped.py:1:1
+  |
+1 | / from pathlib import Path
+2 | |
+3 | | from src.app.strings import NAVIGATION
+  | |______________________________________^
+help: Organize imports
+  |
+4 |
+  -
+5 | ROOT = Path(__file__).resolve().parents[1]
+  |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> tests\ui\test_desktop_ui.py:1:1
+   |
+ 1 | / from pathlib import Path
+ 2 | | import os
+ 3 | | import time
+ 4 | |
+ 5 | | import numpy as np
+ 6 | | import pytest
+ 7 | | from PySide6.QtGui import QImage
+ 8 | | from PySide6.QtCore import QTimer
+ 9 | |
+10 | | from src.algorithms.registry import REGISTRY
+11 | | from src.app.app_controller import AppController
+12 | | from src.app.main_window import MainWindow
+13 | | from src.app.simulation_worker import SimulationWorker
+14 | | from src.coverage.cleanable import build_cleanable_cells
+15 | | from src.coverage.controller import CoverageController
+16 | | from src.coverage.target_policy import NearestUncleanedPolicy
+17 | | from src.environment.grid_map import GridMap
+18 | | from src.robot.config import RobotConfig
+19 | | from src.robot.vacuum_robot import Robot
+20 | | from src.visualization.two_d.map_canvas import MapCanvas
+   | |________________________________________________________^
+21 |
+22 |   ROOT = Path(__file__).resolve().parents[2]
+   |
+help: Organize imports
+  |
+  - from pathlib import Path
+1 | import os
+2 | import time
+3 + from pathlib import Path
+4 |
+5 | import numpy as np
+6 | import pytest
+7 + from PySide6.QtCore import QTimer
+8 | from PySide6.QtGui import QImage
+  - from PySide6.QtCore import QTimer
+9 |
+  |
+
+F401 [*] `pytest` imported but unused
+ --> tests\ui\test_desktop_ui.py:6:8
+  |
+5 | import numpy as np
+6 | import pytest
+  |        ^^^^^^
+7 | from PySide6.QtGui import QImage
+8 | from PySide6.QtCore import QTimer
+  |
+help: Remove unused import: `pytest`
+  |
+5 | import numpy as np
+  - import pytest
+6 | from PySide6.QtGui import QImage
+  |
+
+UP018 [*] Unnecessary `int` call (rewrite as a literal)
+  --> tests\ui\test_desktop_ui.py:95:28
+   |
+93 |     controller.load_map(ROOT/"data"/"maps"/"department_v1"); controller.algorithm="astar"; controller.mode="point_to_point"
+94 |     assert controller.recent_map_records()[0]["version"]==controller.map_version
+95 |     controller.paint((0,0),int(0))  # Edited map is embedded, not silently reloaded from the original bundle.
+   |                            ^^^^^^
+96 |     config=data_root/"experiments"/"saved.json"; controller.save_experiment(config)
+97 |     restored=AppController(data_root=data_root); restored.load_experiment(config)
+   |
+help: Replace with integer literal
+   |
+94 |     assert controller.recent_map_records()[0]["version"]==controller.map_version
+   -     controller.paint((0,0),int(0))  # Edited map is embedded, not silently reloaded from the original bundle.
+95 +     controller.paint((0,0),0)  # Edited map is embedded, not silently reloaded from the original bundle.
+96 |     config=data_root/"experiments"/"saved.json"; controller.save_experiment(config)
+   |
+
+RUF046 [*] Value being cast to `int` is already an integer
+  --> tests\ui\test_desktop_ui.py:95:28
+   |
+93 |     controller.load_map(ROOT/"data"/"maps"/"department_v1"); controller.algorithm="astar"; controller.mode="point_to_point"
+94 |     assert controller.recent_map_records()[0]["version"]==controller.map_version
+95 |     controller.paint((0,0),int(0))  # Edited map is embedded, not silently reloaded from the original bundle.
+   |                            ^^^^^^
+96 |     config=data_root/"experiments"/"saved.json"; controller.save_experiment(config)
+97 |     restored=AppController(data_root=data_root); restored.load_experiment(config)
+   |
+help: Remove unnecessary `int` call
+   |
+94 |     assert controller.recent_map_records()[0]["version"]==controller.map_version
+   -     controller.paint((0,0),int(0))  # Edited map is embedded, not silently reloaded from the original bundle.
+95 +     controller.paint((0,0),0)  # Edited map is embedded, not silently reloaded from the original bundle.
+96 |     config=data_root/"experiments"/"saved.json"; controller.save_experiment(config)
+   |
+
+RUF007 Prefer `itertools.pairwise()` over `zip()` when iterating over successive pairs
+   --> tests\ui\test_desktop_ui.py:144:35
+    |
+142 |     qtbot.waitUntil(lambda: window._worker is not None and not window._worker.isRunning(),timeout=10000)
+143 |     timer.stop()
+144 |     delays=[(b-a)*1000 for a,b in zip(times,times[1:])]
+    |                                   ^^^
+145 |     print(f"ui_timer_samples={len(times)}; max_event_interval_ms={max(delays,default=0):.2f}")
+146 |     assert times and (not delays or max(delays)<100), f"max timer delay was {max(delays,default=0):.1f} ms"
+    |
+help: Replace `zip()` with `itertools.pairwise()`
+    |
+20  | from src.visualization.two_d.map_canvas import MapCanvas
+21  + import itertools
+22  |
+--------------------------------------------------------------------------------
+144 |     timer.stop()
+    -     delays=[(b-a)*1000 for a,b in zip(times,times[1:])]
+145 +     delays=[(b-a)*1000 for a,b in itertools.pairwise(times)]
+146 |     print(f"ui_timer_samples={len(times)}; max_event_interval_ms={max(delays,default=0):.2f}")
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> tests\ui\test_p6_gate.py:3:1
+   |
+ 1 |   """Automated P6 gate evidence on the real MainWindow and department map."""
+ 2 |
+ 3 | / from pathlib import Path
+ 4 | | import time
+ 5 | |
+ 6 | | import numpy as np
+ 7 | | from PySide6.QtCore import QTimer, Qt
+ 8 | | from PySide6.QtGui import QImage
+ 9 | |
+10 | | from src.app.app_controller import AppController
+11 | | from src.app.main_window import MainWindow
+12 | | from src.map_processing.constants import CellState
+13 | | from src.visualization.two_d.map_canvas import MapCanvas
+14 | | from src.app import strings as T
+   | |________________________________^
+help: Organize imports
+   |
+2  |
+3  + import time
+4  | from pathlib import Path
+   - import time
+5  |
+6  | import numpy as np
+   - from PySide6.QtCore import QTimer, Qt
+7  + from PySide6.QtCore import Qt, QTimer
+8  | from PySide6.QtGui import QImage
+9  |
+10 + from src.app import strings as T
+11 | from src.app.app_controller import AppController
+12 | from src.app.main_window import MainWindow
+13 | from src.map_processing.constants import CellState
+14 | from src.visualization.two_d.map_canvas import MapCanvas
+   - from src.app import strings as T
+   -
+15 |
+   |
+
+RUF007 Prefer `itertools.pairwise()` over `zip()` when iterating over successive pairs
+   --> tests\ui\test_p6_gate.py:210:44
+    |
+208 |     elapsed = time.perf_counter() - started
+209 |     timer.stop()
+210 |     timer_gaps_ms = [(b-a)*1000 for a,b in zip(timer_times,timer_times[1:])]
+    |                                            ^^^
+211 |     update_rate_hz = len(callback_times) / elapsed
+212 |     max_stall_ms = max(timer_gaps_ms, default=0.0)
+    |
+help: Replace `zip()` with `itertools.pairwise()`
+    |
+14  | from src.app import strings as T
+15  + import itertools
+16  |
+--------------------------------------------------------------------------------
+210 |     timer.stop()
+    -     timer_gaps_ms = [(b-a)*1000 for a,b in zip(timer_times,timer_times[1:])]
+211 +     timer_gaps_ms = [(b-a)*1000 for a,b in itertools.pairwise(timer_times)]
+212 |     update_rate_hz = len(callback_times) / elapsed
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> tests\ui\test_visibility.py:1:1
+  |
+1 | / from __future__ import annotations
+2 | |
+3 | | from PySide6.QtGui import QColor
+4 | | from PySide6.QtWidgets import QApplication, QAbstractButton, QAbstractSpinBox, QComboBox, QLabel, QWidget
+5 | |
+6 | | from src.app.app_controller import AppController
+7 | | from src.app.main_window import MainWindow
+8 | | from src.app.theme import apply_theme
+  | |_____________________________________^
+help: Organize imports
+   |
+3  | from PySide6.QtGui import QColor
+   - from PySide6.QtWidgets import QApplication, QAbstractButton, QAbstractSpinBox, QComboBox, QLabel, QWidget
+4  + from PySide6.QtWidgets import (
+5  +     QAbstractButton,
+6  +     QAbstractSpinBox,
+7  +     QApplication,
+8  +     QComboBox,
+9  +     QLabel,
+10 +     QWidget,
+11 + )
+12 |
+   |
+
+RUF046 Value being cast to `int` is already an integer
+  --> tests\ui\test_visibility.py:37:14
+   |
+35 |     px = f.pixelSize()
+36 |     if px <= 0 and f.pointSizeF() > 0:
+37 |         px = int(round(f.pointSizeF() * 96.0 / 72.0))
+   |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+38 |     if px <= 0:
+39 |         return False
+   |
+help: Remove unnecessary `int` call
+   |
+36 |     if px <= 0 and f.pointSizeF() > 0:
+   -         px = int(round(f.pointSizeF() * 96.0 / 72.0))
+37 +         px = round(f.pointSizeF() * 96.0 / 72.0)
+38 |     if px <= 0:
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+Found 154 errors.
+[*] 109 fixable with `--fix` (11 unsafe fixes available with `--fix --unsafe-fixes`).
+FAIL: ruff exit code 1
+python.exe : C:\Users\HP\Desktop\ISA\.venv\Scripts\python.exe: No module named mypy
+At C:\Users\HP\Desktop\ISA\scripts\run_all_checks.ps1:77 char:9
++ $null = & $pythonExe @pythonArgs -m mypy --version 2>$null
++         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (C:\Users\HP\Des...dule named mypy:String) [], RemoteExc 
+   eption
+    + FullyQualifiedErrorId : NativeCommandError

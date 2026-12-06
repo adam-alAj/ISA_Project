@@ -1,0 +1,283 @@
+{"payload": {"mode": "point_to_point"}, "schema_version": 1, "seq": 0, "t_sim": 0.0, "type": "RunStarted"}
+{"payload": {}, "schema_version": 1, "seq": 1, "t_sim": 0.0, "type": "SearchStarted"}
+{"payload": {"expanded": 219, "found": true, "generated": 836, "path_cost": 93.0, "path_length_steps": 93, "peak_frontier": 132, "planner_execution_time_s": 0.0074136999901384115, "repeated_expansions": 0, "termination_reason": "goal_found", "wall_time_s": 0.007443399983458221}, "schema_version": 1, "seq": 2, "t_sim": 0.0, "type": "SearchFinished"}
+{"payload": {"battery": 99.77, "lifetime": 1799.6, "position": [118, 55]}, "schema_version": 1, "seq": 3, "t_sim": 0.4, "type": "MoveExecuted"}
+{"payload": {"battery": 99.77, "lifetime": 1799.6}, "schema_version": 1, "seq": 4, "t_sim": 0.4, "type": "ResourceUpdated"}
+{"payload": {"cells": [[117, 54], [117, 55], [117, 56], [118, 54], [118, 55], [118, 56], [119, 54], [119, 55], [119, 56]]}, "schema_version": 1, "seq": 5, "t_sim": 0.4, "type": "CellsCleaned"}
+{"payload": {"battery": 99.66, "lifetime": 1799.1999999999998, "position": [118, 56]}, "schema_version": 1, "seq": 6, "t_sim": 0.8, "type": "MoveExecuted"}
+{"payload": {"battery": 99.66, "lifetime": 1799.1999999999998}, "schema_version": 1, "seq": 7, "t_sim": 0.8, "type": "ResourceUpdated"}
+{"payload": {"cells": [[117, 57], [118, 57], [119, 57]]}, "schema_version": 1, "seq": 8, "t_sim": 0.8, "type": "CellsCleaned"}
+{"payload": {"battery": 99.55, "lifetime": 1798.7999999999997, "position": [118, 57]}, "schema_version": 1, "seq": 9, "t_sim": 1.2000000000000002, "type": "MoveExecuted"}
+{"payload": {"battery": 99.55, "lifetime": 1798.7999999999997}, "schema_version": 1, "seq": 10, "t_sim": 1.2000000000000002, "type": "ResourceUpdated"}
+{"payload": {"cells": [[117, 58], [118, 58], [119, 58]]}, "schema_version": 1, "seq": 11, "t_sim": 1.2000000000000002, "type": "CellsCleaned"}
+{"payload": {"battery": 99.44, "lifetime": 1798.3999999999996, "position": [118, 58]}, "schema_version": 1, "seq": 12, "t_sim": 1.6, "type": "MoveExecuted"}
+{"payload": {"battery": 99.44, "lifetime": 1798.3999999999996}, "schema_version": 1, "seq": 13, "t_sim": 1.6, "type": "ResourceUpdated"}
+{"payload": {"cells": [[117, 59], [118, 59], [119, 59]]}, "schema_version": 1, "seq": 14, "t_sim": 1.6, "type": "CellsCleaned"}
+{"payload": {"battery": 99.33, "lifetime": 1797.9999999999995, "position": [118, 59]}, "schema_version": 1, "seq": 15, "t_sim": 2.0, "type": "MoveExecuted"}
+{"payload": {"battery": 99.33, "lifetime": 1797.9999999999995}, "schema_version": 1, "seq": 16, "t_sim": 2.0, "type": "ResourceUpdated"}
+{"payload": {"cells": [[117, 60], [118, 60], [119, 60]]}, "schema_version": 1, "seq": 17, "t_sim": 2.0, "type": "CellsCleaned"}
+{"payload": {"battery": 99.22, "lifetime": 1797.5999999999995, "position": [118, 60]}, "schema_version": 1, "seq": 18, "t_sim": 2.4, "type": "MoveExecuted"}
+{"payload": {"battery": 99.22, "lifetime": 1797.5999999999995}, "schema_version": 1, "seq": 19, "t_sim": 2.4, "type": "ResourceUpdated"}
+{"payload": {"cells": [[117, 61], [118, 61], [119, 61]]}, "schema_version": 1, "seq": 20, "t_sim": 2.4, "type": "CellsCleaned"}
+{"payload": {"battery": 99.11, "lifetime": 1797.1999999999994, "position": [118, 61]}, "schema_version": 1, "seq": 21, "t_sim": 2.8, "type": "MoveExecuted"}
+{"payload": {"battery": 99.11, "lifetime": 1797.1999999999994}, "schema_version": 1, "seq": 22, "t_sim": 2.8, "type": "ResourceUpdated"}
+{"payload": {"cells": [[117, 62], [118, 62], [119, 62]]}, "schema_version": 1, "seq": 23, "t_sim": 2.8, "type": "CellsCleaned"}
+{"payload": {"battery": 99.0, "lifetime": 1796.7999999999993, "position": [118, 62]}, "schema_version": 1, "seq": 24, "t_sim": 3.1999999999999997, "type": "MoveExecuted"}
+{"payload": {"battery": 99.0, "lifetime": 1796.7999999999993}, "schema_version": 1, "seq": 25, "t_sim": 3.1999999999999997, "type": "ResourceUpdated"}
+{"payload": {"cells": [[117, 63], [118, 63], [119, 63]]}, "schema_version": 1, "seq": 26, "t_sim": 3.1999999999999997, "type": "CellsCleaned"}
+{"payload": {"battery": 98.89, "lifetime": 1796.3999999999992, "position": [118, 63]}, "schema_version": 1, "seq": 27, "t_sim": 3.5999999999999996, "type": "MoveExecuted"}
+{"payload": {"battery": 98.89, "lifetime": 1796.3999999999992}, "schema_version": 1, "seq": 28, "t_sim": 3.5999999999999996, "type": "ResourceUpdated"}
+{"payload": {"cells": [[117, 64], [118, 64], [119, 64]]}, "schema_version": 1, "seq": 29, "t_sim": 3.5999999999999996, "type": "CellsCleaned"}
+{"payload": {"battery": 98.78, "lifetime": 1795.999999999999, "position": [118, 64]}, "schema_version": 1, "seq": 30, "t_sim": 3.9999999999999996, "type": "MoveExecuted"}
+{"payload": {"battery": 98.78, "lifetime": 1795.999999999999}, "schema_version": 1, "seq": 31, "t_sim": 3.9999999999999996, "type": "ResourceUpdated"}
+{"payload": {"cells": [[117, 65], [118, 65], [119, 65]]}, "schema_version": 1, "seq": 32, "t_sim": 3.9999999999999996, "type": "CellsCleaned"}
+{"payload": {"battery": 98.67, "lifetime": 1795.599999999999, "position": [118, 65]}, "schema_version": 1, "seq": 33, "t_sim": 4.3999999999999995, "type": "MoveExecuted"}
+{"payload": {"battery": 98.67, "lifetime": 1795.599999999999}, "schema_version": 1, "seq": 34, "t_sim": 4.3999999999999995, "type": "ResourceUpdated"}
+{"payload": {"cells": [[117, 66], [118, 66], [119, 66]]}, "schema_version": 1, "seq": 35, "t_sim": 4.3999999999999995, "type": "CellsCleaned"}
+{"payload": {"battery": 98.56, "lifetime": 1795.199999999999, "position": [118, 66]}, "schema_version": 1, "seq": 36, "t_sim": 4.8, "type": "MoveExecuted"}
+{"payload": {"battery": 98.56, "lifetime": 1795.199999999999}, "schema_version": 1, "seq": 37, "t_sim": 4.8, "type": "ResourceUpdated"}
+{"payload": {"cells": [[117, 67], [118, 67], [119, 67]]}, "schema_version": 1, "seq": 38, "t_sim": 4.8, "type": "CellsCleaned"}
+{"payload": {"battery": 98.45, "lifetime": 1794.7999999999988, "position": [118, 67]}, "schema_version": 1, "seq": 39, "t_sim": 5.2, "type": "MoveExecuted"}
+{"payload": {"battery": 98.45, "lifetime": 1794.7999999999988}, "schema_version": 1, "seq": 40, "t_sim": 5.2, "type": "ResourceUpdated"}
+{"payload": {"cells": [[117, 68], [118, 68], [119, 68]]}, "schema_version": 1, "seq": 41, "t_sim": 5.2, "type": "CellsCleaned"}
+{"payload": {"battery": 98.34, "lifetime": 1794.3999999999987, "position": [118, 68]}, "schema_version": 1, "seq": 42, "t_sim": 5.6000000000000005, "type": "MoveExecuted"}
+{"payload": {"battery": 98.34, "lifetime": 1794.3999999999987}, "schema_version": 1, "seq": 43, "t_sim": 5.6000000000000005, "type": "ResourceUpdated"}
+{"payload": {"cells": [[117, 69], [118, 69], [119, 69]]}, "schema_version": 1, "seq": 44, "t_sim": 5.6000000000000005, "type": "CellsCleaned"}
+{"payload": {"battery": 98.23, "lifetime": 1793.9999999999986, "position": [118, 69]}, "schema_version": 1, "seq": 45, "t_sim": 6.000000000000001, "type": "MoveExecuted"}
+{"payload": {"battery": 98.23, "lifetime": 1793.9999999999986}, "schema_version": 1, "seq": 46, "t_sim": 6.000000000000001, "type": "ResourceUpdated"}
+{"payload": {"cells": [[117, 70], [118, 70], [119, 70]]}, "schema_version": 1, "seq": 47, "t_sim": 6.000000000000001, "type": "CellsCleaned"}
+{"payload": {"battery": 98.12, "lifetime": 1793.5999999999985, "position": [117, 69]}, "schema_version": 1, "seq": 48, "t_sim": 6.400000000000001, "type": "MoveExecuted"}
+{"payload": {"battery": 98.12, "lifetime": 1793.5999999999985}, "schema_version": 1, "seq": 49, "t_sim": 6.400000000000001, "type": "ResourceUpdated"}
+{"payload": {"cells": [[116, 68], [116, 69], [116, 70]]}, "schema_version": 1, "seq": 50, "t_sim": 6.400000000000001, "type": "CellsCleaned"}
+{"payload": {"battery": 98.01, "lifetime": 1793.1999999999985, "position": [116, 69]}, "schema_version": 1, "seq": 51, "t_sim": 6.800000000000002, "type": "MoveExecuted"}
+{"payload": {"battery": 98.01, "lifetime": 1793.1999999999985}, "schema_version": 1, "seq": 52, "t_sim": 6.800000000000002, "type": "ResourceUpdated"}
+{"payload": {"cells": [[115, 68], [115, 69], [115, 70]]}, "schema_version": 1, "seq": 53, "t_sim": 6.800000000000002, "type": "CellsCleaned"}
+{"payload": {"battery": 97.9, "lifetime": 1792.7999999999984, "position": [115, 69]}, "schema_version": 1, "seq": 54, "t_sim": 7.200000000000002, "type": "MoveExecuted"}
+{"payload": {"battery": 97.9, "lifetime": 1792.7999999999984}, "schema_version": 1, "seq": 55, "t_sim": 7.200000000000002, "type": "ResourceUpdated"}
+{"payload": {"cells": [[114, 68], [114, 69], [114, 70]]}, "schema_version": 1, "seq": 56, "t_sim": 7.200000000000002, "type": "CellsCleaned"}
+{"payload": {"battery": 97.79, "lifetime": 1792.3999999999983, "position": [114, 69]}, "schema_version": 1, "seq": 57, "t_sim": 7.600000000000002, "type": "MoveExecuted"}
+{"payload": {"battery": 97.79, "lifetime": 1792.3999999999983}, "schema_version": 1, "seq": 58, "t_sim": 7.600000000000002, "type": "ResourceUpdated"}
+{"payload": {"cells": [[113, 68], [113, 69], [113, 70]]}, "schema_version": 1, "seq": 59, "t_sim": 7.600000000000002, "type": "CellsCleaned"}
+{"payload": {"battery": 97.68, "lifetime": 1791.9999999999982, "position": [113, 69]}, "schema_version": 1, "seq": 60, "t_sim": 8.000000000000002, "type": "MoveExecuted"}
+{"payload": {"battery": 97.68, "lifetime": 1791.9999999999982}, "schema_version": 1, "seq": 61, "t_sim": 8.000000000000002, "type": "ResourceUpdated"}
+{"payload": {"cells": [[112, 68], [112, 69], [112, 70]]}, "schema_version": 1, "seq": 62, "t_sim": 8.000000000000002, "type": "CellsCleaned"}
+{"payload": {"battery": 97.57000000000001, "lifetime": 1791.599999999998, "position": [112, 69]}, "schema_version": 1, "seq": 63, "t_sim": 8.400000000000002, "type": "MoveExecuted"}
+{"payload": {"battery": 97.57000000000001, "lifetime": 1791.599999999998}, "schema_version": 1, "seq": 64, "t_sim": 8.400000000000002, "type": "ResourceUpdated"}
+{"payload": {"cells": [[111, 68], [111, 69], [111, 70]]}, "schema_version": 1, "seq": 65, "t_sim": 8.400000000000002, "type": "CellsCleaned"}
+{"payload": {"battery": 97.46000000000001, "lifetime": 1791.199999999998, "position": [111, 69]}, "schema_version": 1, "seq": 66, "t_sim": 8.800000000000002, "type": "MoveExecuted"}
+{"payload": {"battery": 97.46000000000001, "lifetime": 1791.199999999998}, "schema_version": 1, "seq": 67, "t_sim": 8.800000000000002, "type": "ResourceUpdated"}
+{"payload": {"cells": [[110, 68], [110, 69], [110, 70]]}, "schema_version": 1, "seq": 68, "t_sim": 8.800000000000002, "type": "CellsCleaned"}
+{"payload": {"battery": 97.35000000000001, "lifetime": 1790.799999999998, "position": [111, 70]}, "schema_version": 1, "seq": 69, "t_sim": 9.200000000000003, "type": "MoveExecuted"}
+{"payload": {"battery": 97.35000000000001, "lifetime": 1790.799999999998}, "schema_version": 1, "seq": 70, "t_sim": 9.200000000000003, "type": "ResourceUpdated"}
+{"payload": {"cells": [[110, 71], [111, 71], [112, 71]]}, "schema_version": 1, "seq": 71, "t_sim": 9.200000000000003, "type": "CellsCleaned"}
+{"payload": {"battery": 97.24000000000001, "lifetime": 1790.3999999999978, "position": [110, 70]}, "schema_version": 1, "seq": 72, "t_sim": 9.600000000000003, "type": "MoveExecuted"}
+{"payload": {"battery": 97.24000000000001, "lifetime": 1790.3999999999978}, "schema_version": 1, "seq": 73, "t_sim": 9.600000000000003, "type": "ResourceUpdated"}
+{"payload": {"cells": [[109, 69], [109, 70], [109, 71]]}, "schema_version": 1, "seq": 74, "t_sim": 9.600000000000003, "type": "CellsCleaned"}
+{"payload": {"battery": 97.13000000000001, "lifetime": 1789.9999999999977, "position": [110, 71]}, "schema_version": 1, "seq": 75, "t_sim": 10.000000000000004, "type": "MoveExecuted"}
+{"payload": {"battery": 97.13000000000001, "lifetime": 1789.9999999999977}, "schema_version": 1, "seq": 76, "t_sim": 10.000000000000004, "type": "ResourceUpdated"}
+{"payload": {"cells": [[109, 72], [110, 72], [111, 72]]}, "schema_version": 1, "seq": 77, "t_sim": 10.000000000000004, "type": "CellsCleaned"}
+{"payload": {"battery": 97.02000000000001, "lifetime": 1789.5999999999976, "position": [109, 71]}, "schema_version": 1, "seq": 78, "t_sim": 10.400000000000004, "type": "MoveExecuted"}
+{"payload": {"battery": 97.02000000000001, "lifetime": 1789.5999999999976}, "schema_version": 1, "seq": 79, "t_sim": 10.400000000000004, "type": "ResourceUpdated"}
+{"payload": {"cells": [[108, 70], [108, 71], [108, 72]]}, "schema_version": 1, "seq": 80, "t_sim": 10.400000000000004, "type": "CellsCleaned"}
+{"payload": {"battery": 96.91000000000001, "lifetime": 1789.1999999999975, "position": [109, 72]}, "schema_version": 1, "seq": 81, "t_sim": 10.800000000000004, "type": "MoveExecuted"}
+{"payload": {"battery": 96.91000000000001, "lifetime": 1789.1999999999975}, "schema_version": 1, "seq": 82, "t_sim": 10.800000000000004, "type": "ResourceUpdated"}
+{"payload": {"cells": [[108, 73], [109, 73], [110, 73]]}, "schema_version": 1, "seq": 83, "t_sim": 10.800000000000004, "type": "CellsCleaned"}
+{"payload": {"battery": 96.80000000000001, "lifetime": 1788.7999999999975, "position": [109, 73]}, "schema_version": 1, "seq": 84, "t_sim": 11.200000000000005, "type": "MoveExecuted"}
+{"payload": {"battery": 96.80000000000001, "lifetime": 1788.7999999999975}, "schema_version": 1, "seq": 85, "t_sim": 11.200000000000005, "type": "ResourceUpdated"}
+{"payload": {"cells": [[108, 74], [109, 74], [110, 74]]}, "schema_version": 1, "seq": 86, "t_sim": 11.200000000000005, "type": "CellsCleaned"}
+{"payload": {"battery": 96.69000000000001, "lifetime": 1788.3999999999974, "position": [108, 73]}, "schema_version": 1, "seq": 87, "t_sim": 11.600000000000005, "type": "MoveExecuted"}
+{"payload": {"battery": 96.69000000000001, "lifetime": 1788.3999999999974}, "schema_version": 1, "seq": 88, "t_sim": 11.600000000000005, "type": "ResourceUpdated"}
+{"payload": {"cells": [[107, 72], [107, 73], [107, 74]]}, "schema_version": 1, "seq": 89, "t_sim": 11.600000000000005, "type": "CellsCleaned"}
+{"payload": {"battery": 96.58000000000001, "lifetime": 1787.9999999999973, "position": [107, 73]}, "schema_version": 1, "seq": 90, "t_sim": 12.000000000000005, "type": "MoveExecuted"}
+{"payload": {"battery": 96.58000000000001, "lifetime": 1787.9999999999973}, "schema_version": 1, "seq": 91, "t_sim": 12.000000000000005, "type": "ResourceUpdated"}
+{"payload": {"cells": [[106, 72], [106, 73], [106, 74]]}, "schema_version": 1, "seq": 92, "t_sim": 12.000000000000005, "type": "CellsCleaned"}
+{"payload": {"battery": 96.47000000000001, "lifetime": 1787.5999999999972, "position": [106, 73]}, "schema_version": 1, "seq": 93, "t_sim": 12.400000000000006, "type": "MoveExecuted"}
+{"payload": {"battery": 96.47000000000001, "lifetime": 1787.5999999999972}, "schema_version": 1, "seq": 94, "t_sim": 12.400000000000006, "type": "ResourceUpdated"}
+{"payload": {"cells": [[105, 72], [105, 73], [105, 74]]}, "schema_version": 1, "seq": 95, "t_sim": 12.400000000000006, "type": "CellsCleaned"}
+{"payload": {"battery": 96.36000000000001, "lifetime": 1787.199999999997, "position": [105, 73]}, "schema_version": 1, "seq": 96, "t_sim": 12.800000000000006, "type": "MoveExecuted"}
+{"payload": {"battery": 96.36000000000001, "lifetime": 1787.199999999997}, "schema_version": 1, "seq": 97, "t_sim": 12.800000000000006, "type": "ResourceUpdated"}
+{"payload": {"cells": [[104, 72], [104, 73], [104, 74]]}, "schema_version": 1, "seq": 98, "t_sim": 12.800000000000006, "type": "CellsCleaned"}
+{"payload": {"battery": 96.25000000000001, "lifetime": 1786.799999999997, "position": [104, 73]}, "schema_version": 1, "seq": 99, "t_sim": 13.200000000000006, "type": "MoveExecuted"}
+{"payload": {"battery": 96.25000000000001, "lifetime": 1786.799999999997}, "schema_version": 1, "seq": 100, "t_sim": 13.200000000000006, "type": "ResourceUpdated"}
+{"payload": {"cells": [[103, 72], [103, 73], [103, 74]]}, "schema_version": 1, "seq": 101, "t_sim": 13.200000000000006, "type": "CellsCleaned"}
+{"payload": {"battery": 96.14000000000001, "lifetime": 1786.399999999997, "position": [103, 73]}, "schema_version": 1, "seq": 102, "t_sim": 13.600000000000007, "type": "MoveExecuted"}
+{"payload": {"battery": 96.14000000000001, "lifetime": 1786.399999999997}, "schema_version": 1, "seq": 103, "t_sim": 13.600000000000007, "type": "ResourceUpdated"}
+{"payload": {"cells": [[102, 72], [102, 73], [102, 74]]}, "schema_version": 1, "seq": 104, "t_sim": 13.600000000000007, "type": "CellsCleaned"}
+{"payload": {"battery": 96.03000000000002, "lifetime": 1785.9999999999968, "position": [102, 73]}, "schema_version": 1, "seq": 105, "t_sim": 14.000000000000007, "type": "MoveExecuted"}
+{"payload": {"battery": 96.03000000000002, "lifetime": 1785.9999999999968}, "schema_version": 1, "seq": 106, "t_sim": 14.000000000000007, "type": "ResourceUpdated"}
+{"payload": {"cells": [[101, 72], [101, 73], [101, 74]]}, "schema_version": 1, "seq": 107, "t_sim": 14.000000000000007, "type": "CellsCleaned"}
+{"payload": {"battery": 95.92000000000002, "lifetime": 1785.5999999999967, "position": [102, 74]}, "schema_version": 1, "seq": 108, "t_sim": 14.400000000000007, "type": "MoveExecuted"}
+{"payload": {"battery": 95.92000000000002, "lifetime": 1785.5999999999967}, "schema_version": 1, "seq": 109, "t_sim": 14.400000000000007, "type": "ResourceUpdated"}
+{"payload": {"cells": [[101, 75], [102, 75], [103, 75]]}, "schema_version": 1, "seq": 110, "t_sim": 14.400000000000007, "type": "CellsCleaned"}
+{"payload": {"battery": 95.81000000000002, "lifetime": 1785.1999999999966, "position": [101, 74]}, "schema_version": 1, "seq": 111, "t_sim": 14.800000000000008, "type": "MoveExecuted"}
+{"payload": {"battery": 95.81000000000002, "lifetime": 1785.1999999999966}, "schema_version": 1, "seq": 112, "t_sim": 14.800000000000008, "type": "ResourceUpdated"}
+{"payload": {"cells": [[100, 73], [100, 74], [100, 75]]}, "schema_version": 1, "seq": 113, "t_sim": 14.800000000000008, "type": "CellsCleaned"}
+{"payload": {"battery": 95.70000000000002, "lifetime": 1784.7999999999965, "position": [101, 75]}, "schema_version": 1, "seq": 114, "t_sim": 15.200000000000008, "type": "MoveExecuted"}
+{"payload": {"battery": 95.70000000000002, "lifetime": 1784.7999999999965}, "schema_version": 1, "seq": 115, "t_sim": 15.200000000000008, "type": "ResourceUpdated"}
+{"payload": {"cells": [[100, 76], [101, 76], [102, 76]]}, "schema_version": 1, "seq": 116, "t_sim": 15.200000000000008, "type": "CellsCleaned"}
+{"payload": {"battery": 95.59000000000002, "lifetime": 1784.3999999999965, "position": [100, 75]}, "schema_version": 1, "seq": 117, "t_sim": 15.600000000000009, "type": "MoveExecuted"}
+{"payload": {"battery": 95.59000000000002, "lifetime": 1784.3999999999965}, "schema_version": 1, "seq": 118, "t_sim": 15.600000000000009, "type": "ResourceUpdated"}
+{"payload": {"cells": [[99, 74], [99, 75], [99, 76]]}, "schema_version": 1, "seq": 119, "t_sim": 15.600000000000009, "type": "CellsCleaned"}
+{"payload": {"battery": 95.48000000000002, "lifetime": 1783.9999999999964, "position": [100, 76]}, "schema_version": 1, "seq": 120, "t_sim": 16.000000000000007, "type": "MoveExecuted"}
+{"payload": {"battery": 95.48000000000002, "lifetime": 1783.9999999999964}, "schema_version": 1, "seq": 121, "t_sim": 16.000000000000007, "type": "ResourceUpdated"}
+{"payload": {"cells": [[99, 77], [100, 77], [101, 77]]}, "schema_version": 1, "seq": 122, "t_sim": 16.000000000000007, "type": "CellsCleaned"}
+{"payload": {"battery": 95.37000000000002, "lifetime": 1783.5999999999963, "position": [100, 77]}, "schema_version": 1, "seq": 123, "t_sim": 16.400000000000006, "type": "MoveExecuted"}
+{"payload": {"battery": 95.37000000000002, "lifetime": 1783.5999999999963}, "schema_version": 1, "seq": 124, "t_sim": 16.400000000000006, "type": "ResourceUpdated"}
+{"payload": {"cells": [[99, 78], [100, 78], [101, 78]]}, "schema_version": 1, "seq": 125, "t_sim": 16.400000000000006, "type": "CellsCleaned"}
+{"payload": {"battery": 95.26000000000002, "lifetime": 1783.1999999999962, "position": [100, 78]}, "schema_version": 1, "seq": 126, "t_sim": 16.800000000000004, "type": "MoveExecuted"}
+{"payload": {"battery": 95.26000000000002, "lifetime": 1783.1999999999962}, "schema_version": 1, "seq": 127, "t_sim": 16.800000000000004, "type": "ResourceUpdated"}
+{"payload": {"cells": [[99, 79], [100, 79], [101, 79]]}, "schema_version": 1, "seq": 128, "t_sim": 16.800000000000004, "type": "CellsCleaned"}
+{"payload": {"battery": 95.15000000000002, "lifetime": 1782.799999999996, "position": [100, 79]}, "schema_version": 1, "seq": 129, "t_sim": 17.200000000000003, "type": "MoveExecuted"}
+{"payload": {"battery": 95.15000000000002, "lifetime": 1782.799999999996}, "schema_version": 1, "seq": 130, "t_sim": 17.200000000000003, "type": "ResourceUpdated"}
+{"payload": {"cells": [[99, 80], [100, 80], [101, 80]]}, "schema_version": 1, "seq": 131, "t_sim": 17.200000000000003, "type": "CellsCleaned"}
+{"payload": {"battery": 95.04000000000002, "lifetime": 1782.399999999996, "position": [100, 80]}, "schema_version": 1, "seq": 132, "t_sim": 17.6, "type": "MoveExecuted"}
+{"payload": {"battery": 95.04000000000002, "lifetime": 1782.399999999996}, "schema_version": 1, "seq": 133, "t_sim": 17.6, "type": "ResourceUpdated"}
+{"payload": {"cells": [[99, 81], [100, 81], [101, 81]]}, "schema_version": 1, "seq": 134, "t_sim": 17.6, "type": "CellsCleaned"}
+{"payload": {"battery": 94.93000000000002, "lifetime": 1781.999999999996, "position": [100, 81]}, "schema_version": 1, "seq": 135, "t_sim": 18.0, "type": "MoveExecuted"}
+{"payload": {"battery": 94.93000000000002, "lifetime": 1781.999999999996}, "schema_version": 1, "seq": 136, "t_sim": 18.0, "type": "ResourceUpdated"}
+{"payload": {"cells": [[99, 82], [100, 82], [101, 82]]}, "schema_version": 1, "seq": 137, "t_sim": 18.0, "type": "CellsCleaned"}
+{"payload": {"battery": 94.82000000000002, "lifetime": 1781.5999999999958, "position": [100, 82]}, "schema_version": 1, "seq": 138, "t_sim": 18.4, "type": "MoveExecuted"}
+{"payload": {"battery": 94.82000000000002, "lifetime": 1781.5999999999958}, "schema_version": 1, "seq": 139, "t_sim": 18.4, "type": "ResourceUpdated"}
+{"payload": {"cells": [[99, 83], [100, 83], [101, 83]]}, "schema_version": 1, "seq": 140, "t_sim": 18.4, "type": "CellsCleaned"}
+{"payload": {"battery": 94.71000000000002, "lifetime": 1781.1999999999957, "position": [100, 83]}, "schema_version": 1, "seq": 141, "t_sim": 18.799999999999997, "type": "MoveExecuted"}
+{"payload": {"battery": 94.71000000000002, "lifetime": 1781.1999999999957}, "schema_version": 1, "seq": 142, "t_sim": 18.799999999999997, "type": "ResourceUpdated"}
+{"payload": {"cells": [[99, 84], [100, 84], [101, 84]]}, "schema_version": 1, "seq": 143, "t_sim": 18.799999999999997, "type": "CellsCleaned"}
+{"payload": {"battery": 94.60000000000002, "lifetime": 1780.7999999999956, "position": [100, 84]}, "schema_version": 1, "seq": 144, "t_sim": 19.199999999999996, "type": "MoveExecuted"}
+{"payload": {"battery": 94.60000000000002, "lifetime": 1780.7999999999956}, "schema_version": 1, "seq": 145, "t_sim": 19.199999999999996, "type": "ResourceUpdated"}
+{"payload": {"cells": [[99, 85], [100, 85], [101, 85]]}, "schema_version": 1, "seq": 146, "t_sim": 19.199999999999996, "type": "CellsCleaned"}
+{"payload": {"battery": 94.49000000000002, "lifetime": 1780.3999999999955, "position": [100, 85]}, "schema_version": 1, "seq": 147, "t_sim": 19.599999999999994, "type": "MoveExecuted"}
+{"payload": {"battery": 94.49000000000002, "lifetime": 1780.3999999999955}, "schema_version": 1, "seq": 148, "t_sim": 19.599999999999994, "type": "ResourceUpdated"}
+{"payload": {"cells": [[99, 86], [100, 86], [101, 86]]}, "schema_version": 1, "seq": 149, "t_sim": 19.599999999999994, "type": "CellsCleaned"}
+{"payload": {"battery": 94.38000000000002, "lifetime": 1779.9999999999955, "position": [100, 86]}, "schema_version": 1, "seq": 150, "t_sim": 19.999999999999993, "type": "MoveExecuted"}
+{"payload": {"battery": 94.38000000000002, "lifetime": 1779.9999999999955}, "schema_version": 1, "seq": 151, "t_sim": 19.999999999999993, "type": "ResourceUpdated"}
+{"payload": {"cells": [[99, 87], [100, 87], [101, 87]]}, "schema_version": 1, "seq": 152, "t_sim": 19.999999999999993, "type": "CellsCleaned"}
+{"payload": {"battery": 94.27000000000002, "lifetime": 1779.5999999999954, "position": [100, 87]}, "schema_version": 1, "seq": 153, "t_sim": 20.39999999999999, "type": "MoveExecuted"}
+{"payload": {"battery": 94.27000000000002, "lifetime": 1779.5999999999954}, "schema_version": 1, "seq": 154, "t_sim": 20.39999999999999, "type": "ResourceUpdated"}
+{"payload": {"cells": [[99, 88], [100, 88], [101, 88]]}, "schema_version": 1, "seq": 155, "t_sim": 20.39999999999999, "type": "CellsCleaned"}
+{"payload": {"battery": 94.16000000000003, "lifetime": 1779.1999999999953, "position": [100, 88]}, "schema_version": 1, "seq": 156, "t_sim": 20.79999999999999, "type": "MoveExecuted"}
+{"payload": {"battery": 94.16000000000003, "lifetime": 1779.1999999999953}, "schema_version": 1, "seq": 157, "t_sim": 20.79999999999999, "type": "ResourceUpdated"}
+{"payload": {"cells": [[99, 89], [100, 89], [101, 89]]}, "schema_version": 1, "seq": 158, "t_sim": 20.79999999999999, "type": "CellsCleaned"}
+{"payload": {"battery": 94.05000000000003, "lifetime": 1778.7999999999952, "position": [100, 89]}, "schema_version": 1, "seq": 159, "t_sim": 21.19999999999999, "type": "MoveExecuted"}
+{"payload": {"battery": 94.05000000000003, "lifetime": 1778.7999999999952}, "schema_version": 1, "seq": 160, "t_sim": 21.19999999999999, "type": "ResourceUpdated"}
+{"payload": {"cells": [[99, 90], [100, 90], [101, 90]]}, "schema_version": 1, "seq": 161, "t_sim": 21.19999999999999, "type": "CellsCleaned"}
+{"payload": {"battery": 93.94000000000003, "lifetime": 1778.399999999995, "position": [100, 90]}, "schema_version": 1, "seq": 162, "t_sim": 21.599999999999987, "type": "MoveExecuted"}
+{"payload": {"battery": 93.94000000000003, "lifetime": 1778.399999999995}, "schema_version": 1, "seq": 163, "t_sim": 21.599999999999987, "type": "ResourceUpdated"}
+{"payload": {"cells": [[99, 91], [100, 91], [101, 91]]}, "schema_version": 1, "seq": 164, "t_sim": 21.599999999999987, "type": "CellsCleaned"}
+{"payload": {"battery": 93.83000000000003, "lifetime": 1777.999999999995, "position": [100, 91]}, "schema_version": 1, "seq": 165, "t_sim": 21.999999999999986, "type": "MoveExecuted"}
+{"payload": {"battery": 93.83000000000003, "lifetime": 1777.999999999995}, "schema_version": 1, "seq": 166, "t_sim": 21.999999999999986, "type": "ResourceUpdated"}
+{"payload": {"cells": [[99, 92], [100, 92], [101, 92]]}, "schema_version": 1, "seq": 167, "t_sim": 21.999999999999986, "type": "CellsCleaned"}
+{"payload": {"battery": 93.72000000000003, "lifetime": 1777.599999999995, "position": [100, 92]}, "schema_version": 1, "seq": 168, "t_sim": 22.399999999999984, "type": "MoveExecuted"}
+{"payload": {"battery": 93.72000000000003, "lifetime": 1777.599999999995}, "schema_version": 1, "seq": 169, "t_sim": 22.399999999999984, "type": "ResourceUpdated"}
+{"payload": {"cells": [[99, 93], [100, 93], [101, 93]]}, "schema_version": 1, "seq": 170, "t_sim": 22.399999999999984, "type": "CellsCleaned"}
+{"payload": {"battery": 93.61000000000003, "lifetime": 1777.1999999999948, "position": [100, 93]}, "schema_version": 1, "seq": 171, "t_sim": 22.799999999999983, "type": "MoveExecuted"}
+{"payload": {"battery": 93.61000000000003, "lifetime": 1777.1999999999948}, "schema_version": 1, "seq": 172, "t_sim": 22.799999999999983, "type": "ResourceUpdated"}
+{"payload": {"cells": [[99, 94], [100, 94], [101, 94]]}, "schema_version": 1, "seq": 173, "t_sim": 22.799999999999983, "type": "CellsCleaned"}
+{"payload": {"battery": 93.50000000000003, "lifetime": 1776.7999999999947, "position": [100, 94]}, "schema_version": 1, "seq": 174, "t_sim": 23.19999999999998, "type": "MoveExecuted"}
+{"payload": {"battery": 93.50000000000003, "lifetime": 1776.7999999999947}, "schema_version": 1, "seq": 175, "t_sim": 23.19999999999998, "type": "ResourceUpdated"}
+{"payload": {"cells": [[99, 95], [100, 95], [101, 95]]}, "schema_version": 1, "seq": 176, "t_sim": 23.19999999999998, "type": "CellsCleaned"}
+{"payload": {"battery": 93.39000000000003, "lifetime": 1776.3999999999946, "position": [100, 95]}, "schema_version": 1, "seq": 177, "t_sim": 23.59999999999998, "type": "MoveExecuted"}
+{"payload": {"battery": 93.39000000000003, "lifetime": 1776.3999999999946}, "schema_version": 1, "seq": 178, "t_sim": 23.59999999999998, "type": "ResourceUpdated"}
+{"payload": {"cells": [[99, 96], [100, 96], [101, 96]]}, "schema_version": 1, "seq": 179, "t_sim": 23.59999999999998, "type": "CellsCleaned"}
+{"payload": {"battery": 93.28000000000003, "lifetime": 1775.9999999999945, "position": [100, 96]}, "schema_version": 1, "seq": 180, "t_sim": 23.99999999999998, "type": "MoveExecuted"}
+{"payload": {"battery": 93.28000000000003, "lifetime": 1775.9999999999945}, "schema_version": 1, "seq": 181, "t_sim": 23.99999999999998, "type": "ResourceUpdated"}
+{"payload": {"cells": [[99, 97], [100, 97], [101, 97]]}, "schema_version": 1, "seq": 182, "t_sim": 23.99999999999998, "type": "CellsCleaned"}
+{"payload": {"battery": 93.17000000000003, "lifetime": 1775.5999999999945, "position": [100, 97]}, "schema_version": 1, "seq": 183, "t_sim": 24.399999999999977, "type": "MoveExecuted"}
+{"payload": {"battery": 93.17000000000003, "lifetime": 1775.5999999999945}, "schema_version": 1, "seq": 184, "t_sim": 24.399999999999977, "type": "ResourceUpdated"}
+{"payload": {"cells": [[99, 98], [100, 98], [101, 98]]}, "schema_version": 1, "seq": 185, "t_sim": 24.399999999999977, "type": "CellsCleaned"}
+{"payload": {"battery": 93.06000000000003, "lifetime": 1775.1999999999944, "position": [100, 98]}, "schema_version": 1, "seq": 186, "t_sim": 24.799999999999976, "type": "MoveExecuted"}
+{"payload": {"battery": 93.06000000000003, "lifetime": 1775.1999999999944}, "schema_version": 1, "seq": 187, "t_sim": 24.799999999999976, "type": "ResourceUpdated"}
+{"payload": {"cells": [[99, 99], [100, 99], [101, 99]]}, "schema_version": 1, "seq": 188, "t_sim": 24.799999999999976, "type": "CellsCleaned"}
+{"payload": {"battery": 92.95000000000003, "lifetime": 1774.7999999999943, "position": [100, 99]}, "schema_version": 1, "seq": 189, "t_sim": 25.199999999999974, "type": "MoveExecuted"}
+{"payload": {"battery": 92.95000000000003, "lifetime": 1774.7999999999943}, "schema_version": 1, "seq": 190, "t_sim": 25.199999999999974, "type": "ResourceUpdated"}
+{"payload": {"cells": [[99, 100], [100, 100], [101, 100]]}, "schema_version": 1, "seq": 191, "t_sim": 25.199999999999974, "type": "CellsCleaned"}
+{"payload": {"battery": 92.84000000000003, "lifetime": 1774.3999999999942, "position": [100, 100]}, "schema_version": 1, "seq": 192, "t_sim": 25.599999999999973, "type": "MoveExecuted"}
+{"payload": {"battery": 92.84000000000003, "lifetime": 1774.3999999999942}, "schema_version": 1, "seq": 193, "t_sim": 25.599999999999973, "type": "ResourceUpdated"}
+{"payload": {"cells": [[99, 101], [100, 101], [101, 101]]}, "schema_version": 1, "seq": 194, "t_sim": 25.599999999999973, "type": "CellsCleaned"}
+{"payload": {"battery": 92.73000000000003, "lifetime": 1773.999999999994, "position": [100, 101]}, "schema_version": 1, "seq": 195, "t_sim": 25.99999999999997, "type": "MoveExecuted"}
+{"payload": {"battery": 92.73000000000003, "lifetime": 1773.999999999994}, "schema_version": 1, "seq": 196, "t_sim": 25.99999999999997, "type": "ResourceUpdated"}
+{"payload": {"cells": [[99, 102], [100, 102], [101, 102]]}, "schema_version": 1, "seq": 197, "t_sim": 25.99999999999997, "type": "CellsCleaned"}
+{"payload": {"battery": 92.62000000000003, "lifetime": 1773.599999999994, "position": [100, 102]}, "schema_version": 1, "seq": 198, "t_sim": 26.39999999999997, "type": "MoveExecuted"}
+{"payload": {"battery": 92.62000000000003, "lifetime": 1773.599999999994}, "schema_version": 1, "seq": 199, "t_sim": 26.39999999999997, "type": "ResourceUpdated"}
+{"payload": {"cells": [[99, 103], [100, 103], [101, 103]]}, "schema_version": 1, "seq": 200, "t_sim": 26.39999999999997, "type": "CellsCleaned"}
+{"payload": {"battery": 92.51000000000003, "lifetime": 1773.199999999994, "position": [100, 103]}, "schema_version": 1, "seq": 201, "t_sim": 26.79999999999997, "type": "MoveExecuted"}
+{"payload": {"battery": 92.51000000000003, "lifetime": 1773.199999999994}, "schema_version": 1, "seq": 202, "t_sim": 26.79999999999997, "type": "ResourceUpdated"}
+{"payload": {"cells": [[99, 104], [100, 104], [101, 104]]}, "schema_version": 1, "seq": 203, "t_sim": 26.79999999999997, "type": "CellsCleaned"}
+{"payload": {"battery": 92.40000000000003, "lifetime": 1772.7999999999938, "position": [100, 104]}, "schema_version": 1, "seq": 204, "t_sim": 27.199999999999967, "type": "MoveExecuted"}
+{"payload": {"battery": 92.40000000000003, "lifetime": 1772.7999999999938}, "schema_version": 1, "seq": 205, "t_sim": 27.199999999999967, "type": "ResourceUpdated"}
+{"payload": {"cells": [[99, 105], [100, 105], [101, 105]]}, "schema_version": 1, "seq": 206, "t_sim": 27.199999999999967, "type": "CellsCleaned"}
+{"payload": {"battery": 92.29000000000003, "lifetime": 1772.3999999999937, "position": [100, 105]}, "schema_version": 1, "seq": 207, "t_sim": 27.599999999999966, "type": "MoveExecuted"}
+{"payload": {"battery": 92.29000000000003, "lifetime": 1772.3999999999937}, "schema_version": 1, "seq": 208, "t_sim": 27.599999999999966, "type": "ResourceUpdated"}
+{"payload": {"cells": [[99, 106], [100, 106], [101, 106]]}, "schema_version": 1, "seq": 209, "t_sim": 27.599999999999966, "type": "CellsCleaned"}
+{"payload": {"battery": 92.18000000000004, "lifetime": 1771.9999999999936, "position": [100, 106]}, "schema_version": 1, "seq": 210, "t_sim": 27.999999999999964, "type": "MoveExecuted"}
+{"payload": {"battery": 92.18000000000004, "lifetime": 1771.9999999999936}, "schema_version": 1, "seq": 211, "t_sim": 27.999999999999964, "type": "ResourceUpdated"}
+{"payload": {"cells": [[99, 107], [100, 107], [101, 107]]}, "schema_version": 1, "seq": 212, "t_sim": 27.999999999999964, "type": "CellsCleaned"}
+{"payload": {"battery": 92.07000000000004, "lifetime": 1771.5999999999935, "position": [100, 107]}, "schema_version": 1, "seq": 213, "t_sim": 28.399999999999963, "type": "MoveExecuted"}
+{"payload": {"battery": 92.07000000000004, "lifetime": 1771.5999999999935}, "schema_version": 1, "seq": 214, "t_sim": 28.399999999999963, "type": "ResourceUpdated"}
+{"payload": {"cells": [[99, 108], [100, 108], [101, 108]]}, "schema_version": 1, "seq": 215, "t_sim": 28.399999999999963, "type": "CellsCleaned"}
+{"payload": {"battery": 91.96000000000004, "lifetime": 1771.1999999999935, "position": [100, 108]}, "schema_version": 1, "seq": 216, "t_sim": 28.79999999999996, "type": "MoveExecuted"}
+{"payload": {"battery": 91.96000000000004, "lifetime": 1771.1999999999935}, "schema_version": 1, "seq": 217, "t_sim": 28.79999999999996, "type": "ResourceUpdated"}
+{"payload": {"cells": [[99, 109], [100, 109], [101, 109]]}, "schema_version": 1, "seq": 218, "t_sim": 28.79999999999996, "type": "CellsCleaned"}
+{"payload": {"battery": 91.85000000000004, "lifetime": 1770.7999999999934, "position": [100, 109]}, "schema_version": 1, "seq": 219, "t_sim": 29.19999999999996, "type": "MoveExecuted"}
+{"payload": {"battery": 91.85000000000004, "lifetime": 1770.7999999999934}, "schema_version": 1, "seq": 220, "t_sim": 29.19999999999996, "type": "ResourceUpdated"}
+{"payload": {"cells": [[99, 110], [100, 110], [101, 110]]}, "schema_version": 1, "seq": 221, "t_sim": 29.19999999999996, "type": "CellsCleaned"}
+{"payload": {"battery": 91.74000000000004, "lifetime": 1770.3999999999933, "position": [100, 110]}, "schema_version": 1, "seq": 222, "t_sim": 29.59999999999996, "type": "MoveExecuted"}
+{"payload": {"battery": 91.74000000000004, "lifetime": 1770.3999999999933}, "schema_version": 1, "seq": 223, "t_sim": 29.59999999999996, "type": "ResourceUpdated"}
+{"payload": {"cells": [[99, 111], [100, 111], [101, 111]]}, "schema_version": 1, "seq": 224, "t_sim": 29.59999999999996, "type": "CellsCleaned"}
+{"payload": {"battery": 91.63000000000004, "lifetime": 1769.9999999999932, "position": [101, 110]}, "schema_version": 1, "seq": 225, "t_sim": 29.999999999999957, "type": "MoveExecuted"}
+{"payload": {"battery": 91.63000000000004, "lifetime": 1769.9999999999932}, "schema_version": 1, "seq": 226, "t_sim": 29.999999999999957, "type": "ResourceUpdated"}
+{"payload": {"cells": [[102, 109], [102, 110], [102, 111]]}, "schema_version": 1, "seq": 227, "t_sim": 29.999999999999957, "type": "CellsCleaned"}
+{"payload": {"battery": 91.52000000000004, "lifetime": 1769.599999999993, "position": [102, 110]}, "schema_version": 1, "seq": 228, "t_sim": 30.399999999999956, "type": "MoveExecuted"}
+{"payload": {"battery": 91.52000000000004, "lifetime": 1769.599999999993}, "schema_version": 1, "seq": 229, "t_sim": 30.399999999999956, "type": "ResourceUpdated"}
+{"payload": {"cells": [[103, 109], [103, 110], [103, 111]]}, "schema_version": 1, "seq": 230, "t_sim": 30.399999999999956, "type": "CellsCleaned"}
+{"payload": {"battery": 91.41000000000004, "lifetime": 1769.199999999993, "position": [103, 110]}, "schema_version": 1, "seq": 231, "t_sim": 30.799999999999955, "type": "MoveExecuted"}
+{"payload": {"battery": 91.41000000000004, "lifetime": 1769.199999999993}, "schema_version": 1, "seq": 232, "t_sim": 30.799999999999955, "type": "ResourceUpdated"}
+{"payload": {"cells": [[104, 109], [104, 110], [104, 111]]}, "schema_version": 1, "seq": 233, "t_sim": 30.799999999999955, "type": "CellsCleaned"}
+{"payload": {"battery": 91.30000000000004, "lifetime": 1768.799999999993, "position": [104, 110]}, "schema_version": 1, "seq": 234, "t_sim": 31.199999999999953, "type": "MoveExecuted"}
+{"payload": {"battery": 91.30000000000004, "lifetime": 1768.799999999993}, "schema_version": 1, "seq": 235, "t_sim": 31.199999999999953, "type": "ResourceUpdated"}
+{"payload": {"cells": [[105, 109], [105, 110], [105, 111]]}, "schema_version": 1, "seq": 236, "t_sim": 31.199999999999953, "type": "CellsCleaned"}
+{"payload": {"battery": 91.19000000000004, "lifetime": 1768.3999999999928, "position": [105, 110]}, "schema_version": 1, "seq": 237, "t_sim": 31.59999999999995, "type": "MoveExecuted"}
+{"payload": {"battery": 91.19000000000004, "lifetime": 1768.3999999999928}, "schema_version": 1, "seq": 238, "t_sim": 31.59999999999995, "type": "ResourceUpdated"}
+{"payload": {"cells": [[106, 109], [106, 110], [106, 111]]}, "schema_version": 1, "seq": 239, "t_sim": 31.59999999999995, "type": "CellsCleaned"}
+{"payload": {"battery": 91.08000000000004, "lifetime": 1767.9999999999927, "position": [106, 110]}, "schema_version": 1, "seq": 240, "t_sim": 31.99999999999995, "type": "MoveExecuted"}
+{"payload": {"battery": 91.08000000000004, "lifetime": 1767.9999999999927}, "schema_version": 1, "seq": 241, "t_sim": 31.99999999999995, "type": "ResourceUpdated"}
+{"payload": {"cells": [[107, 109], [107, 110], [107, 111]]}, "schema_version": 1, "seq": 242, "t_sim": 31.99999999999995, "type": "CellsCleaned"}
+{"payload": {"battery": 90.97000000000004, "lifetime": 1767.5999999999926, "position": [107, 110]}, "schema_version": 1, "seq": 243, "t_sim": 32.39999999999995, "type": "MoveExecuted"}
+{"payload": {"battery": 90.97000000000004, "lifetime": 1767.5999999999926}, "schema_version": 1, "seq": 244, "t_sim": 32.39999999999995, "type": "ResourceUpdated"}
+{"payload": {"cells": [[108, 109], [108, 110], [108, 111]]}, "schema_version": 1, "seq": 245, "t_sim": 32.39999999999995, "type": "CellsCleaned"}
+{"payload": {"battery": 90.86000000000004, "lifetime": 1767.1999999999925, "position": [108, 110]}, "schema_version": 1, "seq": 246, "t_sim": 32.79999999999995, "type": "MoveExecuted"}
+{"payload": {"battery": 90.86000000000004, "lifetime": 1767.1999999999925}, "schema_version": 1, "seq": 247, "t_sim": 32.79999999999995, "type": "ResourceUpdated"}
+{"payload": {"cells": [[109, 109], [109, 110], [109, 111]]}, "schema_version": 1, "seq": 248, "t_sim": 32.79999999999995, "type": "CellsCleaned"}
+{"payload": {"battery": 90.75000000000004, "lifetime": 1766.7999999999925, "position": [109, 110]}, "schema_version": 1, "seq": 249, "t_sim": 33.199999999999946, "type": "MoveExecuted"}
+{"payload": {"battery": 90.75000000000004, "lifetime": 1766.7999999999925}, "schema_version": 1, "seq": 250, "t_sim": 33.199999999999946, "type": "ResourceUpdated"}
+{"payload": {"cells": [[110, 109], [110, 110], [110, 111]]}, "schema_version": 1, "seq": 251, "t_sim": 33.199999999999946, "type": "CellsCleaned"}
+{"payload": {"battery": 90.64000000000004, "lifetime": 1766.3999999999924, "position": [110, 110]}, "schema_version": 1, "seq": 252, "t_sim": 33.599999999999945, "type": "MoveExecuted"}
+{"payload": {"battery": 90.64000000000004, "lifetime": 1766.3999999999924}, "schema_version": 1, "seq": 253, "t_sim": 33.599999999999945, "type": "ResourceUpdated"}
+{"payload": {"cells": [[111, 109], [111, 110], [111, 111]]}, "schema_version": 1, "seq": 254, "t_sim": 33.599999999999945, "type": "CellsCleaned"}
+{"payload": {"battery": 90.53000000000004, "lifetime": 1765.9999999999923, "position": [111, 110]}, "schema_version": 1, "seq": 255, "t_sim": 33.99999999999994, "type": "MoveExecuted"}
+{"payload": {"battery": 90.53000000000004, "lifetime": 1765.9999999999923}, "schema_version": 1, "seq": 256, "t_sim": 33.99999999999994, "type": "ResourceUpdated"}
+{"payload": {"cells": [[112, 109], [112, 110], [112, 111]]}, "schema_version": 1, "seq": 257, "t_sim": 33.99999999999994, "type": "CellsCleaned"}
+{"payload": {"battery": 90.42000000000004, "lifetime": 1765.5999999999922, "position": [112, 110]}, "schema_version": 1, "seq": 258, "t_sim": 34.39999999999994, "type": "MoveExecuted"}
+{"payload": {"battery": 90.42000000000004, "lifetime": 1765.5999999999922}, "schema_version": 1, "seq": 259, "t_sim": 34.39999999999994, "type": "ResourceUpdated"}
+{"payload": {"cells": [[113, 109], [113, 110], [113, 111]]}, "schema_version": 1, "seq": 260, "t_sim": 34.39999999999994, "type": "CellsCleaned"}
+{"payload": {"battery": 90.31000000000004, "lifetime": 1765.199999999992, "position": [113, 110]}, "schema_version": 1, "seq": 261, "t_sim": 34.79999999999994, "type": "MoveExecuted"}
+{"payload": {"battery": 90.31000000000004, "lifetime": 1765.199999999992}, "schema_version": 1, "seq": 262, "t_sim": 34.79999999999994, "type": "ResourceUpdated"}
+{"payload": {"cells": [[114, 109], [114, 110], [114, 111]]}, "schema_version": 1, "seq": 263, "t_sim": 34.79999999999994, "type": "CellsCleaned"}
+{"payload": {"battery": 90.20000000000005, "lifetime": 1764.799999999992, "position": [114, 110]}, "schema_version": 1, "seq": 264, "t_sim": 35.19999999999994, "type": "MoveExecuted"}
+{"payload": {"battery": 90.20000000000005, "lifetime": 1764.799999999992}, "schema_version": 1, "seq": 265, "t_sim": 35.19999999999994, "type": "ResourceUpdated"}
+{"payload": {"cells": [[115, 109], [115, 110], [115, 111]]}, "schema_version": 1, "seq": 266, "t_sim": 35.19999999999994, "type": "CellsCleaned"}
+{"payload": {"battery": 90.09000000000005, "lifetime": 1764.399999999992, "position": [115, 110]}, "schema_version": 1, "seq": 267, "t_sim": 35.59999999999994, "type": "MoveExecuted"}
+{"payload": {"battery": 90.09000000000005, "lifetime": 1764.399999999992}, "schema_version": 1, "seq": 268, "t_sim": 35.59999999999994, "type": "ResourceUpdated"}
+{"payload": {"cells": [[116, 109], [116, 110], [116, 111]]}, "schema_version": 1, "seq": 269, "t_sim": 35.59999999999994, "type": "CellsCleaned"}
+{"payload": {"battery": 89.98000000000005, "lifetime": 1763.9999999999918, "position": [116, 110]}, "schema_version": 1, "seq": 270, "t_sim": 35.999999999999936, "type": "MoveExecuted"}
+{"payload": {"battery": 89.98000000000005, "lifetime": 1763.9999999999918}, "schema_version": 1, "seq": 271, "t_sim": 35.999999999999936, "type": "ResourceUpdated"}
+{"payload": {"cells": [[117, 109], [117, 110], [117, 111]]}, "schema_version": 1, "seq": 272, "t_sim": 35.999999999999936, "type": "CellsCleaned"}
+{"payload": {"battery": 89.87000000000005, "lifetime": 1763.5999999999917, "position": [117, 110]}, "schema_version": 1, "seq": 273, "t_sim": 36.399999999999935, "type": "MoveExecuted"}
+{"payload": {"battery": 89.87000000000005, "lifetime": 1763.5999999999917}, "schema_version": 1, "seq": 274, "t_sim": 36.399999999999935, "type": "ResourceUpdated"}
+{"payload": {"cells": [[118, 109], [118, 110], [118, 111]]}, "schema_version": 1, "seq": 275, "t_sim": 36.399999999999935, "type": "CellsCleaned"}
+{"payload": {"battery": 89.76000000000005, "lifetime": 1763.1999999999916, "position": [118, 110]}, "schema_version": 1, "seq": 276, "t_sim": 36.79999999999993, "type": "MoveExecuted"}
+{"payload": {"battery": 89.76000000000005, "lifetime": 1763.1999999999916}, "schema_version": 1, "seq": 277, "t_sim": 36.79999999999993, "type": "ResourceUpdated"}
+{"payload": {"cells": [[119, 109], [119, 110], [119, 111]]}, "schema_version": 1, "seq": 278, "t_sim": 36.79999999999993, "type": "CellsCleaned"}
+{"payload": {"battery": 89.65000000000005, "lifetime": 1762.7999999999915, "position": [119, 110]}, "schema_version": 1, "seq": 279, "t_sim": 37.19999999999993, "type": "MoveExecuted"}
+{"payload": {"battery": 89.65000000000005, "lifetime": 1762.7999999999915}, "schema_version": 1, "seq": 280, "t_sim": 37.19999999999993, "type": "ResourceUpdated"}
+{"payload": {"cells": [[120, 109], [120, 110], [120, 111]]}, "schema_version": 1, "seq": 281, "t_sim": 37.19999999999993, "type": "CellsCleaned"}
+{"payload": {"reason": "mission_complete"}, "schema_version": 1, "seq": 282, "t_sim": 37.19999999999993, "type": "RunStopped"}

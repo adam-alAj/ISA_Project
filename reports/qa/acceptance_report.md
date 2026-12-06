@@ -1,5 +1,21 @@
 # P9 acceptance report
 
+## Current independent readiness audit (2026-12-06)
+
+The reproducible technical criteria now pass on Python 3.12.10. See
+`p9_gate_verification_2026-12-06.md`. AC-06, map approval and the human
+records remain open and are carried into the P10 release checklist.
+
+| Criterion | Current status | Evidence |
+|---|---|---|
+| 100% MUST linked to passing tests | Partial (AC-06 only) | `docs/traceability_matrix.csv`: AC-06 unmet; all other MUST verified |
+| AC-01…AC-09 pass with evidence | Partial (AC-06 only) | `reports/qa/p9_gate_verification_2026-12-06.md` |
+| Zero open critical/high defects | PASS (P9-UI-01 closed) | responsiveness 5/5 PASS, max gap 29.93 ms |
+| Determinism, persistence, offline, error handling | PASS | 105 tests passed; offline test present |
+| Real-map performance and target-machine demo | Partial (matrix pass; target machine pending) | `reports/qa/performance_matrix.csv` |
+| Human usability review | Human action | `docs/p6_manual_check.md`, `docs/usability_test.md` |
+| Clean installation on presentation machine | Human action | `reports/qa/presentation_machine_install_record.md` |
+
 ## Current independent readiness audit (2026-12-05)
 
 This audit supersedes the release decision below only where it reports the

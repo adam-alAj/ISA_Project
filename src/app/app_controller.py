@@ -343,6 +343,19 @@ class AppController(QObject):
         except (OSError,json.JSONDecodeError):return []
         return [row for row in records if Path(row.get("path","" )).exists()]
 
+    @staticmethod
+    def _complete_event_rows(event_log) -> list[dict]:
+        """Return the complete event stream as JSON rows, preferring the durable sink."""
+        if event_log is None:
+            return []
+        source = getattr(event_log, "sink_path", None)
+        if source is not None and Path(source).exists():
+            rows = [json.loads(line) for line in Path(source).read_text(encoding="utf-8").splitlines()
+                    if line.strip()]
+            if rows:
+                return rows
+        return [json.loads(event.to_json()) for event in event_log.snapshot_events()]
+
     def record_completed_run(self, result) -> Path:
         """Persist a versioned P8 record and its immutable event stream sidecar."""
         self.experiments_dir.mkdir(parents=True, exist_ok=True)
@@ -354,6 +367,11 @@ class AppController(QObject):
         event_log = (self.coverage_controller.events if self.mode == "coverage" and self.coverage_controller
                      else self.search_events)
         events = event_log.snapshot_events() if event_log is not None else ()
+        # The in-memory ring is bounded (10,000 events). A long coverage mission
+        # emits more than that, so deriving metrics from the ring alone silently
+        # undercounts steps, cleaned cells and planner totals. The durable sink
+        # holds the complete stream and is preferred whenever it exists.
+        metric_events = self._complete_event_rows(event_log)
         policy = ({"id": self.coverage_controller.policy.policy_id,
                    "configuration": getattr(self.coverage_controller.policy, "config", {})}
                   if self.mode == "coverage" and self.coverage_controller else None)
@@ -367,9 +385,9 @@ class AppController(QObject):
                 "execution_time_s": search_result.execution_time_s,
                 "termination_reason": search_result.termination_reason.value})
         else:
-            result_rows = [{k: event.payload.get(k) for k in ("found", "path_length_steps", "path_cost", "expanded",
+            result_rows = [{k: event.get("payload", {}).get(k) for k in ("found", "path_length_steps", "path_cost", "expanded",
                 "generated", "peak_frontier", "repeated_expansions", "planner_execution_time_s", "termination_reason")}
-                for event in events if event.type == "SearchFinished"]
+                for event in metric_events if event.get("type") == "SearchFinished"]
             for row in result_rows:
                 row.update({"found": bool(row.get("found")), "path": [],
                     "execution_time_s": float(row.pop("planner_execution_time_s", 0.0) or 0.0),
@@ -383,7 +401,7 @@ class AppController(QObject):
             "structurally_uncoverable": coverage_result.structurally_uncoverable,
             "cleanable_cells": self.coverage_controller.cleanable.cells}
             if coverage_result is not None and self.coverage_controller else coverage_result)
-        metrics = extract_metrics(search_result, events, mode=self.mode, cell_m=self.map.cell_m,
+        metrics = extract_metrics(search_result, metric_events, mode=self.mode, cell_m=self.map.cell_m,
                                   robot_config=self.robot_config, coverage_result=coverage_metrics_input)
         grid_hash = map_sha256(self.map.grid, self.map.cell_m, self.map.origin_px)
         algorithm_settings = {"max_expansions": 20000, "time_budget_s": 2.0}

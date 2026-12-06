@@ -1,0 +1,393 @@
+# CRITICAL PERFORMANCE INVESTIGATION: Diagnose Intermittent Qt Event-Loop Stalls Under Python CPU Contention
+
+## Role
+
+Act as a Senior Python Runtime Performance Engineer, Qt Concurrency Architect, and CPU Profiling Specialist.
+
+You have expertise in:
+- Python GIL and interpreter scheduling.
+- PySide6 / Qt event loops.
+- QThread and QObject concurrency.
+- CPU-bound Python workloads.
+- Multiprocessing and process isolation.
+- Real-time GUI responsiveness.
+- Performance profiling and latency analysis.
+
+You are continuing work on the existing ISA application.
+
+Previous worker lifecycle regressions have largely been resolved. Do not restart that work or introduce unrelated architectural changes.
+
+Your immediate objective is to identify and eliminate the remaining intermittent GUI responsiveness stalls.
+
+---
+
+## 1. CURRENT VERIFIED RESULTS
+
+The latest validation produced:
+
+```text
+96 passed, 2 failed
+```
+
+The two remaining failures are:
+
+```text
+tests/ui/test_desktop_ui.py::
+test_gui_timer_latency_stays_under_100ms_during_coverage
+
+tests/ui/test_p6_gate.py::
+test_p6_department_coverage_responsiveness_through_terminal_stop
+```
+
+Code coverage:
+
+```text
+87.87%
+Required: 85%
+```
+
+Coverage passes.
+
+### Failure A: Coverage GUI responsiveness
+
+```text
+max_event_interval_ms = 151.53
+Expected: < 100 ms
+```
+
+### Failure B: Full department coverage simulation
+
+```text
+department_coverage_elapsed_s = 14.086
+ui_updates = 243
+ui_update_rate_hz = 17.25
+
+max_gui_timer_gap_ms = 419.21
+max_poll_ms = 0.76
+max_overlay_ms = 0.23
+max_map_paint_ms = 0.00
+
+stop_reason = battery_depleted
+```
+
+### Five independent responsiveness runs
+
+| Run | Max GUI Gap | Result |
+|---|---:|---|
+| 1 | 68.65 ms | PASS |
+| 2 | 68.77 ms | PASS |
+| 3 | 388.16 ms | FAIL |
+| 4 | 75.12 ms | PASS |
+| 5 | 494.88 ms | FAIL |
+
+Important observation:
+
+The failures are intermittent.
+
+The measured polling, overlay, and rendering operations are individually very fast, yet the GUI event loop experiences substantial delays.
+
+This suggests that the cause may exist outside the measured callbacks.
+
+---
+
+## 2. PRIMARY INVESTIGATION HYPOTHESIS: PYTHON GIL CONTENTION
+
+Investigate whether CPU-bound Python execution inside the simulation or coverage worker is starving the GUI thread through Python Global Interpreter Lock contention.
+
+Important distinction:
+
+Moving Python code into QThread does not automatically provide true parallel execution of CPU-bound Python bytecode.
+
+If the worker performs long-running Python computation, the GUI thread may still experience scheduling delays due to GIL contention.
+
+Do not assume this is the root cause.
+
+Prove or reject it using measurements.
+
+---
+
+## 3. MANDATORY INVESTIGATION
+
+Inspect:
+
+- Coverage execution loop.
+- Coverage controller.
+- Simulation worker.
+- Search algorithms.
+- BFS / DFS / UCS / Greedy / A* implementations.
+- Department coverage calculations.
+- Robot movement and cleaning calculations.
+- State transitions.
+- Worker-to-GUI signal communication.
+
+Determine exactly which operations execute:
+1. On the GUI thread.
+2. On the worker thread.
+3. Through native libraries that may release the GIL.
+4. Through Python loops that hold or repeatedly reacquire the GIL.
+
+Identify the hottest CPU-consuming functions.
+
+Do not assume the algorithm name alone explains the problem.
+
+---
+
+## 4. REQUIRED PROFILING
+
+Instrument the application with minimal-overhead diagnostics.
+
+Measure:
+
+### A. GUI Thread
+
+- Expected timer interval.
+- Actual timer interval.
+- Maximum event-loop delay.
+- GUI callback execution time.
+- GUI thread CPU utilization where measurable.
+
+### B. Worker Thread
+
+- Total CPU execution time.
+- Wall-clock execution time.
+- Time spent in Python loops.
+- Time spent waiting.
+- Time spent processing simulation steps.
+- Time spent in expensive calculations.
+
+### C. System-Level Behavior
+
+Investigate:
+- Total process CPU usage.
+- Per-thread CPU usage where available.
+- CPU saturation.
+- Thread scheduling delays.
+- GIL contention.
+- Context-switch behavior if measurable.
+
+Use tools appropriate to Windows and the existing Python environment.
+
+Potential tools:
+- `cProfile`
+- `py-spy` if installed or installable without disrupting the project.
+- `faulthandler`
+- `time.perf_counter()`
+- `time.thread_time()`
+- Windows Performance Monitor or equivalent diagnostics.
+
+Avoid excessive instrumentation that changes the behavior being measured.
+
+### D. Correlation
+
+Correlate the largest GUI timer gaps with:
+- Worker execution.
+- Coverage search operations.
+- Battery calculations.
+- Map state updates.
+- Python CPU-intensive loops.
+- Thread scheduling.
+
+Identify what was executing during the actual 388 ms and 494 ms stalls.
+
+---
+
+## 5. INVESTIGATE ALTERNATIVE CAUSES
+
+If GIL contention is not demonstrated, investigate:
+
+1. CPU saturation from simultaneous Python threads.
+2. Excessive signal emission.
+3. Qt event queue flooding.
+4. Synchronous logging or file I/O.
+5. Expensive object destruction or garbage collection.
+6. Large temporary object allocations.
+7. Unexpected GUI-thread operations outside `_poll_run()`.
+8. Operating-system scheduling interruptions.
+9. Other hidden blocking operations.
+
+Do not arbitrarily optimize unrelated components.
+
+---
+
+## 6. ARCHITECTURAL SOLUTIONS
+
+Choose a solution only after identifying the actual bottleneck.
+
+Consider these options:
+
+### Option A: Cooperative Computation Chunking
+
+If the worker contains long-running Python loops, consider dividing computation into bounded chunks.
+
+Preserve:
+- Search correctness.
+- Algorithm semantics.
+- Simulation ordering.
+- Battery accounting.
+- Department coverage accuracy.
+- Cancellation responsiveness.
+
+### Option B: Process-Based Computation
+
+If profiling confirms that Python GIL contention is the dominant cause, evaluate moving CPU-intensive computation to a separate process.
+
+Consider:
+- `multiprocessing`.
+- `ProcessPoolExecutor`.
+- A dedicated simulation process.
+
+Evaluate IPC overhead and the complexity of transmitting simulation state.
+
+Do not blindly move the entire application into another process.
+
+Keep all Qt widgets and GUI operations in the main process.
+
+### Option C: Native Computation
+
+If a specific hot loop can be safely optimized through an existing native dependency that releases the GIL, evaluate that approach.
+
+Do not introduce a heavyweight dependency without justification.
+
+### Option D: Event-Loop Friendly Scheduling
+
+Ensure the GUI event loop has sufficient opportunities to process events without introducing artificial delays or changing the simulation's timing semantics.
+
+---
+
+## 7. STRICT FUNCTIONAL CONSTRAINTS
+
+Any optimization must preserve:
+
+- BFS, DFS, UCS, Greedy, A*, and other supported algorithms.
+- Correct search results.
+- Correct department coverage.
+- Robot movement.
+- Cleaning state transitions.
+- Battery consumption.
+- Natural battery depletion.
+- Correct terminal stop reasons.
+- Manual cancellation.
+- Application shutdown.
+- Existing visualizations.
+
+Do not reduce simulation work merely to make the benchmark pass.
+
+Do not skip intermediate computational states if they affect correctness.
+
+Presentation updates may be coalesced only when the underlying simulation semantics remain unchanged.
+
+---
+
+## 8. PRESERVE THE PREVIOUS FIXES
+
+Do not regress the worker lifecycle improvements.
+
+Verify:
+
+- Coverage controller initialization.
+- QThread ownership.
+- Worker lifetime.
+- Cooperative cancellation.
+- Graceful shutdown.
+- Correct cleanup.
+- No QThread destruction warnings.
+
+Preserve the MapCanvas caching optimization unless measurements prove a specific defect.
+
+Do not change test assertions.
+
+---
+
+## 9. IMPLEMENTATION AND VALIDATION
+
+First reproduce the problem.
+
+Then establish a measurable baseline.
+
+Implement the smallest correct architectural change.
+
+After implementation:
+
+### A. Focused tests
+
+Run:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests/ui/test_desktop_ui.py::test_gui_timer_latency_stays_under_100ms_during_coverage -v -s
+```
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests/ui/test_p6_gate.py::test_p6_department_coverage_responsiveness_through_terminal_stop -v -s
+```
+
+### B. Five independent performance runs
+
+Run five independent executions.
+
+All five must achieve:
+
+```python
+max_stall_ms < 100.0
+```
+
+Record actual results.
+
+### C. Repeatability
+
+If any run fails, investigate the specific stall.
+
+Do not accept four successful runs out of five.
+
+### D. Full validation
+
+Run:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/run_all_checks.ps1
+```
+
+Confirm:
+- All 98 tests pass.
+- Coverage remains at least 85%.
+- All five responsiveness repetitions pass.
+- No QThread warnings.
+- No regressions in application functionality.
+
+---
+
+## 10. REQUIRED FINAL REPORT
+
+Update:
+
+`reports/qa/p6_responsiveness_investigation.md`
+
+Include:
+
+1. Whether GIL contention was confirmed or rejected.
+2. Actual CPU bottleneck.
+3. Profiling evidence.
+4. Root cause of the intermittent GUI stalls.
+5. Exact implementation changes.
+6. Before/after CPU and latency measurements.
+7. Five independent responsiveness results.
+8. Complete test-suite results.
+9. Coverage results.
+10. Remaining limitations.
+
+---
+
+## DEFINITION OF DONE
+
+The issue is resolved only when:
+
+- All 98 tests pass.
+- Five independent responsiveness runs remain below 100 ms.
+- Coverage remains at or above 85%.
+- GUI responsiveness is preserved under CPU-intensive coverage execution.
+- Worker lifecycle remains correct.
+- Simulation correctness is preserved.
+- No Qt thread destruction warnings occur.
+
+Do not claim success without actual execution evidence.
+
+Work directly in the existing repository. Investigate, profile, implement, test, and iterate until the actual cause is resolved.

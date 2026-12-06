@@ -1,25 +1,24 @@
 # P9 final readiness checklist
 
-## Current status (2026-12-05)
+## Current status (2026-12-06)
 
-The latest independent audit is in `acceptance_report.md`. P9 is **BLOCKED**;
-the current environment cannot execute the project checks because it has no
-usable Python 3.11/3.12 interpreter. `scripts/run_all_checks.ps1` was run and
-exited at its interpreter preflight, before pytest or coverage. The existing
-venv references a missing Python 3.12 base interpreter. Do not interpret older
-test transcripts as current checkout verification.
+The reproducible technical criteria of P9 now pass. See
+`p9_gate_verification_2026-12-06.md` for the measured evidence. AC-06, map
+approval, the usability session and the presentation-machine install remain
+open and keep the release a documented candidate.
 
 | Requirement | Status | Evidence / next action |
 |---|---|---|
-| P9 technical suite and ≥85% targeted coverage | BLOCKED / not rerun | Restore a supported Python 3.11/3.12 interpreter, recreate `.venv` using README steps, run the full check script, retain logs. |
-| Responsiveness `<100 ms` in each of five repetitions | FAIL / unresolved | Historical runs exceed the limit; post-diagnostic visible-map repetitions are absent. Run on the supported environment and diagnose all outliers. |
-| AC-06 disposition | PENDING instructor | Obtain and attach an instructor decision using `instructor_ac06_disposition.md`. An accepted deviation is not an AC-06 PASS. |
-| Human usability session | PENDING human participant | Execute `docs/p6_manual_check.md` and `docs/usability_test.md`; preserve genuine observations. |
-| Presentation-machine clean install and workflow | PENDING operator | Complete `presentation_machine_install_record.md` on the intended machine. |
-| Department-map six-algorithm × two-mode performance matrix | NOT RUN | Follow `performance_report.md`; record at least five timed repeats per case, median/IQR, memory, and machine details. |
+| P9 technical suite and ≥85% targeted coverage | **PASS** | `python -m pytest -q` → 105 passed in 81.60 s; targeted coverage 87.89% (gate 85%); ruff clean; smoke 12/12 | `p9_gate_verification_2026-12-06.md` |
+| Responsiveness `<100 ms` in each of five repetitions | **PASS** | 5/5 runs, maximum GUI timer gap 29.93 ms (limit 100 ms); `reports/qa/evidence/p9_responsiveness_2026-12-06.txt` |
+| AC-06 disposition | PENDING instructor | `instructor_ac06_disposition.md` unchanged; AC-06 remains an unmet MUST | Instructor action |
+| Human usability session | PENDING human participant | `docs/p6_manual_check.md`, `docs/usability_test.md` | Human action |
+| Presentation-machine clean install and workflow | PENDING operator | `presentation_machine_install_record.md` | Operator action |
+| Department-map six-algorithm × two-mode performance matrix | **PASS** | `reports/qa/performance_matrix.csv`/`.json` (12 rows, 5 repeats each) |
 
 The detailed acceptance report is authoritative for the current decision.
-P10 and release tagging remain gated.
+P10 documentation and delivery may proceed; release tagging remains gated on
+AC-06 and the human evidence.
 
 ## Reproducible checks (run in the environment that has the resolved Python)
 
