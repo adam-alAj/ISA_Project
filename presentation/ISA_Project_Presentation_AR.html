@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مشروع ISA — البحث الذكي وتنقل الروبوت</title>
+<style>
+:root{
+  --bg:#0b1220; --panel:#111a2e; --panel2:#16223a; --line:#24324f;
+  --text:#e6ecf5; --muted:#9fb0cc; --accent:#4fd1c5; --accent2:#60a5fa;
+  --warn:#f59e0b; --code-bg:#0a1020; --kw:#7dd3fc; --str:#a7f3d0; --num:#fca5a5; --com:#6b7280;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:"Cairo","Tajawal","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);overflow:hidden;direction:rtl}
+.deck{position:relative;height:100vh;width:100vw}
+.slide{position:absolute;inset:0;padding:48px 64px;display:none;flex-direction:column;gap:20px;overflow:auto;direction:rtl;text-align:right}
+.slide.active{display:flex}
+h1{font-size:44px;margin:0 0 8px;letter-spacing:-.5px}
+h2{font-size:30px;margin:0 0 6px;color:var(--accent)}
+h3{font-size:20px;margin:12px 0 6px;color:var(--accent2)}
+p{margin:6px 0;line-height:1.7;color:var(--text)}
+.muted{color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:repeat(3,1fr)}
+.row{display:flex;gap:16px;align-items:stretch;flex-direction:row-reverse}
+.col{flex:1}
+.pill{display:inline-block;padding:4px 10px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:13px;color:var(--muted)}
+.kbd{font-family:Consolas,monospace;background:var(--panel2);padding:2px 6px;border-radius:6px;border:1px solid var(--line);font-size:12px}
+ul{margin:6px 0 6px 0;padding-right:20px;line-height:1.7}
+li{margin:4px 0}
+table{width:100%;border-collapse:collapse;font-size:14px;direction:rtl}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:right}
+th{background:var(--panel2);color:var(--accent)}
+code,pre{font-family:Consolas,"Courier New",monospace;direction:ltr;text-align:left}
+pre{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;font-size:13px;line-height:1.5;position:relative;margin:8px 0}
+.code-wrap{position:relative}
+.copy-btn{position:absolute;top:8px;left:8px;right:auto;background:var(--panel2);color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer}
+.copy-btn:hover{color:var(--text)}
+details{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0}
+summary{cursor:pointer;color:var(--accent2);font-weight:600}
+.diagram{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;margin:8px 0;flex-direction:row-reverse}
+.box{background:var(--panel2);border:1px solid var(--accent);border-radius:10px;padding:10px 14px;font-size:13px;text-align:center;min-width:110px}
+.arrow{color:var(--accent);font-size:20px}
+.tag{font-size:12px;color:var(--muted);margin-top:4px}
+.bar{position:fixed;top:0;left:0;right:0;height:4px;background:var(--line);z-index:50}
+.progress{height:4px;background:linear-gradient(90deg,var(--accent2),var(--accent));width:0%}
+.controls{position:fixed;bottom:12px;left:16px;display:flex;gap:8px;z-index:50;flex-direction:row-reverse}
+.btn{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;font-size:13px}
+.btn:hover{border-color:var(--accent)}
+.counter{position:fixed;bottom:14px;right:16px;color:var(--muted);font-size:13px;z-index:50}
+.overview-btn{position:fixed;top:12px;left:16px}
+.overview{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:60}
+.overview.open{display:flex}
+.overview-panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;max-width:900px;width:90%;max-height:80vh;overflow:auto;direction:rtl}
+.ov-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ov-item{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px;cursor:pointer;font-size:13px;text-align:right}
+.ov-item:hover{border-color:var(--accent)}
+.ov-item.active{border-color:var(--accent2)}
+.title-slide{text-align:center;justify-content:center}
+.title-slide h1{font-size:58px}
+.subtitle{font-size:20px;color:var(--muted);max-width:760px;margin:0 auto}
+.badge{display:inline-block;padding:6px 14px;border-radius:999px;border:1px solid var(--accent);color:var(--accent);margin-top:16px}
+@media (max-width:900px){.slide{padding:24px 20px} h1{font-size:34px} .g2,.g3{grid-template-columns:1fr} .row{flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="bar"><div class="progress" id="progress"></div></div>
+<button class="btn overview-btn" onclick="toggleOverview()">الشرائح</button>
+<div class="counter" id="counter">1 / 1</div>
+<div class="controls">
+  <button class="btn" onclick="prev()">السابق ▶</button>
+  <button class="btn" onclick="next()">◀ التالي</button>
+  <button class="btn" onclick="toggleFull()">ملء الشاشة</button>
+</div>
+<div class="overview" id="overview"><div class="overview-panel"><h2>نظرة عامة على الشرائح</h2><div class="ov-grid" id="ovGrid"></div></div></div>
+
+<div class="deck" id="deck">
+
+<section class="slide title-slide active" data-title="العنوان">
+  <h1>مشروع ISA</h1>
+  <p class="subtitle">البحث الذكي وتنقل الروبوت — محاكاة سطح المكتب (غير متصلة) تخطّط مسارات لروبوت مكنسة على خريطة قسم جامعي حقيقية، وتقارن ستة خوارزميات بحث، وتُبلغ عن حدود بطارية وعمر تشغيل مستقلة.</p>
+  <div><span class="badge">غير متصل · Python · PySide6 · تصور 2D</span></div>
+  <p class="muted" style="margin-top:24px">نظرية البحث مطبّقة على تنقل الروبوت والتنظيف.</p>
+</section>
+
+<section class="slide" data-title="نظرة عامة">
+  <h2>ما هو المشروع</h2>
+  <div class="card">
+    <p>محاكاة Python (وليس مُتحكّماً بروبوت فعلي). تحوّل مخطّطاً يدوياً لقسم جامعي إلى شبكة خلايا، وتمثّل روبوت مكنسة بـ <strong>بطارية وعمر تشغيل مستقلين</strong>، وتنفّذ ست خوارزميات بحث على سيناريوهات متطابقة، وتُظهر الاستكشاف والمسار والتنظيف في 2D، وتُصدّر مقاييس ومخططات وتقارير PDF/CSV.</p>
+  </div>
+  <div class="g3">
+    <div class="card"><h3>المشكلة</h3><p>مقارنة خوارزميات البحث بإنصاف على خريطة حقيقية واحدة، مع قيود حركة وموارد واقعية، وشرح سبب اختلاف النتائج.</p></div>
+    <div class="card"><h3>الهدف</h3><p>جعل سلوك البحث قابلاً للملاحظة: أعداد التوسيع/التوليد، طول/تكلفة المسار، التوقيت، التغطية، البطارية وعمر التشغيل.</p></div>
+    <div class="card"><h3>الوظائف الأساسية</h3><p>استيراد/معايرة الخريطة، إعداد الروبوت، إعداد الخوارزمية، محاكاة 2D، لوحة نتائج، تصدير تقارير.</p></div>
+  </div>
+  <p class="muted tag">ملاحظة النطاق: تمت إزالة التصور 3D (ADR-0022)؛ AC-06 يبقى MUST غير مُنجز.</p>
+</section>
+
+<section class="slide" data-title="كيف يعمل النظام">
+  <h2>سير العمل الكامل</h2>
+  <div class="diagram">
+    <div class="box">الخريطة / البيئة</div><div class="arrow">←</div>
+    <div class="box">البداية والهدف</div><div class="arrow">←</div>
+    <div class="box">إعداد الخوارزمية</div><div class="arrow">←</div>
+    <div class="box">تنفيذ البحث</div><div class="arrow">←</div>
+    <div class="box">توليد المسار</div><div class="arrow">←</div>
+    <div class="box">حركة الروبوت</div><div class="arrow">←</div>
+    <div class="box">النتائج والتقارير</div>
+  </div>
+  <div class="g2">
+    <div class="card"><h3>وضع نقطة-إلى-نقطة</h3><p>بحث واحد من البداية إلى الهدف، ثم ينفّذ الروبوت المسار خطوة بخطوة، مُنظّفاً الخلايا تحت عرض التنظيف.</p></div>
+    <div class="card"><h3>وضع التغطية</h3><p>يختار تكرارياً أقرب خلية غير نظيفة قابلة للوصول، يشغّل المخطّط، ينفّذ المسار، يحدّث الخلايا النظيفة، حتى تحدث condition توقف.</p></div>
+  </div>
+  <details><summary>نقطة الدخول</summary>
+  <p><code>AppController.run()</code> في <code>src/app/app_controller.py</code> يوجّه حسب الوضع؛ <code>SimulationWorker</code> يشغّله خارج خيط GUI.</p>
+  </details>
+</section>
+
+<section class="slide" data-title="الخريطة والرسم البياني">
+  <h2>تمثيل البيئة</h2>
+  <div class="g2">
+    <div class="card">
+      <ul>
+        <li>شبكة: 127 × 120 خلية، 0.10 م/خلية (department_v1).</li>
+        <li>حالات الخلية: FREE(0)، OCCUPIED(1)، DOOR(3)، UNKNOWN(2).</li>
+        <li>ترتيب الجيران: أعلى، يمين، أسفل، يسار (4 جيران، لا أقطار).</li>
+        <li>الانتقال يتطلب كلا الطرفين قابلين للمرور.</li>
+        <li>نفخ بصمة الروبوت يُعلّم الخلايا التي لا يمكن لمركزه المرور فيها بأمان.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>GridMap.neighbors</h3>
+      <div class="code-wrap">
+<pre><code class="lang-py">def neighbors(self, cell):
+    r, c = cell
+    for dr, dc in NEIGHBOR_OFFSETS:   # U,R,D,L
+        nxt = (r + dr, c + dc)
+        if self.is_valid_transition(cell, nxt):
+            yield nxt
+
+def is_valid_transition(self, a, b):
+    return (abs(a[0]-b[0]) + abs(a[1]-b[1]) == 1
+            and self.is_traversable(a)
+            and self.is_traversable(b))</code></pre>
+      </div>
+      <p class="muted tag">src/environment/grid_map.py</p>
+    </div>
+  </div>
+  <details><summary>SearchProblem.from_grid_map</summary>
+  <p>يبني <code>SearchProblem</code> من <code>GridMap</code>: جيران مفلترّون بالبصمة، تكلفة خطوة وحدة (أو تكلفة دخول)، heuristic مانهاتن مقيّس بأدنى تكلفة خطوة.</p>
+  </details>
+</section>
+
+<section class="slide" data-title="نظرة عامة على الخوارزميات">
+  <h2>ست خوارزميات منفّذة</h2>
+  <table>
+    <tr><th>الخوارزمية</th><th>الفكرة الأساسية</th></tr>
+    <tr><td>BFS</td><td>استكشاف بترتيب FIFO؛ أول هدف يُخرج هو الأقصر بعدد الخطوات على شبكات غير موزونة.</td></tr>
+    <tr><td>DFS</td><td>متابعة فرع واحد بعمق باستخدام stack صريح؛ سريع لكن غير مثالي.</td></tr>
+    <tr><td>UCS</td><td>توسيع أرخص مسار حتى الآن باستخدام priority queue (Dijkstra).</td></tr>
+    <tr><td>Greedy Best-First</td><td>توسيع العقدة الأقرب للهدف حسب heuristic h(n) فقط.</td></tr>
+    <tr><td>A*</td><td>تصغير f(n)=g(n)+h(n)؛ مثالي مع heuristic قابل للقبول.</td></tr>
+    <tr><td>IDDFS</td><td>تكرار DFS محدود العمق بحدود متزايدة؛ أقصر مسار دون تخزين كامل frontier.</td></tr>
+  </table>
+  <p class="muted">جميعها تشارك واجهة <code>SearchProblem</code> واحدة ومخطط <code>SearchResult</code> واحد، لذا العدادات قابلة للمقارنة.</p>
+</section>
+
+<section class="slide" data-title="BFS تفصيل">
+  <h2>البحث بالعرض (BFS)</h2>
+  <div class="g2">
+    <div class="card">
+      <h3>الفكرة الأساسية</h3><p>توسيع العقد بترتيب الوصول؛ أول مرة يُخرج فيها الهدف تكون بأقل عدد خطوات.</p>
+      <h3>هياكل البيانات</h3><p><code>deque</code> queue، <code>parent</code> dict، <code>discovered</code> set، <code>depths</code> dict.</p>
+      <h3>كيف يعمل</h3>
+      <ol>
+        <li>التحقق من endpoints؛ معالجة start==goal.</li>
+        <li>بذر queue بالبداية؛ تعليمها كمكتشفة.</li>
+        <li>pop عقدة؛ إذا هدف، إعادة بناء المسار.</li>
+        <li> وإلا توسيع: enqueue كل successor غير مكتشف.</li>
+        <li>تكرار حتى فراغ → no path.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>الكود (pseudocode)</h3>
+      <pre><code class="lang-py">queue = [start]; discovered = {start}
+while queue:
+    node = queue.popleft()
+    if goal(node): return reconstruct(parent,node)
+    for succ in neighbors(node):
+        if succ not in discovered:
+            discovered.add(succ); parent[succ]=node
+            queue.append(succ)
+return no_path</code></pre>
+      <h3>التنفيذ (Python)</h3>
+      <div class="code-wrap">
+<pre><code class="lang-py">queue = deque([problem.start])
+parent = {problem.start: None}
+discovered = {problem.start}
+depths = {problem.start: 0}
+context.set_frontier(1)
+while queue:
+    node = queue.popleft()
+    if problem.is_goal(node):
+        path = reconstruct(parent, node)
+        return context.make_result(TerminationReason.GOAL_FOUND, path, path_cost(problem, path))
+    ...
+    for successor in problem.neighbors(node):
+        if successor not in discovered:
+            discovered.add(successor)
+            parent[successor] = node
+            depths[successor] = depth + 1
+            queue.append(successor)</code></pre>
+      </div>
+      <p class="muted tag">src/algorithms/bfs.py :: bfs()</p>
+    </div>
+  </div>
+  <details><summary>شرح الكود</summary>
+  <p>يُختبر الهدف عند pop (وليس عند التوليد) لدلالات BFS الكلاسيكية. <code>context.expand</code> يحسب توسيعاً واحداً ويتابع التكرارات. <code>set_frontier</code> يسجل ذروة حجم frontier. العدادات تُجمَّد في <code>SearchResult</code>.</p>
+  </details>
+  <details><summary>المخرج</summary>
+  <p>أقل عدد خطوات على تكاليف وحدة؛ 93 خطوة على مسار نقطة-إلى-نقطة في خريطة القسم.</p>
+  </details>
+</section>
+
+<section class="slide" data-title="DFS تفصيل">
+  <h2>البحث بالعمق (DFS)</h2>
+  <div class="g2">
+    <div class="card">
+      <h3>الفكرة الأساسية</h3><p>push successors وpop الأحدث دائماً؛ يستكشف فرعاً كاملاً قبل الرجوع.</p>
+      <h3>هياكل البيانات</h3><p>قائمة <code>stack</code> صريحة، <code>parent</code>، <code>discovered</code>، <code>depth</code> dicts.</p>
+      <h3>كيف يعمل</h3>
+      <ol>
+        <li>بذر stack بالبداية.</li>
+        <li>pop عقدة؛ إذا هدف، إعادة بناء المسار.</li>
+        <li>توليد successors؛ push novel ones بترتيب عكسي للحفاظ على U,R,D,L.</li>
+        <li>تتبع discovered لتجنب الحلقات.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>الكود (pseudocode)</h3>
+      <pre><code class="lang-py">stack = [start]; discovered = {start}
+while stack:
+    node = stack.pop()
+    if goal(node): return path
+    for succ in neighbors(node):   # reverse push
+        if succ not in discovered:
+            discovered.add(succ); parent[succ]=node
+            stack.append(succ)
+return no_path</code></pre>
+      <h3>التنفيذ (Python)</h3>
+      <div class="code-wrap">
+<pre><code class="lang-py">stack = [problem.start]
+parent = {problem.start: None}
+discovered = {problem.start}
+depth = {problem.start: 0}
+context.set_frontier(1)
+while stack:
+    node = stack.pop()
+    if problem.is_goal(node):
+        path = reconstruct(parent, node)
+        return context.make_result(TerminationReason.GOAL_FOUND, path, path_cost(problem, path))
+    ...
+    push_candidates = []
+    for successor in problem.neighbors(node):
+        ...
+        if novel:
+            discovered.add(successor)
+            parent[successor] = node
+            depth[successor] = depth[node] + 1
+            push_candidates.append((successor, depth[successor]))
+    for successor, _ in reversed(push_candidates):
+        stack.append(successor)</code></pre>
+      </div>
+      <p class="muted tag">src/algorithms/dfs.py :: dfs()</p>
+    </div>
+  </div>
+  <details><summary>شرح الكود</summary>
+  <p>العكس في push يحافظ على ترتيب الجيران الموثّق. <code>discovered</code> يمنع إعادة توسيع العقد؛ على خريطة القسم DFS يخطّط 1,179 خطوة ويستنفد البطارية في منتصف المسار.</p>
+  </details>
+</section>
+
+<section class="slide" data-title="UCS تفصيل">
+  <h2>البحث موحد التكلفة (UCS)</h2>
+  <div class="g2">
+    <div class="card">
+      <h3>الفكرة الأساسية</h3><p>توسيع العقدة ذات أصغر تكلفة متراكمة g(n)؛ مثالي لتكاليف غير سالبة.</p>
+      <h3>هياكل البيانات</h3><p>min-heap <code>(g, sequence, node)</code>، <code>best_g</code>، <code>parent</code>، <code>expanded_best_g</code>.</p>
+      <h3>كيف يعمل</h3>
+      <ol>
+        <li>بذر heap بـ (0, start).</li>
+        <li>pop أصغر g؛ تخطي الإدخالات القديمة.</li>
+        <li>إذا هدف، إعادة بناء المسار.</li>
+        <li>放送 successors: إذا candidate g يحسّن best_g، push إدخال جديد.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>الكود (pseudocode)</h3>
+      <pre><code class="lang-py">heap = [(0, start)]; best_g[start]=0
+while heap:
+    g, node = pop_min(heap)
+    if stale(g,node): continue
+    if goal(node): return path
+    for succ in neighbors(node):
+        cand = g + cost(node,succ)
+        if cand < best_g.get(succ, inf):
+            best_g[succ]=cand; parent[succ]=node
+            push(heap,(cand,succ))</code></pre>
+      <h3>التنفيذ (Python)</h3>
+      <div class="code-wrap">
+<pre><code class="lang-py">frontier = [(0.0, next(order), problem.start)]
+best_g = {problem.start: 0.0}
+parent = {problem.start: None}
+expanded_best_g = {}
+while frontier:
+    g, _sequence, node = heapq.heappop(frontier)
+    if g != best_g.get(node):  # stale lazy-deletion entry
+        continue
+    if problem.is_goal(node):
+        path = reconstruct(parent, node)
+        return context.make_result(TerminationReason.GOAL_FOUND, path, path_cost(problem, path))
+    ...
+    for successor in problem.neighbors(node):
+        edge_cost = problem.step_cost(node, successor)
+        candidate = g + edge_cost
+        if candidate < best_g.get(successor, float("inf")):
+            best_g[successor] = candidate
+            parent[successor] = node
+            heapq.heappush(frontier, (candidate, next(order), successor))</code></pre>
+      </div>
+      <p class="muted tag">src/algorithms/ucs.py :: ucs()</p>
+    </div>
+  </div>
+  <details><summary>شرح الكود</summary>
+  <p>الحذف الكسول يتجنب decrease-key؛ <code>expanded_best_g</code> يحمي من إعادة التوسيع. على تكاليف وحدة UCS يطابق عدادات BFS (5,171 توسيع).</p>
+  </details>
+</section>
+
+<section class="slide" data-title="Greedy تفصيل">
+  <h2>Greedy Best-First Search</h2>
+  <div class="g2">
+    <div class="card">
+      <h3>الفكرة الأساسية</h3><p>توسيع العقدة ذات أصغر heuristic h(n)؛ سريع لكن غير مثالي.</p>
+      <h3>هياكل البيانات</h3><p>min-heap مفهرس بـ h(n)، <code>discovered</code>، <code>parent</code>، <code>depth</code>، <code>g_score</code>.</p>
+      <h3>كيف يعمل</h3>
+      <ol>
+        <li>بذر frontier بـ h(start).</li>
+        <li>pop أصغر h؛ إذا هدف، إرجاع المسار.</li>
+        <li>لكل successor غير مكتشف push h(successor).</li>
+        <li>تتبع g_score للإبلاغ، لكن الترتيب يستخدم h فقط.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>الكود (pseudocode)</h3>
+      <pre><code class="lang-py">frontier = [(h(start), start)]
+while frontier:
+    node = pop_min_by_h(frontier)
+    if goal(node): return path
+    for succ in neighbors(node):
+        if succ not in discovered:
+            discovered.add(succ); parent[succ]=node
+            push(frontier, (h(succ), succ))</code></pre>
+      <h3>التنفيذ (Python)</h3>
+      <div class="code-wrap">
+<pre><code class="lang-py">frontier = [(problem.heuristic(problem.start), next(order), problem.start)]
+discovered = {problem.start}
+parent = {problem.start: None}
+depth = {problem.start: 0}
+g_score = {problem.start: 0.0}
+while frontier:
+    _h, _sequence, node = heapq.heappop(frontier)
+    if problem.is_goal(node):
+        path = reconstruct(parent, node)
+        return context.make_result(TerminationReason.GOAL_FOUND, path, path_cost(problem, path))
+    ...
+    for successor in problem.neighbors(node):
+        edge_cost = problem.step_cost(node, successor)
+        candidate = g_score[node] + edge_cost
+        if successor not in discovered:
+            discovered.add(successor)
+            parent[successor] = node
+            depth[successor] = depth[node] + 1
+            g_score[successor] = candidate
+            heapq.heappush(frontier, (problem.heuristic(successor), next(order), successor))</code></pre>
+      </div>
+      <p class="muted tag">src/algorithms/greedy.py :: greedy()</p>
+    </div>
+  </div>
+  <details><summary>شرح الكود</summary>
+  <p>قيم h المتساوية تُكسر ties بعداد الإدراج (FIFO). على خريطة القسم Greedy يوسع 219 عقدة فقط ويجد المسار الأمثل 93 خطوة.</p>
+  </details>
+</section>
+
+<section class="slide" data-title="A* تفصيل">
+  <h2>بحث A*</h2>
+  <div class="g2">
+    <div class="card">
+      <h3>الفكرة الأساسية</h3><p>تصغير f(n)=g(n)+h(n)؛ مع heuristic قابل للقبول يعطي مساراً مثالياً.</p>
+      <h3>هياكل البيانات</h3><p>إدخالات heap <code>(f, h, sequence, g, node)</code>، <code>best_g</code>، <code>expanded_best_g</code>، <code>parent</code>.</p>
+      <h3>كيف يعمل</h3>
+      <ol>
+        <li>حساب h(start)؛ بذر frontier.</li>
+        <li>pop أصغر f؛ تخطي الإدخالات القديمة/المتفوقة.</li>
+        <li>إذا هدف، إعادة بناء المسار.</li>
+        <li>放送 successors عند تحسن صارم؛ push بـ f=g+h.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>الكود (pseudocode)</h3>
+      <pre><code class="lang-py">frontier = [(h(start), g=0, start)]
+while frontier:
+    f,h,g,node = pop_min(frontier)
+    if stale or superseded: continue
+    if goal(node): return path
+    for succ in neighbors(node):
+        cand = g + cost(node,succ)
+        if cand < best_g.get(succ, inf):
+            best_g[succ]=cand; parent[succ]=node
+            push(frontier, (cand+h(succ), h(succ), cand, succ))</code></pre>
+      <h3>التنفيذ (Python)</h3>
+      <div class="code-wrap">
+<pre><code class="lang-py">h_start = problem.heuristic(problem.start)
+frontier = [(h_start, h_start, next(order), 0.0, problem.start)]
+best_g = {problem.start: 0.0}
+expanded_best_g = {}
+parent = {problem.start: None}
+while frontier:
+    _f, _h, _sequence, g, node = heapq.heappop(frontier)
+    if g != best_g.get(node):
+        continue
+    if node in expanded_best_g and g >= expanded_best_g[node]:
+        continue
+    if problem.is_goal(node):
+        path = reconstruct(parent, node)
+        return context.make_result(TerminationReason.GOAL_FOUND, path, path_cost(problem, path))
+    ...
+    for successor in problem.neighbors(node):
+        edge_cost = problem.step_cost(node, successor)
+        candidate = g + edge_cost
+        if candidate < best_g.get(successor, float("inf")):
+            best_g[successor] = candidate
+            parent[successor] = node
+            h = problem.heuristic(successor)
+            heapq.heappush(frontier, (candidate + h, h, next(order), candidate, successor))</code></pre>
+      </div>
+      <p class="muted tag">src/algorithms/astar.py :: astar()</p>
+    </div>
+  </div>
+  <details><summary>شرح الكود</summary>
+  <p>كسر ties يفضّل h أدنى ثم إدراج أبكر. التحسن الصارم يعيد فتح العقد عند وجود مسار أرخص. على خريطة القسم A* يوسع 633 عقدة للمسار 93 خطوة.</p>
+  </details>
+</section>
+
+<section class="slide" data-title="IDDFS تفصيل">
+  <h2>Iterative Deepening DFS</h2>
+  <div class="g2">
+    <div class="card">
+      <h3>الفكرة الأساسية</h3><p>تكرار DFS محدود العمق بحدود متزايدة؛ يجد أقصر مسار دون تخزين كامل frontier، باستخدام best-depth pruning لتجنب التكرار الأسي.</p>
+      <h3>هياكل البيانات</h3><p>stack of <code>(node, g, path)</code>، <code>best_depth</code>، <code>expanded_depth</code>، <code>cutoff_possible</code>.</p>
+      <h3>كيف يعمل</h3>
+      <ol>
+        <li>depth_limit = 0.</li>
+        <li>تشغيل DFS الذي يتوقف عن التوسيع beyond the limit.</li>
+        <li>إذا وُجد successor just beyond the limit، تعيين cutoff_possible.</li>
+        <li>إذا لم يكن cutoff possible → no path؛ وإلا increment limit وتكرار.</li>
+        <li>best-depth pruning: إعادة توسيع عقدة فقط إذا وُصلت بعمق أشدّ shallowly.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>الكود (pseudocode)</h3>
+      <pre><code class="lang-py">depth_limit = 0
+while True:
+    run depth-limited DFS up to depth_limit
+    if goal found: return path
+    if no node was cut off: return no_path
+    depth_limit += 1</code></pre>
+      <h3>التنفيذ (Python)</h3>
+      <div class="code-wrap">
+<pre><code class="lang-py">depth_limit = 0
+while True:
+    context.emit("DepthIterationStarted", depth_limit=depth_limit)
+    stack = [(problem.start, 0.0, (problem.start,))]
+    best_depth = {problem.start: 0}
+    expanded_depth = {}
+    cutoff_possible = False
+    while stack:
+        node, g, path = stack.pop()
+        depth = len(path) - 1
+        if depth > best_depth.get(node, depth):
+            continue
+        if previous_expansion is not None and depth >= previous_expansion:
+            continue
+        if problem.is_goal(node):
+            return context.make_result(TerminationReason.GOAL_FOUND, path, path_cost(problem, path))
+        if depth >= depth_limit:
+            ...  # mark cutoff_possible for unexplored successors
+            continue
+        ...  # expand successors, push novel ones with best_depth update
+    if not cutoff_possible:
+        return context.make_result(TerminationReason.NO_PATH)
+    depth_limit += 1</code></pre>
+      </div>
+      <p class="muted tag">src/algorithms/iddfs.py :: iddfs()</p>
+    </div>
+  </div>
+  <details><summary>شرح الكود</summary>
+  <p>على المسار 93-deep في القسم، IDDFS يستنفد budget 20,000 توسيع ويعيد <code>node_budget_exceeded</code>. يُبلَّغ عن ذلك بصدق، لا يُخفى.</p>
+  </details>
+</section>
+
+<section class="slide" data-title="المفاهيم">
+  <h2>مفاهيم رئيسية</h2>
+  <div class="g2">
+    <div class="card">
+      <h3>Heuristic</h3><p>مسافة مانهاتن مقيّسة بأدنى تكلفة خطوة: <code>h(n)=|r1-r2|+|c1-c2| × min_cost</code>. قابلة للقبول ومتسقة على هذه الشبكة.</p>
+      <h3>g, h, f</h3><p>g(n) = التكلفة حتى الآن؛ h(n) = التقدير المتبقي؛ f(n)=g+h. A* يوسع بـ f؛ Greedy بـ h؛ UCS بـ g.</p>
+      <h3>Frontier / Open list</h3><p>عقد مكتشفة ولكن غير موسّعة. ذروة الحجم تُسجل كـ <code>peak_frontier</code>.</p>
+    </div>
+    <div class="card">
+      <h3>Explored / Closed set</h3><p>عقد موسّعة بالفعل. تمنع إعادة التوسيع؛ التكرارات تُحسب بشكل منفصل.</p>
+      <h3>تتبع parent</h3><p>dict <code>parent</code> يُعاد بناؤه إلى المسار via <code>reconstruct()</code>.</p>
+      <h3>الristolية والاكتمال</h3><p>BFS/UCS/A*/IDDFS مثالية على تكاليف وحدة/غير سالبة؛ Greedy كامل على شبكات محدودة لكن غير مثالي؛ DFS غير مثالي.</p>
+    </div>
+  </div>
+  <table>
+    <tr><th>الخوارزمية</th><th>الزمن</th><th>الذاكرة</th><th>Heuristic</th></tr>
+    <tr><td>BFS</td><td>O(b^d)</td><td>O(b^d)</td><td>لا</td></tr>
+    <tr><td>DFS</td><td>O(b^m)</td><td>O(bm)</td><td>لا</td></tr>
+    <tr><td>UCS</td><td>O(b^(C*/ε))</td><td>O(b^(C*/ε))</td><td>لا</td></tr>
+    <tr><td>Greedy</td><td>O(b^m)</td><td>O(b^m)</td><td>نعم</td></tr>
+    <tr><td>A*</td><td>O(b^d)</td><td>O(b^d)</td><td>نعم</td></tr>
+    <tr><td>IDDFS</td><td>O(b^d)</td><td>O(bd)</td><td>لا</td></tr>
+  </table>
+</section>
+
+<section class="slide" data-title="مقارنة الخوارزميات">
+  <h2>مقارنة جنباً إلى جنب</h2>
+  <table>
+    <tr><th>الخاصية</th><th>BFS</th><th>DFS</th><th>UCS</th><th>Greedy</th><th>A*</th><th>IDDFS</th></tr>
+    <tr><td>الاستراتيجية</td><td>FIFO</td><td>LIFO stack</td><td>Min g</td><td>Min h</td><td>Min f=g+h</td><td>تكرار العمق</td></tr>
+    <tr><td>هياكل البيانات</td><td>Queue</td><td>Stack</td><td>Heap</td><td>Heap</td><td>Heap</td><td>Stack</td></tr>
+    <tr><td>كامل</td><td>نعم</td><td>شبكات محدودة</td><td>نعم</td><td>شبكات محدودة</td><td>نعم</td><td>نعم</td></tr>
+    <tr><td>مثالي</td><td>تكاليف وحدة</td><td>لا</td><td>نعم</td><td>لا</td><td>مع h قابل للقبول</td><td>تكاليف وحدة</td></tr>
+    <tr><td>Heuristic</td><td>لا</td><td>لا</td><td>لا</td><td>نعم</td><td>نعم</td><td>لا</td></tr>
+  </table>
+  <div class="g2" style="margin-top:12px">
+    <div class="card"><h3>مُقاس على خريطة القسم (نقطة-إلى-نقطة)</h3>
+      <p>BFS/UCS 93 خطوة، 5,171 توسيع. Greedy 93 خطوة، 219 توسيع. A* 93 خطوة، 633 توسيع. DFS 1,179 مخطّطة/1,038 منفّذة (بطارية depleted). IDDFS hit 20,000-expansion budget.</p>
+    </div>
+    <div class="card"><h3>التغطية (high-resource، achievable %)</h3>
+      <p>BFS 96.07 · Greedy 96.56 · A* 96.18 · IDDFS 91.04 · DFS 63.75 (بطارية depleted بعد 17,612 خطوة). battery-limited 2.95%؛ lifetime-limited 8.46%.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="المحاكاة والتصور">
+  <h2>من البحث إلى حركة الروبوت</h2>
+  <div class="diagram">
+    <div class="box">المخطّط يعيد مساراً</div><div class="arrow">←</div>
+    <div class="box">RouteExecutor.execute</div><div class="arrow">←</div>
+    <div class="box">Robot.step(target)</div><div class="arrow">←</div>
+    <div class="box">Events + snapshots</div><div class="arrow">←</div>
+    <div class="box">canvas 2D يرسم</div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <h3>Robot.step (atomic)</h3>
+      <ul>
+        <li>التحقق من adjacency، traversability وبصمة clearance.</li>
+        <li>حساب وقت/طاقة الحركة (الدوران يضيف turn cost).</li>
+        <li>تنظيف الخلايا تحت disc عرض التنظيف.</li>
+        <li>Preflight battery/lifetime؛ commit atomically أو stop.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>حلقة التغطية</h3>
+      <p><code>CoverageController.run()</code>: اختيار أقرب هدف غير نظيف (kd-tree)، بناء <code>SearchProblem</code>، تشغيل المخطّط (الروبوت untouched)، تنفيذ المسار، تحديث الخلايا النظيفة، snapshot، تكرار حتى stop.</p>
+    </div>
+  </div>
+  <details><summary>الأحداث</summary>
+  <p>تدفق versioned: RunStarted, TargetSelected, SearchStarted/Finished, MoveExecuted, CellsCleaned, ResourceUpdated, RunStopped. Ring bounded in-memory + durable JSONL sink للمسارات الطويلة.</p>
+  </details>
+</section>
+
+<section class="slide" data-title="البنية وتنفيذ الكود">
+  <h2>الوحدات وتشغيل كامل</h2>
+  <div class="g3">
+    <div class="card"><h3>النواة (domain)</h3><p>environment, robot, algorithms, coverage, simulation — بدون Qt/Matplotlib.</p></div>
+    <div class="card"><h3>shell UI</h3><p>app (MainWindow, AppController, SimulationWorker)، visualization/two_d (MapCanvas).</p></div>
+    <div class="card"><h3>التحليل/التقارير</h3><p>analytics (metrics, records)، reporting (PDF/CSV).</p></div>
+  </div>
+  <h3>Trace: تفاعل المستخدم → مخرج final</h3>
+  <ol>
+    <li><code>MainWindow._start_run()</code> → <code>SimulationWorker.run()</code>.</li>
+    <li><code>AppController.run()</code> → توجيه حسب الوضع.</li>
+    <li>نقطة-إلى-نقطة: <code>SimulationEngine.run_point_to_point()</code> يبني <code>SearchProblem.from_grid_map()</code>، ينادي <code>planner(problem, options)</code>، <code>RouteExecutor.execute()</code>.</li>
+    <li>التغطية: <code>AppController.make_coverage_controller()</code> → <code>CoverageController.run()</code> loop.</li>
+    <li>الأحداث تُغلق؛ <code>AppController.record_completed_run()</code> يحفظ JSON + sidecar؛ metrics عبر <code>extract_metrics()</code>.</li>
+  </ol>
+  <p class="muted tag">ملفات رئيسية: src/app/app_controller.py, src/simulation/simulation_engine.py, src/coverage/controller.py, src/algorithms/*</p>
+</section>
+
+<section class="slide" data-title="الاختبار والتقييم">
+  <h2>الأدلة (مُتحقق 2026-12-06)</h2>
+  <div class="g2">
+    <div class="card">
+      <ul>
+        <li><code>python -m pytest -q</code> → 105 passed (81.60 s).</li>
+        <li>تغطية مستهدفة ≥85% → 87.89% (86 passed).</li>
+        <li><code>ruff check src tests scripts</code> → all passed.</li>
+        <li>الاستجابة 5/5 runs، أقصى timer gap 29.93 ms (حد 100 ms).</li>
+      </ul>
+    </div>
+    <div class="card">
+      <ul>
+        <li>Dataset: 48 run records، 97 files، 24 table rows، 3 charts.</li>
+        <li>Performance matrix: 6 algorithms × 2 modes، 5 repeats each.</li>
+        <li>Canonical map SHA-256: c6194f282b1d472f4f055f3d0bafc848a73d21e8d1ec7663f9fa1a8fb54b0850.</li>
+        <li>القياسات التاريخية (189.67 ms gaps، 93/96 pass) متفوقة بالنتائج المُتحقق منها أعلاه.</li>
+      </ul>
+    </div>
+  </div>
+  <details><summary>ما لا تثبته الاختبارات</summary>
+  <p>لا تثبت سلوك روبوت فعلي؛ البطارية/عمر التشغيل افتراضات محاكاة. AC-06 (3D) غير مُنجز. الخريطة draft. سجلات usability وclean-install بشرية مفتوحة.</p>
+  </details>
+</section>
+
+<section class="slide" data-title="الخلاصة">
+  <h2>النقاط الرئيسية</h2>
+  <div class="card">
+    <ul>
+      <li>المشروع يجعل سلوك البحث قابلاً للملاحظة على خريطة قسم حقيقية.</li>
+      <li>ست خوارزميات تشارك واجهة problem واحدة ومخطط result واحد، لذا المقارنات عادلة.</li>
+      <li>حدود بطارية وعمر تشغيل مستقلة تنتج نتائج تغطية جزئية واقعية.</li>
+      <li>توسيع البحث منفصل عن حركة الروبوت؛ العدادات من المخطّط، السفر من المحاكي.</li>
+      <li>النتائج قابلة للتكرار: 105 tests، 87.89% coverage، dataset مُتحقق، performance matrix.</li>
+    </ul>
+  </div>
+  <p class="muted">نظرية البحث (BFS, DFS, UCS, Greedy, A*, IDDFS) ترتبط مباشرة بتنقل الروبوت والتحكم بالتغطية.</p>
+  <p class="badge"> نهاية العرض</p>
+</section>
+
+</div>
+
+<script>
+const slides = Array.from(document.querySelectorAll('.slide'));
+let idx = 0;
+function show(i){
+  idx = Math.max(0, Math.min(slides.length-1, i));
+  slides.forEach((s,k)=>s.classList.toggle('active', k===idx));
+  document.getElementById('counter').textContent = (idx+1)+' / '+slides.length;
+  const pct = (idx/(slides.length-1))*100;
+  document.getElementById('progress').style.width = pct+'%';
+  document.querySelectorAll('.ov-item').forEach((el,k)=>el.classList.toggle('active', k===idx));
+  window.scrollTo(0,0);
+}
+function next(){ show(idx+1); }
+function prev(){ show(idx-1); }
+function toggleFull(){
+  if(!document.fullscreenElement) document.documentElement.requestFullscreen();
+  else document.exitFullscreen();
+}
+function toggleOverview(){
+  document.getElementById('overview').classList.toggle('open');
+}
+document.getElementById('overview').addEventListener('click', (e)=>{
+  if(e.target.id==='overview') toggleOverview();
+});
+const grid = document.getElementById('ovGrid');
+slides.forEach((s,k)=>{
+  const d = document.createElement('div');
+  d.className='ov-item';
+  d.textContent = (k+1)+'. '+(s.dataset.title||'شريحة');
+  d.onclick = ()=>{ show(k); toggleOverview(); };
+  grid.appendChild(d);
+});
+document.addEventListener('keydown', (e)=>{
+  if(e.key==='ArrowRight' || e.key===' '){ e.preventDefault(); next(); }
+  else if(e.key==='ArrowLeft'){ e.preventDefault(); prev(); }
+  else if(e.key==='Escape'){ document.getElementById('overview').classList.remove('open'); }
+  else if(e.key.toLowerCase()==='f'){ toggleFull(); }
+});
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+const KW = new Set(['def','class','return','if','else','elif','for','while','in','not','and','or','is','None','True','False','import','from','as','try','except','raise','continue','break','lambda']);
+function highlight(code){
+  let out = '';
+  const lines = code.split('\n');
+  for(const line of lines){
+    let s = esc(line);
+    s = s.replace(/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/g, '<span class="str">$1</span>');
+    s = s.replace(/(#.*)$/, '<span class="com">$1</span>');
+    s = s.replace(/\b(\d+(?:\.\d+)?)\b/g, '<span class="num">$1</span>');
+    s = s.replace(/\b([A-Za-z_][A-Za-z0-9_]*)\b/g, (m)=>{
+      if(KW.has(m)) return '<span class="kw">'+m+'</span>';
+      return m;
+    });
+    out += s + '\n';
+  }
+  return out.trimEnd();
+}
+document.querySelectorAll('pre code').forEach((el)=>{
+  const code = el.textContent;
+  el.innerHTML = highlight(code);
+});
+document.querySelectorAll('pre').forEach((pre)=>{
+  const btn = document.createElement('button');
+  btn.className='copy-btn'; btn.textContent='نسخ';
+  btn.onclick = async ()=>{
+    try{ await navigator.clipboard.writeText(pre.textContent); btn.textContent='تم النسخ'; setTimeout(()=>btn.textContent='نسخ',1200);}
+    catch(e){ btn.textContent='فشل'; }
+  };
+  pre.parentElement.classList.add('code-wrap');
+  pre.parentElement.appendChild(btn);
+});
+show(0);
+</script>
+</body>
+</html>

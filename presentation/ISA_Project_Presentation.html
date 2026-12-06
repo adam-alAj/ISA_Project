@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ISA Project — Intelligent Search and Robot Navigation</title>
+<style>
+:root{
+  --bg:#0b1220; --panel:#111a2e; --panel2:#16223a; --line:#24324f;
+  --text:#e6ecf5; --muted:#9fb0cc; --accent:#4fd1c5; --accent2:#60a5fa;
+  --warn:#f59e0b; --code-bg:#0a1020; --kw:#7dd3fc; --str:#a7f3d0; --num:#fca5a5; --com:#6b7280;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
+.deck{position:relative;height:100vh;width:100vw}
+.slide{position:absolute;inset:0;padding:48px 64px;display:none;flex-direction:column;gap:20px;overflow:auto}
+.slide.active{display:flex}
+h1{font-size:44px;margin:0 0 8px;letter-spacing:-.5px}
+h2{font-size:30px;margin:0 0 6px;color:var(--accent)}
+h3{font-size:20px;margin:12px 0 6px;color:var(--accent2)}
+p{margin:6px 0;line-height:1.55;color:var(--text)}
+.muted{color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:repeat(3,1fr)}
+.row{display:flex;gap:16px;align-items:stretch}
+.col{flex:1}
+.pill{display:inline-block;padding:4px 10px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:13px;color:var(--muted)}
+.kbd{font-family:Consolas,monospace;background:var(--panel2);padding:2px 6px;border-radius:6px;border:1px solid var(--line);font-size:12px}
+ul{margin:6px 0 6px 20px;line-height:1.6}
+li{margin:4px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left}
+th{background:var(--panel2);color:var(--accent)}
+code,pre{font-family:Consolas,"Courier New",monospace}
+pre{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:14px;overflow:auto;font-size:13px;line-height:1.5;position:relative;margin:8px 0}
+.code-wrap{position:relative}
+.copy-btn{position:absolute;top:8px;right:8px;background:var(--panel2);color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:11px;cursor:pointer}
+.copy-btn:hover{color:var(--text)}
+details{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:8px 0}
+summary{cursor:pointer;color:var(--accent2);font-weight:600}
+.diagram{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;margin:8px 0}
+.box{background:var(--panel2);border:1px solid var(--accent);border-radius:10px;padding:10px 14px;font-size:13px;text-align:center;min-width:110px}
+.arrow{color:var(--accent);font-size:20px}
+.tag{font-size:12px;color:var(--muted);margin-top:4px}
+/* top bar */
+.bar{position:fixed;top:0;left:0;right:0;height:4px;background:var(--line);z-index:50}
+.progress{height:4px;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0%}
+.controls{position:fixed;bottom:12px;right:16px;display:flex;gap:8px;z-index:50}
+.btn{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;font-size:13px}
+.btn:hover{border-color:var(--accent)}
+.counter{position:fixed;bottom:14px;left:16px;color:var(--muted);font-size:13px;z-index:50}
+.overview-btn{position:fixed;top:12px;right:16px}
+.overview{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:60}
+.overview.open{display:flex}
+.overview-panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;max-width:900px;width:90%;max-height:80vh;overflow:auto}
+.ov-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ov-item{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px;cursor:pointer;font-size:13px}
+.ov-item:hover{border-color:var(--accent)}
+.ov-item.active{border-color:var(--accent2)}
+.title-slide{text-align:center;justify-content:center}
+.title-slide h1{font-size:58px}
+.subtitle{font-size:20px;color:var(--muted);max-width:760px;margin:0 auto}
+.badge{display:inline-block;padding:6px 14px;border-radius:999px;border:1px solid var(--accent);color:var(--accent);margin-top:16px}
+@media (max-width:900px){.slide{padding:24px 20px} h1{font-size:34px} .g2,.g3{grid-template-columns:1fr} .row{flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="bar"><div class="progress" id="progress"></div></div>
+<button class="btn overview-btn" onclick="toggleOverview()">Slides</button>
+<div class="counter" id="counter">1 / 1</div>
+<div class="controls">
+  <button class="btn" onclick="prev()">◀ Prev</button>
+  <button class="btn" onclick="next()">Next ▶</button>
+  <button class="btn" onclick="toggleFull()">Fullscreen</button>
+</div>
+<div class="overview" id="overview"><div class="overview-panel"><h2>Slide overview</h2><div class="ov-grid" id="ovGrid"></div></div></div>
+
+<div class="deck" id="deck">
+
+<!-- 1 Title -->
+<section class="slide title-slide active" data-title="Title">
+  <h1>ISA Project</h1>
+  <p class="subtitle">Intelligent Search and Robot Navigation — a desktop simulation that plans routes for a vacuum robot on a real department floor plan, compares six search algorithms, and reports independent battery and lifetime limits.</p>
+  <div><span class="badge">Offline · Python · PySide6 · 2D visualization</span></div>
+  <p class="muted" style="margin-top:24px">Search theory applied to practical robot navigation and coverage.</p>
+</section>
+
+<!-- 2 Overview -->
+<section class="slide" data-title="Project Overview">
+  <h2>What the project is</h2>
+  <div class="card">
+    <p>An offline Python desktop <strong>simulation</strong> (not a physical robot controller). It converts a hand-drawn department floor plan into an occupancy grid, simulates a vacuum robot with <strong>independent battery and operational lifetime</strong>, runs six search algorithms on identical scenarios, visualises exploration, route and cleaning in 2D, and exports metrics, charts and PDF/CSV reports.</p>
+  </div>
+  <div class="g3">
+    <div class="card"><h3>Problem</h3><p>Compare search algorithms fairly on the same real map, with realistic movement and resource constraints, and explain why results differ.</p></div>
+    <div class="card"><h3>Objective</h3><p>Make search behaviour observable: expanded/generated counts, path length/cost, timing, coverage, battery and lifetime.</p></div>
+    <div class="card"><h3>Core functionality</h3><p>Map import/calibration, robot configuration, algorithm setup, 2D simulation, results dashboard, report export.</p></div>
+  </div>
+  <p class="muted tag">Scope note: 3D visualisation was removed (ADR-0022); AC-06 remains an unmet MUST.</p>
+</section>
+
+<!-- 3 Workflow -->
+<section class="slide" data-title="How the System Works">
+  <h2>Complete workflow</h2>
+  <div class="diagram">
+    <div class="box">Map / environment</div><div class="arrow">→</div>
+    <div class="box">Start & goal</div><div class="arrow">→</div>
+    <div class="box">Algorithm setup</div><div class="arrow">→</div>
+    <div class="box">Search execution</div><div class="arrow">→</div>
+    <div class="box">Path generation</div><div class="arrow">→</div>
+    <div class="box">Robot movement</div><div class="arrow">→</div>
+    <div class="box">Results & reports</div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <h3>Point-to-point mode</h3>
+      <p>One search from start to goal, then the robot executes the returned path step by step, cleaning cells under its cleaning width.</p>
+    </div>
+    <div class="card">
+      <h3>Coverage mode</h3>
+      <p>Repeatedly selects the nearest uncleaned reachable cell, runs the planner, executes the route, updates cleaned cells, until a stop condition occurs.</p>
+    </div>
+  </div>
+  <details><summary>Execution entry point</summary>
+  <p><code>AppController.run()</code> in <code>src/app/app_controller.py</code> dispatches by mode; <code>SimulationWorker</code> runs it off the GUI thread.</p>
+  </details>
+</section>
+
+<!-- 4 Map -->
+<section class="slide" data-title="Map and Graph">
+  <h2>Environment representation</h2>
+  <div class="g2">
+    <div class="card">
+      <ul>
+        <li>Grid: 127 × 120 cells, 0.10 m/cell (department_v1).</li>
+        <li>Cell states: FREE(0), OCCUPIED(1), DOOR(3), UNKNOWN(2).</li>
+        <li>Neighbor order: Up, Right, Down, Left (four-neighbor, no diagonals).</li>
+        <li>Transitions require both endpoints traversable.</li>
+        <li>Robot footprint inflation marks cells where the centre cannot safely move.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>GridMap.neighbors</h3>
+      <div class="code-wrap">
+<pre><code class="lang-py">def neighbors(self, cell):
+    r, c = cell
+    for dr, dc in NEIGHBOR_OFFSETS:   # U,R,D,L
+        nxt = (r + dr, c + dc)
+        if self.is_valid_transition(cell, nxt):
+            yield nxt
+
+def is_valid_transition(self, a, b):
+    return (abs(a[0]-b[0]) + abs(a[1]-b[1]) == 1
+            and self.is_traversable(a)
+            and self.is_traversable(b))</code></pre>
+      </div>
+      <p class="muted tag">src/environment/grid_map.py</p>
+    </div>
+  </div>
+  <details><summary>SearchProblem.from_grid_map</summary>
+  <p>Builds a <code>SearchProblem</code> from a <code>GridMap</code>: neighbors filtered by footprint, unit step cost (or entry cost), Manhattan heuristic scaled by minimum step cost.</p>
+  </details>
+</section>
+
+<!-- 5 Algorithms overview -->
+<section class="slide" data-title="Search Algorithms Overview">
+  <h2>Six algorithms implemented</h2>
+  <table>
+    <tr><th>Algorithm</th><th>Main idea</th></tr>
+    <tr><td>BFS</td><td>Explore in FIFO order; first goal popped is shortest in steps on unweighted graphs.</td></tr>
+    <tr><td>DFS</td><td>Follow one branch deeply using an explicit stack; fast but not optimal.</td></tr>
+    <tr><td>UCS</td><td>Expand the cheapest path so far using a priority queue (Dijkstra).</td></tr>
+    <tr><td>Greedy Best-First</td><td>Expand the node closest to the goal by heuristic h(n) only.</td></tr>
+    <tr><td>A*</td><td>Minimise f(n)=g(n)+h(n); optimal with an admissible heuristic.</td></tr>
+    <tr><td>IDDFS</td><td>Repeat depth-limited DFS with increasing depth; shortest path without storing the whole frontier.</td></tr>
+  </table>
+  <p class="muted">All share one <code>SearchProblem</code> interface and one <code>SearchResult</code> schema, so counters are comparable.</p>
+</section>
+
+<!-- 6 BFS -->
+<section class="slide" data-title="BFS Deep Dive">
+  <h2>Breadth-First Search</h2>
+  <div class="g2">
+    <div class="card">
+      <h3>Core idea</h3><p>Expand nodes in arrival order; the first time the goal is popped it is reached by the fewest steps.</p>
+      <h3>Data structures</h3><p><code>deque</code> queue, <code>parent</code> dict, <code>discovered</code> set, <code>depths</code> dict.</p>
+      <h3>How it works</h3>
+      <ol>
+        <li>Validate endpoints; handle start==goal.</li>
+        <li>Seed queue with start; mark discovered.</li>
+        <li>Pop node; if goal, reconstruct path.</li>
+        <li>Otherwise expand: enqueue each undiscovered successor.</li>
+        <li>Repeat until empty → no path.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>Pseudocode</h3>
+      <pre><code class="lang-py">queue = [start]; discovered = {start}
+while queue:
+    node = queue.popleft()
+    if goal(node): return reconstruct(parent,node)
+    for succ in neighbors(node):
+        if succ not in discovered:
+            discovered.add(succ); parent[succ]=node
+            queue.append(succ)
+return no_path</code></pre>
+      <h3>Python implementation</h3>
+      <div class="code-wrap">
+<pre><code class="lang-py">queue = deque([problem.start])
+parent = {problem.start: None}
+discovered = {problem.start}
+depths = {problem.start: 0}
+context.set_frontier(1)
+while queue:
+    node = queue.popleft()
+    if problem.is_goal(node):
+        path = reconstruct(parent, node)
+        return context.make_result(TerminationReason.GOAL_FOUND, path, path_cost(problem, path))
+    ...
+    for successor in problem.neighbors(node):
+        if successor not in discovered:
+            discovered.add(successor)
+            parent[successor] = node
+            depths[successor] = depth + 1
+            queue.append(successor)</code></pre>
+      </div>
+      <p class="muted tag">src/algorithms/bfs.py :: bfs()</p>
+    </div>
+  </div>
+  <details><summary>Code explanation</summary>
+  <p>Goal is tested on pop (not on generation) for classic BFS semantics. <code>context.expand</code> counts one expansion and tracks repeated expansions. <code>set_frontier</code> records peak frontier size. Counters are frozen in <code>SearchResult</code>.</p>
+  </details>
+  <details><summary>Output</summary>
+  <p>Shortest step count on unit costs; 93 steps on the department map point-to-point route.</p>
+  </details>
+</section>
+
+<!-- 7 DFS -->
+<section class="slide" data-title="DFS Deep Dive">
+  <h2>Depth-First Search</h2>
+  <div class="g2">
+    <div class="card">
+      <h3>Core idea</h3><p>Push successors and always pop the most recent; explores one branch fully before backtracking.</p>
+      <h3>Data structures</h3><p>Explicit <code>stack</code> list, <code>parent</code>, <code>discovered</code>, <code>depth</code> dicts.</p>
+      <h3>How it works</h3>
+      <ol>
+        <li>Seed stack with start.</li>
+        <li>Pop node; if goal, reconstruct path.</li>
+        <li>Generate successors; push novel ones in reverse so U,R,D,L order is preserved.</li>
+        <li>Track discovered to avoid infinite loops on graphs.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>Pseudocode</h3>
+      <pre><code class="lang-py">stack = [start]; discovered = {start}
+while stack:
+    node = stack.pop()
+    if goal(node): return path
+    for succ in neighbors(node):   # reverse push
+        if succ not in discovered:
+            discovered.add(succ); parent[succ]=node
+            stack.append(succ)
+return no_path</code></pre>
+      <h3>Python implementation</h3>
+      <div class="code-wrap">
+<pre><code class="lang-py">stack = [problem.start]
+parent = {problem.start: None}
+discovered = {problem.start}
+depth = {problem.start: 0}
+context.set_frontier(1)
+while stack:
+    node = stack.pop()
+    if problem.is_goal(node):
+        path = reconstruct(parent, node)
+        return context.make_result(TerminationReason.GOAL_FOUND, path, path_cost(problem, path))
+    ...
+    push_candidates = []
+    for successor in problem.neighbors(node):
+        ...
+        if novel:
+            discovered.add(successor)
+            parent[successor] = node
+            depth[successor] = depth[node] + 1
+            push_candidates.append((successor, depth[successor]))
+    for successor, _ in reversed(push_candidates):
+        stack.append(successor)</code></pre>
+      </div>
+      <p class="muted tag">src/algorithms/dfs.py :: dfs()</p>
+    </div>
+  </div>
+  <details><summary>Code explanation</summary>
+  <p>Reversing pushes keeps the documented neighbor order. <code>discovered</code> prevents re-expanding nodes; on the department map DFS plans 1,179 steps and exhausts the battery mid-route.</p>
+  </details>
+</section>
+
+<!-- 8 UCS -->
+<section class="slide" data-title="UCS Deep Dive">
+  <h2>Uniform-Cost Search</h2>
+  <div class="g2">
+    <div class="card">
+      <h3>Core idea</h3><p>Always expand the node with the smallest accumulated cost g(n); optimal for non-negative costs.</p>
+      <h3>Data structures</h3><p>Min-heap <code>(g, sequence, node)</code>, <code>best_g</code>, <code>parent</code>, <code>expanded_best_g</code>.</p>
+      <h3>How it works</h3>
+      <ol>
+        <li>Seed heap with (0, start).</li>
+        <li>Pop minimum g; skip stale entries.</li>
+        <li>If goal, reconstruct path.</li>
+        <li>Relax successors: if candidate g improves best_g, push new entry.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>Pseudocode</h3>
+      <pre><code class="lang-py">heap = [(0, start)]; best_g[start]=0
+while heap:
+    g, node = pop_min(heap)
+    if stale(g,node): continue
+    if goal(node): return path
+    for succ in neighbors(node):
+        cand = g + cost(node,succ)
+        if cand < best_g.get(succ, inf):
+            best_g[succ]=cand; parent[succ]=node
+            push(heap,(cand,succ))</code></pre>
+      <h3>Python implementation</h3>
+      <div class="code-wrap">
+<pre><code class="lang-py">frontier = [(0.0, next(order), problem.start)]
+best_g = {problem.start: 0.0}
+parent = {problem.start: None}
+expanded_best_g = {}
+while frontier:
+    g, _sequence, node = heapq.heappop(frontier)
+    if g != best_g.get(node):  # stale lazy-deletion entry
+        continue
+    if problem.is_goal(node):
+        path = reconstruct(parent, node)
+        return context.make_result(TerminationReason.GOAL_FOUND, path, path_cost(problem, path))
+    ...
+    for successor in problem.neighbors(node):
+        edge_cost = problem.step_cost(node, successor)
+        candidate = g + edge_cost
+        if candidate < best_g.get(successor, float("inf")):
+            best_g[successor] = candidate
+            parent[successor] = node
+            heapq.heappush(frontier, (candidate, next(order), successor))</code></pre>
+      </div>
+      <p class="muted tag">src/algorithms/ucs.py :: ucs()</p>
+    </div>
+  </div>
+  <details><summary>Code explanation</summary>
+  <p>Lazy deletion avoids decrease-key; <code>expanded_best_g</code> guards re-expansion. On unit costs UCS matches BFS counters (5,171 expanded).</p>
+  </details>
+</section>
+
+<!-- 9 Greedy -->
+<section class="slide" data-title="Greedy Deep Dive">
+  <h2>Greedy Best-First Search</h2>
+  <div class="g2">
+    <div class="card">
+      <h3>Core idea</h3><p>Expand the node with the smallest heuristic h(n); fast but not optimal.</p>
+      <h3>Data structures</h3><p>Min-heap keyed by h(n), <code>discovered</code>, <code>parent</code>, <code>depth</code>, <code>g_score</code>.</p>
+      <h3>How it works</h3>
+      <ol>
+        <li>Seed frontier with h(start).</li>
+        <li>Pop minimum h; if goal, return path.</li>
+        <li>For each undiscovered successor push h(successor).</li>
+        <li>Track g_score for reporting, but ranking uses h only.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>Pseudocode</h3>
+      <pre><code class="lang-py">frontier = [(h(start), start)]
+while frontier:
+    node = pop_min_by_h(frontier)
+    if goal(node): return path
+    for succ in neighbors(node):
+        if succ not in discovered:
+            discovered.add(succ); parent[succ]=node
+            push(frontier, (h(succ), succ))</code></pre>
+      <h3>Python implementation</h3>
+      <div class="code-wrap">
+<pre><code class="lang-py">frontier = [(problem.heuristic(problem.start), next(order), problem.start)]
+discovered = {problem.start}
+parent = {problem.start: None}
+depth = {problem.start: 0}
+g_score = {problem.start: 0.0}
+while frontier:
+    _h, _sequence, node = heapq.heappop(frontier)
+    if problem.is_goal(node):
+        path = reconstruct(parent, node)
+        return context.make_result(TerminationReason.GOAL_FOUND, path, path_cost(problem, path))
+    ...
+    for successor in problem.neighbors(node):
+        edge_cost = problem.step_cost(node, successor)
+        candidate = g_score[node] + edge_cost
+        if successor not in discovered:
+            discovered.add(successor)
+            parent[successor] = node
+            depth[successor] = depth[node] + 1
+            g_score[successor] = candidate
+            heapq.heappush(frontier, (problem.heuristic(successor), next(order), successor))</code></pre>
+      </div>
+      <p class="muted tag">src/algorithms/greedy.py :: greedy()</p>
+    </div>
+  </div>
+  <details><summary>Code explanation</summary>
+  <p>Equal h values break ties by insertion counter (FIFO). On the department map Greedy expands only 219 nodes and still finds the 93-step optimal route.</p>
+  </details>
+</section>
+
+<!-- 10 A* -->
+<section class="slide" data-title="A* Deep Dive">
+  <h2>A* Search</h2>
+  <div class="g2">
+    <div class="card">
+      <h3>Core idea</h3><p>Minimise f(n)=g(n)+h(n); with an admissible heuristic this yields an optimal path.</p>
+      <h3>Data structures</h3><p>Heap entries <code>(f, h, sequence, g, node)</code>, <code>best_g</code>, <code>expanded_best_g</code>, <code>parent</code>.</p>
+      <h3>How it works</h3>
+      <ol>
+        <li>Compute h(start); seed frontier.</li>
+        <li>Pop minimum f; skip stale/superseded entries.</li>
+        <li>If goal, reconstruct path.</li>
+        <li>Relax successors on strict improvement; push with f=g+h.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>Pseudocode</h3>
+      <pre><code class="lang-py">frontier = [(h(start), g=0, start)]
+while frontier:
+    f,h,g,node = pop_min(frontier)
+    if stale or superseded: continue
+    if goal(node): return path
+    for succ in neighbors(node):
+        cand = g + cost(node,succ)
+        if cand < best_g.get(succ, inf):
+            best_g[succ]=cand; parent[succ]=node
+            push(frontier, (cand+h(succ), h(succ), cand, succ))</code></pre>
+      <h3>Python implementation</h3>
+      <div class="code-wrap">
+<pre><code class="lang-py">h_start = problem.heuristic(problem.start)
+frontier = [(h_start, h_start, next(order), 0.0, problem.start)]
+best_g = {problem.start: 0.0}
+expanded_best_g = {}
+parent = {problem.start: None}
+while frontier:
+    _f, _h, _sequence, g, node = heapq.heappop(frontier)
+    if g != best_g.get(node):
+        continue
+    if node in expanded_best_g and g >= expanded_best_g[node]:
+        continue
+    if problem.is_goal(node):
+        path = reconstruct(parent, node)
+        return context.make_result(TerminationReason.GOAL_FOUND, path, path_cost(problem, path))
+    ...
+    for successor in problem.neighbors(node):
+        edge_cost = problem.step_cost(node, successor)
+        candidate = g + edge_cost
+        if candidate < best_g.get(successor, float("inf")):
+            best_g[successor] = candidate
+            parent[successor] = node
+            h = problem.heuristic(successor)
+            heapq.heappush(frontier, (candidate + h, h, next(order), candidate, successor))</code></pre>
+      </div>
+      <p class="muted tag">src/algorithms/astar.py :: astar()</p>
+    </div>
+  </div>
+  <details><summary>Code explanation</summary>
+  <p>Tie-breaking prefers lower h then earlier insertion. Strict improvement reopens nodes when a cheaper path is found. On the department map A* expands 633 nodes for the 93-step route.</p>
+  </details>
+</section>
+
+<!-- 11 IDDFS -->
+<section class="slide" data-title="IDDFS Deep Dive">
+  <h2>Iterative Deepening DFS</h2>
+  <div class="g2">
+    <div class="card">
+      <h3>Core idea</h3><p>Repeat depth-limited DFS with increasing depth limits; finds the shortest path without storing the whole frontier, using best-depth pruning to avoid exponential duplication.</p>
+      <h3>Data structures</h3><p>Stack of <code>(node, g, path)</code>, <code>best_depth</code>, <code>expanded_depth</code>, <code>cutoff_possible</code>.</p>
+      <h3>How it works</h3>
+      <ol>
+        <li>Start depth_limit = 0.</li>
+        <li>Run DFS that stops expanding beyond the limit.</li>
+        <li>If a successor exists just beyond the limit, mark cutoff_possible.</li>
+        <li>If no cutoff possible, no path; otherwise increment limit and repeat.</li>
+        <li>Best-depth pruning: a node is re-expanded only if reached strictly shallower.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <h3>Pseudocode</h3>
+      <pre><code class="lang-py">depth_limit = 0
+while True:
+    run depth-limited DFS up to depth_limit
+    if goal found: return path
+    if no node was cut off: return no_path
+    depth_limit += 1</code></pre>
+      <h3>Python implementation</h3>
+      <div class="code-wrap">
+<pre><code class="lang-py">depth_limit = 0
+while True:
+    context.emit("DepthIterationStarted", depth_limit=depth_limit)
+    stack = [(problem.start, 0.0, (problem.start,))]
+    best_depth = {problem.start: 0}
+    expanded_depth = {}
+    cutoff_possible = False
+    while stack:
+        node, g, path = stack.pop()
+        depth = len(path) - 1
+        if depth > best_depth.get(node, depth):
+            continue
+        if previous_expansion is not None and depth >= previous_expansion:
+            continue
+        if problem.is_goal(node):
+            return context.make_result(TerminationReason.GOAL_FOUND, path, path_cost(problem, path))
+        if depth >= depth_limit:
+            ...  # mark cutoff_possible for unexplored successors
+            continue
+        ...  # expand successors, push novel ones with best_depth update
+    if not cutoff_possible:
+        return context.make_result(TerminationReason.NO_PATH)
+    depth_limit += 1</code></pre>
+      </div>
+      <p class="muted tag">src/algorithms/iddfs.py :: iddfs()</p>
+    </div>
+  </div>
+  <details><summary>Code explanation</summary>
+  <p>On the 93-deep department route IDDFS exhausts the 20,000-expansion budget and returns <code>node_budget_exceeded</code>. This is reported honestly, not hidden.</p>
+  </details>
+</section>
+
+<!-- 12 Concepts -->
+<section class="slide" data-title="Algorithm Concepts">
+  <h2>Key concepts</h2>
+  <div class="g2">
+    <div class="card">
+      <h3>Heuristic</h3><p>Manhattan distance scaled by minimum step cost: <code>h(n)=|r1-r2|+|c1-c2| × min_cost</code>. Admissible and consistent on this grid.</p>
+      <h3>g, h, f</h3><p>g(n) = cost so far; h(n) = estimated remaining; f(n)=g+h. A* expands by f; Greedy by h; UCS by g.</p>
+      <h3>Frontier / Open list</h3><p>Nodes discovered but not yet expanded. Peak size is recorded as <code>peak_frontier</code>.</p>
+    </div>
+    <div class="card">
+      <h3>Explored / Closed set</h3><p>Nodes already expanded. Prevents re-expansion; repeated expansions are counted separately.</p>
+      <h3>Parent tracking</h3><p><code>parent</code> dict rebuilt into the route by <code>reconstruct()</code>.</p>
+      <h3>Optimality & completeness</h3><p>BFS/UCS/A*/IDDFS are optimal on unit/non-negative costs; Greedy is complete on finite graphs but not optimal; DFS is not optimal.</p>
+    </div>
+  </div>
+  <table>
+    <tr><th>Algorithm</th><th>Time</th><th>Space</th><th>Heuristic</th></tr>
+    <tr><td>BFS</td><td>O(b^d)</td><td>O(b^d)</td><td>No</td></tr>
+    <tr><td>DFS</td><td>O(b^m)</td><td>O(bm)</td><td>No</td></tr>
+    <tr><td>UCS</td><td>O(b^(C*/ε))</td><td>O(b^(C*/ε))</td><td>No</td></tr>
+    <tr><td>Greedy</td><td>O(b^m)</td><td>O(b^m)</td><td>Yes</td></tr>
+    <tr><td>A*</td><td>O(b^d)</td><td>O(b^d)</td><td>Yes</td></tr>
+    <tr><td>IDDFS</td><td>O(b^d)</td><td>O(bd)</td><td>No</td></tr>
+  </table>
+</section>
+
+<!-- 13 Comparison -->
+<section class="slide" data-title="Algorithm Comparison">
+  <h2>Side-by-side comparison</h2>
+  <table>
+    <tr><th>Property</th><th>BFS</th><th>DFS</th><th>UCS</th><th>Greedy</th><th>A*</th><th>IDDFS</th></tr>
+    <tr><td>Strategy</td><td>FIFO</td><td>LIFO stack</td><td>Min g</td><td>Min h</td><td>Min f=g+h</td><td>Iterative depth</td></tr>
+    <tr><td>Data structure</td><td>Queue</td><td>Stack</td><td>Heap</td><td>Heap</td><td>Heap</td><td>Stack</td></tr>
+    <tr><td>Complete</td><td>Yes</td><td>Finite graphs</td><td>Yes</td><td>Finite graphs</td><td>Yes</td><td>Yes</td></tr>
+    <tr><td>Optimal</td><td>Unit costs</td><td>No</td><td>Yes</td><td>No</td><td>With admissible h</td><td>Unit costs</td></tr>
+    <tr><td>Heuristic</td><td>No</td><td>No</td><td>No</td><td>Yes</td><td>Yes</td><td>No</td></tr>
+  </table>
+  <div class="g2" style="margin-top:12px">
+    <div class="card"><h3>Measured on department map (point-to-point)</h3>
+      <p>BFS/UCS 93 steps, 5,171 expanded. Greedy 93 steps, 219 expanded. A* 93 steps, 633 expanded. DFS 1,179 planned/1,038 executed (battery depleted). IDDFS hit 20,000-expansion budget.</p>
+    </div>
+    <div class="card"><h3>Coverage (high-resource, achievable %)</h3>
+      <p>BFS 96.07 · Greedy 96.56 · A* 96.18 · IDDFS 91.04 · DFS 63.75 (battery depleted after 17,612 steps). Battery-limited 2.95%; lifetime-limited 8.46%.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 14 Simulation -->
+<section class="slide" data-title="Simulation and Visualization">
+  <h2>From search to robot movement</h2>
+  <div class="diagram">
+    <div class="box">Planner returns path</div><div class="arrow">→</div>
+    <div class="box">RouteExecutor.execute</div><div class="arrow">→</div>
+    <div class="box">Robot.step(target)</div><div class="arrow">→</div>
+    <div class="box">Events + snapshots</div><div class="arrow">→</div>
+    <div class="box">2D canvas paints</div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <h3>Robot.step (atomic)</h3>
+      <ul>
+        <li>Validate adjacency, traversability and footprint clearance.</li>
+        <li>Compute move time/energy (turning adds turn cost).</li>
+        <li>Clean cells under the cleaning-width disc.</li>
+        <li>Preflight battery/lifetime; commit atomically or stop.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Coverage loop</h3>
+      <p><code>CoverageController.run()</code>: select nearest uncleaned target (kd-tree), build <code>SearchProblem</code>, run planner (robot untouched), execute route, update cleaned cells, snapshot, repeat until stop.</p>
+    </div>
+  </div>
+  <details><summary>Events</summary>
+  <p>Versioned stream: RunStarted, TargetSelected, SearchStarted/Finished, MoveExecuted, CellsCleaned, ResourceUpdated, RunStopped. Bounded in-memory ring plus durable JSONL sink for long runs.</p>
+  </details>
+</section>
+
+<!-- 15 Architecture -->
+<section class="slide" data-title="Architecture and Code Execution">
+  <h2>Modules and one complete run</h2>
+  <div class="g3">
+    <div class="card"><h3>Domain core</h3><p>environment, robot, algorithms, coverage, simulation — no Qt/Matplotlib imports.</p></div>
+    <div class="card"><h3>UI shell</h3><p>app (MainWindow, AppController, SimulationWorker), visualization/two_d (MapCanvas).</p></div>
+    <div class="card"><h3>Analytics/reporting</h3><p>analytics (metrics, records), reporting (PDF/CSV).</p></div>
+  </div>
+  <h3>Trace: user interaction → final output</h3>
+  <ol>
+    <li><code>MainWindow._start_run()</code> → <code>SimulationWorker.run()</code>.</li>
+    <li><code>AppController.run()</code> → mode dispatch.</li>
+    <li>Point-to-point: <code>SimulationEngine.run_point_to_point()</code> builds <code>SearchProblem.from_grid_map()</code>, calls <code>planner(problem, options)</code>, <code>RouteExecutor.execute()</code>.</li>
+    <li>Coverage: <code>AppController.make_coverage_controller()</code> → <code>CoverageController.run()</code> loop.</li>
+    <li>Events closed; <code>AppController.record_completed_run()</code> persists JSON + sidecar; metrics via <code>extract_metrics()</code>.</li>
+  </ol>
+  <p class="muted tag">Key files: src/app/app_controller.py, src/simulation/simulation_engine.py, src/coverage/controller.py, src/algorithms/*</p>
+</section>
+
+<!-- 16 Testing -->
+<section class="slide" data-title="Testing and Evaluation">
+  <h2>Evidence (verified 2026-12-06)</h2>
+  <div class="g2">
+    <div class="card">
+      <ul>
+        <li><code>python -m pytest -q</code> → 105 passed (81.60 s).</li>
+        <li>Targeted coverage ≥85% → 87.89% (86 passed).</li>
+        <li><code>ruff check src tests scripts</code> → all passed.</li>
+        <li>Responsiveness 5/5 runs, max GUI timer gap 29.93 ms (limit 100 ms).</li>
+      </ul>
+    </div>
+    <div class="card">
+      <ul>
+        <li>Dataset: 48 run records, 97 files, 24 table rows, 3 charts.</li>
+        <li>Performance matrix: 6 algorithms × 2 modes, 5 repeats each.</li>
+        <li>Canonical map SHA-256: c6194f282b1d472f4f055f3d0bafc848a73d21e8d1ec7663f9fa1a8fb54b0850.</li>
+        <li>Historical measurements (189.67 ms gaps, 93/96 pass) are superseded by the verified results above.</li>
+      </ul>
+    </div>
+  </div>
+  <details><summary>What tests do not prove</summary>
+  <p>They do not prove physical robot behaviour; battery/lifetime are simulation assumptions. AC-06 (3D) is unmet. Map is draft. Human usability and clean-install records are open.</p>
+  </details>
+</section>
+
+<!-- 17 Summary -->
+<section class="slide" data-title="Summary">
+  <h2>Key takeaways</h2>
+  <div class="card">
+    <ul>
+      <li>The project makes search behaviour observable on a real department map.</li>
+      <li>Six algorithms share one problem interface and one result schema, so comparisons are fair.</li>
+      <li>Independent battery and lifetime limits produce realistic partial-coverage outcomes.</li>
+      <li>Search expansion is separated from robot movement; counters come from the planner, travel from the simulator.</li>
+      <li>Results are reproducible: 105 tests, 87.89% coverage, verified dataset and performance matrix.</li>
+    </ul>
+  </div>
+  <p class="muted">Search theory (BFS, DFS, UCS, Greedy, A*, IDDFS) maps directly to practical robot navigation and coverage control.</p>
+  <p class="badge">End of presentation</p>
+</section>
+
+</div>
+
+<script>
+const slides = Array.from(document.querySelectorAll('.slide'));
+let idx = 0;
+function show(i){
+  idx = Math.max(0, Math.min(slides.length-1, i));
+  slides.forEach((s,k)=>s.classList.toggle('active', k===idx));
+  document.getElementById('counter').textContent = (idx+1)+' / '+slides.length;
+  const pct = (idx/(slides.length-1))*100;
+  document.getElementById('progress').style.width = pct+'%';
+  // update overview active
+  document.querySelectorAll('.ov-item').forEach((el,k)=>el.classList.toggle('active', k===idx));
+  window.scrollTo(0,0);
+}
+function next(){ show(idx+1); }
+function prev(){ show(idx-1); }
+function toggleFull(){
+  if(!document.fullscreenElement) document.documentElement.requestFullscreen();
+  else document.exitFullscreen();
+}
+function toggleOverview(){
+  document.getElementById('overview').classList.toggle('open');
+}
+document.getElementById('overview').addEventListener('click', (e)=>{
+  if(e.target.id==='overview') toggleOverview();
+});
+// build overview
+const grid = document.getElementById('ovGrid');
+slides.forEach((s,k)=>{
+  const d = document.createElement('div');
+  d.className='ov-item';
+  d.textContent = (k+1)+'. '+(s.dataset.title||'Slide');
+  d.onclick = ()=>{ show(k); toggleOverview(); };
+  grid.appendChild(d);
+});
+document.addEventListener('keydown', (e)=>{
+  if(e.key==='ArrowRight' || e.key===' '){ e.preventDefault(); next(); }
+  else if(e.key==='ArrowLeft'){ e.preventDefault(); prev(); }
+  else if(e.key==='Escape'){ document.getElementById('overview').classList.remove('open'); }
+  else if(e.key.toLowerCase()==='f'){ toggleFull(); }
+});
+// syntax highlighter (python)
+function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+const KW = new Set(['def','class','return','if','else','elif','for','while','in','not','and','or','is','None','True','False','import','from','as','try','except','raise','continue','break','lambda']);
+function highlight(code){
+  // comments
+  let out = '';
+  const lines = code.split('\n');
+  for(const line of lines){
+    // simple: handle full-line and trailing comments crudely
+    let s = esc(line);
+    // strings (single/double, triple not handled)
+    s = s.replace(/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/g, '<span class="str">$1</span>');
+    // comments
+    s = s.replace(/(#.*)$/, '<span class="com">$1</span>');
+    // numbers
+    s = s.replace(/\b(\d+(?:\.\d+)?)\b/g, '<span class="num">$1</span>');
+    // keywords/identifiers
+    s = s.replace(/\b([A-Za-z_][A-Za-z0-9_]*)\b/g, (m)=>{
+      if(KW.has(m)) return '<span class="kw">'+m+'</span>';
+      return m;
+    });
+    out += s + '\n';
+  }
+  return out.trimEnd();
+}
+document.querySelectorAll('pre code').forEach((el)=>{
+  const code = el.textContent;
+  el.innerHTML = highlight(code);
+});
+// copy buttons
+document.querySelectorAll('pre').forEach((pre)=>{
+  const btn = document.createElement('button');
+  btn.className='copy-btn'; btn.textContent='Copy';
+  btn.onclick = async ()=>{
+    try{ await navigator.clipboard.writeText(pre.textContent); btn.textContent='Copied'; setTimeout(()=>btn.textContent='Copy',1200);}
+    catch(e){ btn.textContent='Failed'; }
+  };
+  pre.parentElement.classList.add('code-wrap');
+  pre.parentElement.appendChild(btn);
+});
+show(0);
+</script>
+</body>
+</html>
